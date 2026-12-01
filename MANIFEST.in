@@ -15,14 +15,16 @@ recursive-include research/third_party/flash-attn-source-v1 *.cpp *.cu *.cuh *.h
 recursive-include licenses *
 recursive-include requirements *.txt
 recursive-include examples *.py *.json
-recursive-include runtime *.json *.whl *.md
-recursive-include docs *.md *.png *.svg *.pdf *.csv *.json *.py
+include docs/*.md
 include .github/workflows/cpu.yml
 recursive-include .github *.yml *.md
 recursive-include tests *.py
+prune runtime
+prune docs/assets
+prune docs/performance
 prune benchmarks
 prune private_evidence
 prune tools
 prune build
 prune dist
-global-exclude *.py[cod] *.o *.so *.pt *.pth *.ckpt *.safetensors .DS_Store
+global-exclude *.py[cod] *.o *.so *.whl *.pt *.pth *.ckpt *.safetensors .DS_Store

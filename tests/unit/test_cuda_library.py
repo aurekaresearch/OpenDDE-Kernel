@@ -62,3 +62,67 @@ def test_companion_selection_checks_torch_cuda_and_python(monkeypatch, tmp_path)
     contract.write_text(json.dumps(data))
     with pytest.raises(RuntimeError, match="Python ABI"):
         cuda_library.companion_library_path()
+
+
+def test_cu13_companion_supports_multiple_python_versions(monkeypatch, tmp_path):
+    root = tmp_path / "cu13"
+    root.mkdir()
+    (root / "__init__.py").touch()
+    (root / "lifernel_cuda.so").touch()
+    (root / "native_abi.json").write_text(
+        json.dumps(
+            {
+                "python": "any",
+                "supported_pythons": ["3.12", "3.13", "3.14"],
+                "torch": "2.12.0+cu130",
+                "cuda_runtime": "13.0",
+                "gpu_arches": ["8.0", "9.0"],
+            }
+        )
+    )
+    monkeypatch.setattr(
+        cuda_library.importlib.util,
+        "find_spec",
+        lambda name: (
+            SimpleNamespace(origin=str(root / "__init__.py"))
+            if name == "opendde_kernel_native_cu13"
+            else None
+        ),
+    )
+    fake = SimpleNamespace(__version__="2.12.1+cu130", version=SimpleNamespace(cuda="13.0"))
+    monkeypatch.setitem(sys.modules, "torch", fake)
+    for minor in (12, 13, 14):
+        monkeypatch.setattr(
+            cuda_library.sys,
+            "version_info",
+            SimpleNamespace(major=3, minor=minor),
+        )
+        assert cuda_library.companion_library_path() == root / "lifernel_cuda.so"
+
+    monkeypatch.setattr(
+        cuda_library.sys,
+        "version_info",
+        SimpleNamespace(major=3, minor=11),
+    )
+    with pytest.raises(RuntimeError, match="Python ABI"):
+        cuda_library.companion_library_path()
+
+
+def test_missing_cuda_library_reports_install_command(tmp_path):
+    missing = tmp_path / "missing.so"
+    cuda_library._RESOLVED_REQUESTS.clear()
+    with pytest.raises(FileNotFoundError, match=r"uv pip install opendde-kernel"):
+        cuda_library.load_cuda_library(missing)
+
+
+def test_bundled_library_abi_compatibility_rejects_mismatched_cuda_runtime(monkeypatch, tmp_path):
+    (tmp_path / "native_abi.json").write_text(
+        json.dumps({"python": "any", "torch": "2.12.1", "cuda_runtime": "13.0"})
+    )
+    fake_match = SimpleNamespace(__version__="2.12.1", version=SimpleNamespace(cuda="13.0"))
+    monkeypatch.setitem(sys.modules, "torch", fake_match)
+    assert cuda_library._bundled_library_abi_compatible(tmp_path) is True
+
+    fake_cu128 = SimpleNamespace(__version__="2.12.1+cu128", version=SimpleNamespace(cuda="12.8"))
+    monkeypatch.setitem(sys.modules, "torch", fake_cu128)
+    assert cuda_library._bundled_library_abi_compatible(tmp_path) is False

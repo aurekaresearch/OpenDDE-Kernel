@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # The compatibility operation order is derived from public OpenDDE v1.1.1;
-# provenance is recorded in docs/SOURCE_MANIFEST.md.
+# provenance is recorded in docs/THIRD_PARTY.md.
 """PyTorch reference for a complete Triangle Attention update."""
 
 from __future__ import annotations

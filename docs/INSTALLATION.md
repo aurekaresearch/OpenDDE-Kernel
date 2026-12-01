@@ -1,83 +1,79 @@
-# Installation
+# Installation & Compatibility
 
-## Matched inference bundle
+On Linux `x86_64`, installing `opendde-kernel` from PyPI downloads the prebuilt multi-architecture `py3-none-manylinux_2_34_x86_64` wheel and automatically installs the complete CUDA 13.0 runtime stack (PyTorch 2.12, Triton 3.7, official PyPI BioIR 0.2.1, and cuEquivariance 0.13) — no extra index URL required.
 
-Use the complete repository ZIP or checkout, which includes the matched wheels
-under `runtime/`. From its root, run:
+## Supported environments
+
+| Component | Support |
+| --- | --- |
+| OS | Linux `x86_64`, `glibc >= 2.34` (Ubuntu 22.04+, Debian 12+, RHEL 9+); macOS/Windows are CPU reference only |
+| Python | 3.12, 3.13, 3.14 (single `py3-none-manylinux_2_34_x86_64` wheel) |
+| PyTorch & CUDA | PyTorch 2.12 (`torch>=2.12.0,<2.13.0`), CUDA 13.0, Triton 3.7, CUDA 13-capable NVIDIA driver |
+| Prebuilt GPU cubins & PTX | `sm_80` (A100/A800, plus minor-compatible `sm_86` A10/RTX 3090 and `sm_89` L40S/RTX 4090), `sm_90` (H200/H100/H20), `sm_100` (B200), `sm_120` (RTX PRO 5000/RTX 5090), plus `compute_80`/`compute_120` PTX forward compatibility for other/future `cc >= 8.0` GPUs |
+| Unsupported GPUs | Pre-Ampere GPUs (`cc < 8.0`: V100, T4, RTX 20-series, GTX 10-series) lack BF16 Tensor Cores |
+
+## Install from PyPI (recommended)
 
 ```bash
-python3 scripts/setup_inference.py
-source .venv/bin/activate
+# Standalone
+uv pip install opendde-kernel
+# or: pip install opendde-kernel
+
+# Together with OpenDDE
+uv pip install "opendde[gpu]"
+# or: pip install "opendde[gpu]"
 ```
 
-The installer obtains Python 3.14 automatically, installs Torch 2.15.0+cu132
-from the official CUDA wheel index, installs the default own/cuEq runtime,
-then verifies dependency consistency, the current consumer contract and native CUDA
-execution. It never installs into the system Python. BioIR operator calls are
-provided by the unchanged 0.2.1 payload with the explicitly documented
-`0.2.1+opendde1` dependency profile, not its full model/service application.
-
-See [First inference](QUICKSTART.md) for prerequisites, common data, compatible
-v2 weights and the original OpenDDE command. For CPU-only installation testing,
-`--skip-gpu-check` explicitly records GPU readiness as untested.
-
-## Additional Python/CUDA profiles
-
-The paired OpenDDE checkout also provides a dependency-integrated installer;
-see [automatic installation](AUTOMATIC_INSTALLATION.md). Its artifact index must
-be configured by the distributor, or supplied through a local wheelhouse.
-These profiles are distinct from the bundled Python3.14/Torch2.15 runtime.
-
-## Source
-
-Use Linux x86_64 and Python 3.12-3.14 for GPU execution. Install a compatible
-PyTorch/CUDA environment, then:
+Verify your environment after installation:
 
 ```bash
-python -m pip install .
+opendde-kernel-doctor
+python -m opendde_kernel.arch --json
+```
+
+> **Note for A100/A800 (`sm_80`) and RTX PRO 5000 (`sm_120`)**: The dedicated FlashPairformer SM80/SM120 triangle attention kernel is compiled via JIT on first use if `nvcc` and `ninja` are available; otherwise OpenDDE-Kernel automatically runs the portable Triton triangle attention kernel without errors. Hopper (`sm_90`: H200/H100/H20) uses Gluon JIT and requires no `nvcc`.
+
+## Runtime environment variables
+
+| Variable | Values | Behavior |
+| --- | --- | --- |
+| `OPENDDE_KERNEL` | `auto` (default), `1`, `0` | `auto` accelerates compatible OpenDDE runners; `1` fails fast on mismatch; `0` disables integration. |
+| `OPENDDE_KERNEL_CP_SIZE` | integer (`== WORLD_SIZE`) | Explicit context-parallel group size (defaults to `WORLD_SIZE`). |
+| `OPENDDE_KERNEL_BACKEND` | `opendde_kernel` (default), `torch`, `cueq`, `bioir` | Selects the inference backend. |
+| `OPENDDE_KERNEL_MEMORY_MODE` | `default`, `low_memory` | Enables row-owned low-memory CP storage for large complexes (2,000–4,180 tokens). |
+| `OPENDDE_KERNEL_NUMERIC_MODE` | `fast` (default), `compat` | Enables source-compatible trunk arithmetic in CP mode for tighter PyTorch parity. |
+
+## CPU-only / reference installation
+
+On macOS or Windows, `pip install opendde-kernel` installs only the lightweight pure-Python package. On Linux CPU-only machines:
+
+```bash
+pip install lru-dict
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install --no-deps opendde-kernel
 python -m opendde_kernel.demo
 ```
 
-The demo runs a model-free Torch reference check. A successful source install
-does not provide the native CUDA core automatically. See [source builds](BUILD.md)
-and the [environment matrix](COMPATIBILITY.md) before GPU use.
+## Building from source (custom PyTorch / CUDA platforms)
 
-Optional **comparison** backend requirements are listed separately:
+If you need to compile the CUDA core for a different PyTorch/CUDA version (e.g., CUDA 12.8 or PyTorch 2.15 + CUDA 13.2), ensure you have GCC/G++, Ninja, and a matching `nvcc` (either host CUDA Toolkit or `pip install nvidia-cuda-nvcc nvidia-cuda-runtime nvidia-cuda-cccl`), then install from the source distribution:
 
 ```bash
-python -m pip install -r requirements/inference.txt
+pip install --no-binary opendde-kernel --no-build-isolation --no-deps opendde-kernel
 ```
 
-This file is not a complete Torch/CUDA/compiler environment lock. It does not
-install model weights, CCD data, MSAs or an OpenDDE checkout.
-This is not the recommended setup command: BioIR's declared Triton and
-application constraints differ from the own-path runtime. Do not merge these
-profiles into the isolated inference environment without separate validation.
+`setup.py` automatically detects your local GPU compute capability and compiles `lifernel_cuda.so` (plus `triattn_sm80_ext_32.so` / `triattn_sm120_ext_32.so` on SM80/SM120 GPUs) directly into `opendde_kernel/lib/`.
 
-## Existing prepared environments (advanced)
-
-Binary wheels must match Python, PyTorch and CUDA ABI. The verified H200
-combination uses Python 3.14, Torch 2.15.0+cu132, cuEq 0.13.0 and BioIR 0.2.1.
-Given paired consumer/kernel wheels for that environment:
+You can also trigger a local build at any time after installation:
 
 ```bash
-python scripts/install_wheels.py /path/to/wheels --check-only
-python scripts/install_wheels.py /path/to/wheels
-opendde pred --help
+opendde-kernel-build --inplace
 ```
 
-The installer preserves the prepared environment with `--no-deps`. This is
-important because the compatible consumer's dependency metadata predates the
-tested Torch runtime. It rejects mismatched environments rather than silently
-changing dependencies. This helper is not a CUDA or model-data installer.
+Useful build overrides:
 
-The native core is loaded from the installed wheel; no user-specific library
-path is required. Other Python/Torch/CUDA combinations need compatible builds
-and independent verification.
+- `OPENDDE_KERNEL_BUILD_CUDA=1|0|auto`: force or disable install-time CUDA compilation
+- `OPENDDE_KERNEL_CUDA_ARCH="8.0+PTX;9.0;10.0;12.0+PTX"`: override auto-detected GPU architectures
+- `OPENDDE_KERNEL_AUTO_BUILD=0`: disable automatic first-use cached compilation
 
-## OpenDDE
-
-The optional integration is entered before job scheduling and model creation.
-Install the compatible OpenDDE consumer and Kernel in the same environment,
-then retain the original prediction command. See [compatibility](COMPATIBILITY.md#opendde-integration)
-and [CP execution](CP_INFERENCE.md).
+See [Quick start](QUICKSTART.md) for data preparation and running your first prediction.

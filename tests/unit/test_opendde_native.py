@@ -207,3 +207,35 @@ def test_reference_bf16_rebinds_only_reviewed_method_globals():
     assert original(self, 201).skip_amp.confidence_head
     with pytest.raises(RuntimeError, match='Unrecognized'):
         _p1_predict_with_reference_amp(lambda: None, no_grad)
+
+
+def test_public_memory_and_numeric_modes_expand_cleanly():
+    assert native.settings({'WORLD_SIZE': '4', 'OPENDDE_KERNEL_MEMORY_MODE': 'low_memory'}) == (
+        'auto', 4, 'opendde_kernel',
+    )
+    assert native.settings({'WORLD_SIZE': '4', 'OPENDDE_KERNEL_NUMERIC_MODE': 'compat'}) == (
+        'auto', 4, 'opendde_kernel',
+    )
+    assert native.settings({'WORLD_SIZE': '2', 'OPENDDE_KERNEL_BACKEND': 'torch'}) == (
+        'auto', 2, 'torch',
+    )
+    overrides = native._public_cp_overrides({'OPENDDE_KERNEL_MEMORY_MODE': 'low_memory'})
+    assert overrides == native.ROW_OWNED_CP_DEFAULTS
+    compat = native._public_cp_overrides({'OPENDDE_KERNEL_NUMERIC_MODE': 'compat'})
+    assert compat['LIFERNEL_CP_SOURCE_TRUNK_PAIR'] == '1'
+    assert compat['LIFERNEL_CP_OWNED_TRUNK_ROWS'] == '1'
+    for bad in (
+        {'OPENDDE_KERNEL_MEMORY_MODE': 'invalid'},
+        {'OPENDDE_KERNEL_NUMERIC_MODE': 'invalid'},
+        {'OPENDDE_KERNEL_BACKEND': 'torch', 'LIFERNEL_INFERENCE_BACKEND': 'cueq'},
+    ):
+        with pytest.raises(ValueError):
+            native.settings(bad)
+
+
+def test_default_cp_profile_falls_back_when_bioir_is_absent(monkeypatch):
+    monkeypatch.setattr(native, '_bioir_available', lambda: False)
+    assert native._default_cp_profile({}) == 'portable-v2'
+    assert native._default_cp_profile({'LIFERNEL_CP_INFERENCE_PROFILE': 'portable-v3'}) == 'portable-v3'
+    monkeypatch.setattr(native, '_bioir_available', lambda: True)
+    assert native._default_cp_profile({}) == 'portable-v3'

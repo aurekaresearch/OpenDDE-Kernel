@@ -1,25 +1,11 @@
-# Third-party provenance and licenses
+# Third-party licenses
 
-OpenDDE-Kernel's original code is licensed under Apache-2.0. The full text is
-in the root [LICENSE](../LICENSE), with attribution in [NOTICE](../NOTICE).
-Third-party components retain their own licenses; this directory is not a
-blanket relicensing of those components or of separately installed packages.
+Original OpenDDE-Kernel code is licensed under Apache-2.0 (see root [LICENSE](../LICENSE) and [NOTICE](../NOTICE)). Third-party and vendored components retain their upstream licenses:
 
-The compatibility arithmetic and operation ordering in
-`src/opendde_kernel/reference/triangle_multiplication.py` derive from the
-Apache-2.0 OpenDDE v1.1.1 source and retain file-level SPDX attribution.
-Exact origins, revisions and use sites are recorded in the
-[source manifest](../docs/SOURCE_MANIFEST.md).
+- **OpenDDE reference & Fold-CP primitives**: Apache-2.0 (`src/opendde_kernel/reference/`, `src/opendde_kernel/_vendor/opendde_foldcp/`).
+- **SM80 Triangle Attention forward**: Apache-2.0 (`src/opendde_kernel/_vendor/flashpairformer_sm80/licenses/`).
+- **FlashAttention v2.7.4 backward subset**: BSD-3-Clause (`research/third_party/flash-attn-source-v1/LICENSE`).
+- **FPF TriMul**: Apache-2.0 (`src/opendde_kernel/_vendor/fpf_trimul/`).
+- **Native build toolchain notices**: PyTorch, CUTLASS, and GCC runtime texts stored in this directory for native binary wheel distributions.
 
-The Fast Triangle Attention backward companion derives from FlashAttention
-v2.7.4 under BSD-3-Clause. Its source license is retained at
-`research/third_party/flash-attn-source-v1/LICENSE`; affected files and changes
-are recorded in the source manifest. The companion is built separately so its
-compiler flags do not silently change the Exact library.
-
-Vendored native members also retain their own provenance, license and notice
-files under `src/opendde_kernel/_vendor`. Record source URL, exact revision,
-local use sites, modifications and license text whenever code is added.
-Distinguish redistributed source from algorithm references and benchmarking
-dependencies. cuEquivariance, BioIR, model weights and datasets are obtained
-separately and remain governed by their respective terms.
+See [Third-party attribution](../docs/THIRD_PARTY.md) for the complete inventory.

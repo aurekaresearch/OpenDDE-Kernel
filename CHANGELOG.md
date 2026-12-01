@@ -1,62 +1,33 @@
 # Changelog
 
-## 1.0.0 — Introducing OpenDDE-Kernel
+User-facing changes to OpenDDE-Kernel are documented here.
 
-OpenDDE-Kernel brings accelerated single-GPU inference and multi-GPU
-context parallelism to OpenDDE. Run a prediction with the familiar
-`opendde pred` command, or distribute a longer input across GPUs when it
-no longer fits comfortably on one device. Both use the same Python package;
-you do not need a separate Kernel installation for each GPU count.
+## [Unreleased]
 
-Start with the [installation and first inference guide](docs/QUICKSTART.md).
-The [context-parallel guide](docs/CP_INFERENCE.md) shows how to launch a
-multi-GPU prediction, and the [performance report](docs/PERFORMANCE.md)
-explains what was measured, from first-result latency to resident inference.
-The 1.0.0 prebuilt wheel targets Linux x86-64, CPython 3.14, and
-PyTorch 2.15 with CUDA 13.2. See [compatibility](docs/COMPATIBILITY.md)
-before choosing an installation profile.
+No changes yet.
 
-Feedback is welcome. When [reporting an issue](https://github.com/aurekaresearch/OpenDDE-Kernel/issues),
-please include your GPU model, Python and PyTorch versions, GPU count,
-and the smallest command that reproduces the issue.
+## [1.0.0] - 2026-12-01
 
-**Full changelog:** [commit history](https://github.com/aurekaresearch/OpenDDE-Kernel/commits/v1.0.0/).
+### Added
 
-OpenDDE-Kernel now checks the interfaces used by the native prediction
-adapter instead of requiring an exact hash of the OpenDDE runner file.
-Changes unrelated to those interfaces no longer disable acceleration.
+- **Drop-in OpenDDE CLI acceleration**: Automatic interface-based runner detection accelerates standard `opendde pred` commands on single GPU and multi-GPU `torchrun` runs without code changes.
+- **Single-package PyPI distribution**: `opendde-kernel` publishes a single Python-version-agnostic `py3-none-manylinux_2_34_x86_64` wheel (covering Python 3.12–3.14 with `sm_80`, `sm_90`, `sm_100`, `sm_120` cubins — binary-compatible with `sm_86`/`sm_89` — plus `compute_80`/`compute_120` PTX for other/future `cc >= 8.0` GPUs) and source distribution (`sdist`). On Linux `x86_64`, `uv pip install opendde-kernel` installs PyTorch 2.12 (CUDA 13.0, Triton 3.7), official PyPI `bionemo-ir==0.2.1`, and `cuequivariance` directly from PyPI with no extra index URL required.
+- **Automatic platform CUDA compilation**: Supports install-time compilation (`pip install --no-binary opendde-kernel --no-build-isolation --no-deps opendde-kernel`), explicit local builds (`opendde-kernel-build --inplace`), and file-locked on-demand cached builds, including automatic detection of host CUDA toolkits and pip-installed `nvidia/cu13` packages as well as SM80/SM120 FlashPairformer triangle attention.
+- **Single-GPU & multi-GPU context parallelism (CP)**: Supports single-GPU acceleration and single-group CP inference (CP2/3/4/8), scaling up to 3,001 tokens on A800 (80 GiB) and 4,180 tokens on H200 (140 GiB). Includes automatic fallback to native diffusion in minimal `--no-deps` environments without BioIR.
+- **Simplified runtime controls & diagnostics**:
+  - `OPENDDE_KERNEL_MEMORY_MODE=low_memory` enables row-owned low-memory CP storage for large complexes.
+  - `OPENDDE_KERNEL_NUMERIC_MODE=compat` enables source-compatible trunk pair arithmetic in CP mode.
+  - `opendde-kernel-doctor` verifies Python, PyTorch/CUDA ABI, GPU compute capability, and native library loading.
+- **Standalone PyTorch operators**: Functional `triangle_attention_update` and `triangle_multiplicative_update` APIs usable independently of OpenDDE.
+- **Public benchmarks & validation records**: Reproducible timing, memory, and numerical validation datasets in `docs/performance/`.
 
-### Upgrading
+### Compatibility
 
-- Use the Kernel version declared by your OpenDDE release, or install the
-  [standalone H200 bundle](docs/QUICKSTART.md). These are separate installation
-  profiles. Dependency-index URLs must be configured before using the former.
-- Prediction commands, weights, precision settings and CP group sizes are
-  unchanged. No checkpoint migration is required.
+- **Platform**: Linux `x86_64` (`glibc >= 2.34`), Python 3.12–3.14, NVIDIA GPUs with BF16 Tensor Cores (`cc >= 8.0`: H200/H100/H20, A100/A800, RTX PRO 5000, L40S, B200, RTX 3090/4090/5090). Pre-Ampere GPUs (`cc < 8.0` such as V100, T4, RTX 20-series) are not supported; macOS and Windows are supported for CPU reference testing only.
+- **Inference steps**: 25 denoising steps (`--step 25`) is the recommended default for speed and accuracy; increase `--step` to `200` for higher sampling robustness on challenging targets.
+- **OpenDDE checkpoints**: Requires an OpenDDE v2 checkpoint (v1 checkpoints are incompatible).
 
-### Changed
+Start with the [Quick start guide](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/QUICKSTART.md) or [Installation guide](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/INSTALLATION.md).
 
-- The native adapter checks method signatures and the wrapped prediction
-  policy hook. An incompatible interface falls back in automatic mode;
-  explicitly requiring acceleration fails with a diagnostic instead.
-- The standalone wheel contains updated Python integration code and the
-  same qualified CUDA core. Historical performance figures remain attached
-  to their original measured builds; this change introduces no speedup claim.
-
-See [compatibility](docs/COMPATIBILITY.md#opendde-integration) and
-[multi-GPU usage](docs/CP_INFERENCE.md) for configuration and scope.
-
-## Unreleased
-
-- Optional integration with the original OpenDDE prediction command.
-- Single-group context parallelism, with representative CP1/2/3/4/8 checks.
-- Device-capability dispatch with specialized and portable members.
-- Standalone operator APIs, source-build support and dependency-lazy import.
-- Public benchmark summaries for timing, memory and numerical agreement.
-- Bounded normalization for strided CP rows and selected row-owned confidence
-  attention, without changing single-GPU defaults.
-- Installed CP2/4/8 capacity and same-input scaling records, with separate
-  numerical limitations and reproducible vector figures.
-
-See [compatibility](docs/COMPATIBILITY.md) for tested environments and
-[benchmark methodology](docs/PERFORMANCE.md) for the scope of reported results.
+[Unreleased]: https://github.com/aurekaresearch/OpenDDE-Kernel/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/aurekaresearch/OpenDDE-Kernel/releases/tag/v1.0.0

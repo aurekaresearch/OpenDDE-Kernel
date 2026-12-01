@@ -128,31 +128,39 @@ def _build(verbose: bool = False):
             _EXT_ARCH = target.arch
             return _EXT
     from torch.utils.cpp_extension import load
+    from opendde_kernel.native_build import (
+        cuda_build_environment,
+        cxx_standard,
+        default_cache_root,
+    )
+
     dims = _dims_wanted()
     csrc = os.path.join(_HERE, "csrc")
     sources = [os.path.join(csrc, "sm80_binding.cu")] + [os.path.join(csrc, f"inst_d{d}.cu") for d in dims]
-    # torch >= 2.15 ships ATen headers that refuse anything below C++20 ("#error C++20 or later compatible compiler is required");
-    # older releases are built and tested with C++17, which their headers still accept.
-    std = "-std=c++20" if tuple(int(v) for v in torch.__version__.split("+")[0].split(".")[:2]) >= (2, 15) else "-std=c++17"
-    flags = ["-O3", std, "-gencode", f"arch=compute_{target.arch.replace('.', '')},code=sm_{target.arch.replace('.', '')}", "--expt-relaxed-constexpr", "-lineinfo", "-Xptxas", "-v", "-DNDEBUG"]
-    flags += list(target.defines)
-    flags += [f"-DTS_HAVE_D{d}" for d in dims]
     extra = os.environ.get("TRIATTN_SM80_NVCC_FLAGS", "")    # development A/B only (e.g. "-DTS_ST32=2 -DTS_R32=3"); leave unset
-    if extra:
-        flags += extra.split()
     name = "triattn_sm80_ext" if (dims == [16, 32, 64] and not extra) else "triattn_sm80_ext_" + "_".join(map(str, dims)) + (f"_{abs(hash(extra)) % 100000}" if extra else "")
     if target.tag != "sm80":
         name = name.replace("sm80", target.tag)
-    arch_prev = os.environ.get("TORCH_CUDA_ARCH_LIST")
-    os.environ["TORCH_CUDA_ARCH_LIST"] = target.arch                       # cpp_extension otherwise adds -gencode for the visible device (+PTX)
-    try:
-        _EXT = load(name=name, sources=sources, extra_include_paths=[csrc], extra_cuda_cflags=flags,
-                    extra_cflags=["-O3", std] + [f"-DTS_HAVE_D{d}" for d in dims], verbose=verbose)
-    finally:
-        if arch_prev is None:
-            os.environ.pop("TORCH_CUDA_ARCH_LIST", None)
-        else:
-            os.environ["TORCH_CUDA_ARCH_LIST"] = arch_prev
+    shim_dir = default_cache_root() / f"jit-shims-{target.tag}"
+    cuda_runtime = torch.version.cuda or ""
+    with cuda_build_environment(cuda_runtime, target.arch, work_dir=shim_dir) as (
+        _, extra_includes, extra_ldflags, nvcc_ver
+    ):
+        std = cxx_standard(str(torch.__version__), nvcc_ver)
+        flags = ["-O3", std, "-gencode", f"arch=compute_{target.arch.replace('.', '')},code=sm_{target.arch.replace('.', '')}", "--expt-relaxed-constexpr", "-lineinfo", "-Xptxas", "-v", "-DNDEBUG"]
+        flags += list(target.defines)
+        flags += [f"-DTS_HAVE_D{d}" for d in dims]
+        if extra:
+            flags += extra.split()
+        _EXT = load(
+            name=name,
+            sources=sources,
+            extra_include_paths=[csrc, *extra_includes],
+            extra_cuda_cflags=flags,
+            extra_cflags=["-O3", std] + [f"-DTS_HAVE_D{d}" for d in dims],
+            extra_ldflags=extra_ldflags,
+            verbose=verbose,
+        )
     _EXT_ARCH = target.arch
     return _EXT
 

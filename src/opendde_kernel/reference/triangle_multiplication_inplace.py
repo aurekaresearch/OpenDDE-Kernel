@@ -2,7 +2,7 @@
 """Bounded-storage inference update with the public chunk/writeback contract.
 
 The half-cache schedule and operation ordering follow public OpenDDE ddfa1df;
-see docs/SOURCE_MANIFEST.md. Parameters remain caller-owned. This is not the
+see docs/THIRD_PARTY.md. Parameters remain caller-owned. This is not the
 non-in-place training algorithm: its projection multiplication order, GEMM
 chunks, output dtype and alias behavior are intentionally distinct.
 """

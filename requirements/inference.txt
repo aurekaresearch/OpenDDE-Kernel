@@ -1,6 +1,5 @@
-# Current inference-candidate comparator constraints; not a complete machine lock.
-# Provision the exact reviewed Torch/CUDA/Triton/native build separately.
-# This does not upgrade or relabel historical d03 environments/artifacts.
+# Optional comparison backend packages (BioIR + cuEquivariance).
+# Install PyTorch for your target CUDA runtime separately.
 lru-dict==1.4.1
 bionemo-ir==0.2.1
 cuequivariance==0.13.0

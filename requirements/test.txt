@@ -1,5 +1,6 @@
 # CPU test/build tools. Install PyTorch separately for the desired runtime.
 numpy>=1.26
+lru-dict>=1.4.1
 pytest>=9
 build>=1
 setuptools>=77

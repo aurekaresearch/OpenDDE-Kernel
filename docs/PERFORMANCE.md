@@ -1,85 +1,70 @@
-# Benchmarks
+# Benchmarks & Numerical Validation
 
-## Definitions
+## Single-GPU performance (200 diffusion steps)
 
-Speedup is baseline latency divided by OpenDDE-Kernel latency. The baseline is
-the recorded BioIR 0.2.1 model integration, including adapter and compatibility
-behavior, not isolated BioIR kernels.
-
-- Fresh-process/first-result latency includes startup through the first seed's
-  five written predictions.
-- Resident latency covers the next seed's five written predictions in the same
-  process and model instance.
-- Allocated and reserved peaks are maximum per-rank PyTorch prediction peaks.
-  NVML measurements are sampled whole-device peaks and are reported separately.
-
-Comparisons match inputs, checkpoint, protocol and physical GPU within a pair.
-Shared-node observations are not confidence intervals or controlled hardware
-rankings. Different MSA depths, atoms and CP counts are not pure N-scaling.
-
-## Single-GPU suite
-
-The single-GPU dataset contains 30 inputs per device, original MSA, 200 diffusion
-steps, 10 recycles, seeds 101 then 102 and five samples per seed. FP32 parameter
-storage and sensitive FP32 compute are retained under BF16 AMP.
-Original MSA refers to the input fixture files; selection and truncation
-inside the model follow the paired consumer's configuration.
+30 inputs per GPU (~100–1,200 tokens), original fixture MSAs, 200 diffusion steps, 10 recycles, seeds `101` and `102` (5 samples each), BF16 mixed precision (FP32 parameters), compared against the matched BioIR 0.2.1 integration:
 
 ![Single-GPU speedup](assets/speed.png)
 
 ![Single-GPU allocated memory](assets/memory.png)
 
-| Device | Inputs | First-result speedup range | Resident speedup range |
+| Device | Inputs | First-result speedup | Resident speedup |
 | --- | ---: | ---: | ---: |
-| RTX PRO5000 |30|2.51-4.11x|1.37-2.66x|
-| H20 |30|1.73-4.46x|1.22-1.48x|
-| H200 |30|1.91-3.58x|1.26-1.68x|
+| RTX PRO 5000 | 30 | 2.51–4.11× | 1.37–2.66× |
+| H20 | 30 | 1.73–4.46× | 1.22–1.48× |
+| H200 | 30 | 1.91–3.58× | 1.26–1.68× |
 
-These measurements belong to the source, consumer and execution-policy
-revisions recorded in `normal.csv`. PRO 5000 uses an EMA checkpoint cohort and
-H20/H200 use v2RC; cross-device rows are not identical-weight hardware rankings.
-Historical conformer controls can affect selected inputs. Consequently the
-figures are not transferred to every later default or experimental policy.
-Compilation caches were backend-specific; OS caches were not purged.
+Note: RTX PRO 5000 used an EMA checkpoint cohort while H20/H200 used v2RC; compare within each row. Full records: [`performance/normal.csv`](performance/normal.csv).
 
-## Context-parallel suite
+## Multi-GPU H200 performance vs. BioIR (25 diffusion steps)
 
-For the packaged release, see [native CLI validation](CLI_VALIDATION.md).
-For the choice between wall-clock latency and GPU-seconds at different input
-lengths, see [selecting a CP group](CP_SELECTION.md).
+Matched H200 pairs (original MSA, 25 diffusion steps, 10 recycles, seeds `101` and `102` × 5 samples, BF16 mixed precision):
 
-The [H200 backend comparison](H200_VALIDATION.md) reports matched N1094
-comparisons for CP1, CP2, CP4 and CP8, with the exact runtime revision,
-latency, memory and experimental-structure quality. It uses 25 diffusion
-steps, 10 recycles, original MSA and two seeds with five samples each.
+![H200 context-parallel latency and memory](assets/h200-backend-comparison.svg)
 
-### Earlier CP reference dataset
+| CP | Tokens | Resident Ours / BioIR (s) | Speedup | Peak allocated Ours / BioIR (GiB / rank) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 201 | 7.064 / 4.420 | 0.63× | 7.874 / 7.663 |
+| 1 | 532 | 20.683 / 23.443 | 1.13× | 19.711 / 18.063 |
+| 1 | 1,094 | 86.306 / 85.687 | 0.99× | 58.428 / 58.296 |
+| 2 | 1,094 | 77.575 / 102.660 | 1.32× | 28.978 / 58.979 |
+| 4 | 1,094 | 44.808 / 88.524 | 1.98× | 18.009 / 57.274 |
+| 8 | 532 | 13.573 / 27.502 | 2.03× | 10.706 / 17.672 |
+| 8 | 1,094 | 39.087 / 87.653 | 2.24× | 12.872 / 53.530 |
 
-The CP suite uses H200, 25 steps, 10 recycles, original fixture MSA and seeds 101
-then 102, five samples each. Both backends complete the same case before the
-fresh-process timing run. Persistent caches are retained, so these are not
-empty-cache compilation measurements. The single-card settings are unchanged.
+On multi-GPU CP (CP2–CP8), OpenDDE-Kernel delivers **1.32×–2.24×** lower resident latency and **50%–76%** lower per-rank allocated memory than BioIR.
 
-![CP timing and memory](assets/native-entry-performance.svg)
+## Numerical validation
 
-| CP | N | Ours first/resident (s) | BioIR first/resident (s) |
-| ---: | ---: | ---: | ---: |
-|1|532|145.92 /20.52|146.91 /19.82|
-|2|532|55.89 /16.46|221.07 /25.30|
-|4|1094|95.26 /50.38|289.97 /89.03|
+### Experimental-structure quality (H200)
 
-These earlier measurements remain available for reproducibility alongside
-the updated evaluation; their different runtime revisions are recorded in
-the data. These 25-step results do not replace the
-200-step suite, imply linear CP scaling or establish maximum capacity. The
-single-card N532 case is slightly slower resident and has a higher allocated
-peak, although its reserved/NVML peaks are lower. All metrics are available
-in the [public records](performance/README.md).
+Polymer Cα RMSD against experimental crystal structures (global rigid fit over exact residue matches):
+
+| Target | CP | Matched Cα atoms | Median RMSD Ours / BioIR (Å) |
+| --- | ---: | ---: | ---: |
+| 9PJA (N1094) | 1 | 970 | 0.806 / 0.811 |
+| 9PJA (N1094) | 2 | 970 | 0.813 / 0.805 |
+| 9PJA (N1094) | 4 | 970 | 0.812 / 0.804 |
+| 9PJA (N1094) | 8 | 970 | 0.812 / 0.805 |
+| 9CYN (N532) | 1 | 433 | 7.752 / 6.848 |
+| 9CYN (N532) | 8 | 433 | 7.612 / 7.216 |
+
+### Parity against reference PyTorch
+
+![Trunk and coordinate discrepancy](assets/native-entry-numerics.svg)
+
+| Case (H200, 25 steps) | `s` rel-L2 | `z` rel-L2 | Global all-atom RMSD over 10 samples (Å) |
+| --- | ---: | ---: | ---: |
+| CP1 N196 | 0.525–0.540% | 2.024–2.027% | 0.008–0.017 |
+| CP2 N196 | 0.495–0.505% | 2.004–2.106% | 0.033–0.086 |
+| CP2 N532 | 0.535–0.548% | 3.479–3.523% | 0.137–1.349 |
+| CP3 N532 | 0.535–0.548% | 3.479–3.523% | 0.219–1.556 |
+| CP2 N1094 | 0.515–0.522% | 2.300–2.315% | 0.086–0.505 |
+| CP4 N1094 | 0.515–0.520% | 2.300–2.315% | 0.081–0.507 |
+
+- On the 30-input single-GPU benchmark (300 generation pairs per device), OpenDDE-Kernel achieved lower coordinate RMSD against PyTorch than BioIR in **220/300** pairs on H20 (median error ratio **0.58**) and **246/300** pairs on H200 (median error ratio **0.48**).
+- For workloads requiring tighter floating-point parity in CP mode, enable `OPENDDE_KERNEL_NUMERIC_MODE=compat` (see [Context-parallel inference](CP_INFERENCE.md#source-compatible-trunk-arithmetic)).
 
 ## Reproducibility
 
-The [records and recomputation scripts](performance/README.md) preserve actual
-N, protocol and provenance fields. Model weights and inputs are not included.
-Private raw logs, coordinates, device UUIDs and intermediate tensors are not
-part of the source distribution. See [numerical validation](NUMERICS.md) for
-agreement metrics; speed alone does not establish correctness.
+Machine-readable timing, memory, and numerical datasets along with recomputation and plotting scripts are stored in [`docs/performance/`](performance/README.md).

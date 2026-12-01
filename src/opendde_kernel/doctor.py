@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.metadata
+import importlib.util
 import json
 import platform
 import sys
@@ -12,6 +13,31 @@ from pathlib import Path
 
 NATIVE_PYTHON = (3, 12)
 NATIVE_TORCH = "2.12.0a0+5aff3928d8.nv26.05"
+_COMPANION_PACKAGES = (
+    "opendde_kernel_native_cu13",
+    "opendde_kernel_native_cu12",
+)
+
+
+def _find_companion_root() -> Path | None:
+    for name in _COMPANION_PACKAGES:
+        try:
+            spec = importlib.util.find_spec(name)
+        except (ImportError, ValueError):
+            spec = None
+        if spec is not None and spec.origin is not None:
+            root = Path(spec.origin).parent
+            if (root / "lifernel_cuda.so").is_file() and (root / "native_abi.json").is_file():
+                return root
+    try:
+        from opendde_kernel.native_build import cached_cuda_library_path
+
+        cached = cached_cuda_library_path()
+        if cached is not None and (cached.parent / "native_abi.json").is_file():
+            return cached.parent
+    except (ImportError, OSError):
+        pass
+    return None
 
 
 @dataclass(frozen=True)
@@ -41,14 +67,24 @@ def _torch_abi_supported(
     """Accept the ABI rows qualified for this distribution type."""
 
     if not selector_only:
-        return version == (NATIVE_TORCH if required is None else required)
+        target = NATIVE_TORCH if required is None else required
+        if version == target:
+            return True
+        # Legacy NGC dev builds (e.g. 2.12.0a0+5aff...nv26.05) require exact equality.
+        if "a0+" in target or ".nv" in target or "a0+" in version or ".nv" in version:
+            return False
+        # Standard PyPI/PyTorch release builds (e.g. 2.12.1 vs 2.12.0+cu130) share ABI
+        # within the same major.minor release; CUDA runtime is checked separately.
+        if "+" in target and "+" in version and target.split("+", 1)[1] != version.split("+", 1)[1]:
+            return False
+        return version.split("+", 1)[0].split(".")[:2] == target.split("+", 1)[0].split(".")[:2]
     public = version.split("+", 1)[0]
     pieces = public.split(".")
     if len(pieces) < 2:
         return False
     try:
         found = int(pieces[0]), int(pieces[1])
-        return found in {(2, 11), (2, 12)}
+        return found in {(2, 11), (2, 12), (2, 15)}
     except ValueError:
         return False
 
@@ -130,26 +166,48 @@ def collect_checks(*, load_libraries: bool = True) -> list[Check]:
         package_lib / "lifernel_flash_pair_bias.so",
     )
     native_present = tuple(path.is_file() for path in expected)
-    selector_only = not any(native_present)
-    native_complete = all(native_present)
-    contract = _native_contract(package_root) if not selector_only else {}
+    companion_root = None if any(native_present) else _find_companion_root()
+    selector_only = not any(native_present) and companion_root is None
+    native_complete = packaged_core.is_file() or companion_root is not None
+    contract = (
+        _native_contract(companion_root)
+        if companion_root is not None
+        else (_native_contract(package_root) if not selector_only else {})
+    )
+    contract_python = contract.get("python")
+    python_agnostic = contract_python in (None, "any") or isinstance(contract_python, list)
     native_python = (
-        _major_minor(str(contract["python"])) if not selector_only else NATIVE_PYTHON
+        _major_minor(str(contract_python))
+        if (not selector_only and not python_agnostic)
+        else NATIVE_PYTHON
     )
     native_torch = str(contract.get("torch", NATIVE_TORCH))
     native_cuda = str(contract.get("cuda_runtime", "13.2"))
-    native_arches = {
-        tuple(int(piece) for piece in str(arch).split("."))
-        for arch in contract.get("gpu_arches", ["8.0"])
-    }
+    native_arches: set[tuple[int, int]] = set()
+    ptx_arches: set[tuple[int, int]] = set()
+    for arch in contract.get("gpu_arches", ["8.0"]):
+        raw = str(arch).strip()
+        is_ptx = raw.upper().endswith("+PTX")
+        clean = raw[:-4] if is_ptx else raw
+        parsed = tuple(int(piece) for piece in clean.split("."))
+        native_arches.add(parsed)
+        if is_ptx:
+            ptx_arches.add(parsed)
+    for arch in contract.get("ptx_arches", ()):
+        clean = str(arch).strip().replace("+PTX", "").replace("+ptx", "")
+        if clean:
+            ptx_arches.add(tuple(int(piece) for piece in clean.split(".")))
 
     checks = [
         Check(
             "Python",
-            _python_supported(selector_only=selector_only, required=native_python),
+            _python_supported(
+                selector_only=selector_only or python_agnostic,
+                required=native_python,
+            ),
             (
                 f"found {platform.python_version()}, required >=3.12,<3.15"
-                if selector_only
+                if (selector_only or python_agnostic)
                 else (
                     f"found {platform.python_version()}, required CPython "
                     f"{native_python[0]}.{native_python[1]}"
@@ -202,7 +260,7 @@ def collect_checks(*, load_libraries: bool = True) -> list[Check]:
                 required=native_torch,
             ),
             (
-                f"found {torch_version}, required PyTorch 2.11.x or 2.12.x"
+                f"found {torch_version}, required PyTorch 2.11.x, 2.12.x, or 2.15.x"
                 if selector_only
                 else f"found {torch_version}, required {native_torch}"
             ),
@@ -233,20 +291,26 @@ def collect_checks(*, load_libraries: bool = True) -> list[Check]:
     )
     if cuda_available:
         capability = torch.cuda.get_device_capability()
+        arch_supported = (
+            selector_only
+            or capability in native_arches
+            or any(capability >= ptx for ptx in ptx_arches)
+        )
+        supported_desc = ", ".join(
+            f"sm_{major}{minor}" + ("+PTX" if (major, minor) in ptx_arches else "")
+            for major, minor in sorted(native_arches | ptx_arches)
+        )
         checks.append(
             Check(
                 "GPU architecture",
-                selector_only or capability in native_arches,
+                arch_supported,
                 (
                     f"found sm_{capability[0]}{capability[1]}; compatibility is "
                     "delegated to the selected external backend"
                     if selector_only
                     else (
-                        f"found sm_{capability[0]}{capability[1]}, required one of "
-                        + ", ".join(
-                            f"sm_{major}{minor}"
-                            for major, minor in sorted(native_arches)
-                        )
+                        f"found sm_{capability[0]}{capability[1]}, supported: "
+                        + supported_desc
                     )
                 ),
             )
@@ -260,7 +324,11 @@ def collect_checks(*, load_libraries: bool = True) -> list[Check]:
                 "not installed; selector-only distribution delegates kernels "
                 "to BioIR/cuEq/Torch"
                 if selector_only
-                else ", ".join(str(path) for path in expected)
+                else (
+                    str(companion_root / "lifernel_cuda.so")
+                    if companion_root is not None
+                    else ", ".join(str(path) for path in expected if path.is_file())
+                )
             ),
         )
     )
@@ -314,17 +382,22 @@ def collect_checks(*, load_libraries: bool = True) -> list[Check]:
     if load_libraries and native_complete and all(check.passed for check in checks):
         try:
             from opendde_kernel.ops.cuda_library import load_cuda_library
-            from opendde_kernel.ops.flash_pair_bias_backward import (
-                load_flash_pair_bias_library,
-            )
-            from opendde_kernel.ops.head_major_projection import _load_library
 
             load_cuda_library()
-            _load_library()
-            load_flash_pair_bias_library()
-            for path in exact_expected:
-                if path.is_file():
-                    torch.ops.load_library(str(path))
+            if companion_root is None:
+                if (package_lib / "lifernel_head_major_projection.so").is_file():
+                    from opendde_kernel.ops.head_major_projection import _load_library
+
+                    _load_library()
+                if (package_lib / "lifernel_flash_pair_bias.so").is_file():
+                    from opendde_kernel.ops.flash_pair_bias_backward import (
+                        load_flash_pair_bias_library,
+                    )
+
+                    load_flash_pair_bias_library()
+                for path in exact_expected:
+                    if path.is_file():
+                        torch.ops.load_library(str(path))
         except (OSError, RuntimeError) as error:  # pragma: no cover
             checks.append(Check("native library load", False, str(error)))
         else:
@@ -334,7 +407,7 @@ def collect_checks(*, load_libraries: bool = True) -> list[Check]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Check this machine against the OpenDDE-Kernel v0.4.0 release contract."
+        description="Check this environment for OpenDDE-Kernel compatibility."
     )
     parser.add_argument(
         "--no-load",

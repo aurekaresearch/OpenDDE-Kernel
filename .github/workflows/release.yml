@@ -1,0 +1,264 @@
+name: Release version tag
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      dry_run_testpypi:
+        description: Publish this ref to TestPyPI (never publishes to production PyPI)
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-sdist:
+    name: Validate and build source distribution
+    if: github.repository == 'aurekaresearch/OpenDDE-Kernel'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - name: Check out the exact SHA-256 revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          git -c credential.helper='!gh auth git-credential' fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          git -c credential.helper='!gh auth git-credential' fetch --no-tags origin "$GITHUB_REF"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
+          git checkout --detach "$GITHUB_SHA"
+
+      - name: Require release tag to be on main and match package version
+        if: github.event_name == 'push'
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          python3 - <<'PY'
+          import os, runpy
+          tag_version = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          pkg_version = runpy.run_path("src/opendde_kernel/_version.py")["__version__"]
+          assert tag_version == pkg_version, f"Tag v{tag_version} != _version.py {pkg_version}"
+          print(f"Verified release version {pkg_version}")
+          PY
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU test and build dependencies
+        run: |
+          python -m pip install -r requirements/test.txt 'twine>=6.1'
+          python -m pip install 'torch>=2.12.0,<2.13.0' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-deps -e .
+
+      - name: Run CPU unit tests and benchmark integrity check
+        run: |
+          python -m pytest -q -p no:cacheprovider tests/unit
+          python docs/performance/recompute.py
+
+      - name: Build sdist, base wheel, and release notes
+        env:
+          OPENDDE_KERNEL_PURE_PYTHON: "1"
+          OPENDDE_KERNEL_BUILD_CUDA: "0"
+        run: |
+          mkdir -p base-dist
+          python -m build --outdir base-dist
+          python -m twine check --strict base-dist/*
+          python scripts/audit_release_bundle.py base-dist/*
+          ver=$(python -c 'import runpy; print(runpy.run_path("src/opendde_kernel/_version.py")["__version__"])')
+          python scripts/render_release_notes.py --version "$ver" --output base-dist/RELEASE_NOTES.md
+
+      - name: Verify sdist contents
+        run: |
+          python - <<'PY'
+          import glob, tarfile
+          sdists = glob.glob("base-dist/opendde_kernel-*.tar.gz")
+          assert len(sdists) == 1, sdists
+          with tarfile.open(sdists[0]) as archive:
+              names = archive.getnames()
+          rel = [n.split("/", 1)[1] for n in names if "/" in n]
+          assert "CHANGELOG.md" in rel, "CHANGELOG.md missing"
+          assert "src/opendde_kernel/csrc/common/cutlass_ldmatrix.cuh" in rel, "cutlass_ldmatrix.cuh missing"
+          assert not any(r.startswith("runtime/") or r.endswith(".whl") for r in rel), "runtime wheels leaked into sdist"
+          assert not any(r.startswith("docs/performance/") for r in rel), "docs/performance leaked into sdist"
+          print(f"OK: sdist {sdists[0]} ({len(names)} entries)")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base-dist-${{ github.ref_name }}
+          path: base-dist
+          if-no-files-found: error
+          retention-days: 7
+
+  build-linux-wheel:
+    name: Build multi-arch Linux manylinux_2_34 wheel
+    needs: build-sdist
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container:
+      image: quay.io/pypa/manylinux_2_34_x86_64
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: base-dist-${{ github.ref_name }}
+          path: base-dist
+
+      - name: Prepare PyTorch 2.12 + CUDA 13.0 compiler toolchain (CPU-only build)
+        run: |
+          export UV_CACHE_DIR=/tmp/uv-cache
+          /opt/python/cp312-cp312/bin/pip install --no-cache-dir --quiet uv
+          UV=/opt/python/cp312-cp312/bin/uv
+          "$UV" venv --python /opt/python/cp312-cp312/bin/python /tmp/build-venv
+          PY=/tmp/build-venv/bin/python
+          "$UV" pip install --no-cache --python "$PY" \
+            "torch>=2.12.0,<2.13.0" \
+            ninja "twine>=6.1" \
+            "nvidia-cuda-nvcc==13.0.88" \
+            "nvidia-nvvm==13.0.88" \
+            "nvidia-cuda-crt==13.0.88" \
+            "nvidia-cuda-runtime==13.0.96" \
+            "nvidia-cuda-cccl==13.0.85"
+          "$UV" pip install --no-cache --python "$PY" --no-deps base-dist/opendde_kernel-*.whl
+          rm -rf /tmp/uv-cache "${HOME:-/root}/.cache/uv" /github/home/.cache/uv
+
+      - name: Compile multi-arch lifernel_cuda.so and assemble manylinux_2_34 wheel
+        run: |
+          export PATH="/tmp/build-venv/bin:/opt/python/cp312-cp312/bin:$PATH"
+          PY=/tmp/build-venv/bin/python
+          mkdir -p /tmp/native-build /tmp/sdist-src release/packages
+          tar -xzf base-dist/opendde_kernel-*.tar.gz -C /tmp/sdist-src --strip-components=1
+
+          opendde-kernel-build \
+            --arch "8.0+PTX;9.0;10.0;12.0+PTX" \
+            --output /tmp/native-build/lifernel_cuda.so \
+            --abi-output /tmp/native-build/native_abi.json
+
+          "$PY" /tmp/sdist-src/scripts/assemble_release_wheel.py \
+            --python-wheel base-dist/opendde_kernel-*-py3-none-any.whl \
+            --core /tmp/native-build/lifernel_cuda.so \
+            --abi /tmp/native-build/native_abi.json \
+            --output-dir release/packages
+
+          cp base-dist/opendde_kernel-*.tar.gz release/packages/
+          cp base-dist/RELEASE_NOTES.md release/RELEASE_NOTES.md
+          "$PY" -m twine check --strict release/packages/*
+          "$PY" /tmp/sdist-src/scripts/audit_release_bundle.py release/packages/*
+          (cd release/packages && sha256sum *) > release/SHA256SUMS
+
+      - name: Verify assembled wheel loads cleanly in build environment
+        run: |
+          UV=/opt/python/cp312-cp312/bin/uv
+          PY=/tmp/build-venv/bin/python
+          "$UV" pip install --no-cache --reinstall --no-deps --python "$PY" \
+            release/packages/opendde_kernel-*-manylinux_2_34_x86_64.whl
+          "$PY" - <<'PY'
+          import json
+          from pathlib import Path
+          import torch
+          import opendde_kernel
+          from opendde_kernel.ops.cuda_library import load_cuda_library
+
+          root = Path(opendde_kernel.__file__).parent
+          abi = json.loads((root / "native_abi.json").read_text())
+          assert abi["python"] == "any"
+          assert abi["cuda_runtime"] == "13.0"
+          assert set(abi["gpu_arches"]) >= {"8.0", "9.0", "10.0", "12.0"}
+          assert set(abi["ptx_arches"]) >= {"8.0", "12.0"}
+          loaded = load_cuda_library()
+          assert loaded == (root / "lib" / "lifernel_cuda.so").resolve()
+          assert hasattr(torch.ops.lifernel, "channel_major_layer_norm_forward")
+          print("Verified manylinux wheel dlopen + op registration:", loaded)
+          PY
+          rm -rf /tmp/build-venv /tmp/native-build /tmp/sdist-src /tmp/uv-cache "${HOME:-/root}/.cache/uv" /github/home/.cache/uv
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+          path: release
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    if: github.event_name == 'workflow_dispatch' && inputs.dry_run_testpypi
+    needs: [build-sdist, build-linux-wheel]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/opendde-kernel
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+          path: release
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: release/packages
+
+  publish-pypi:
+    name: Publish immutable PyPI files
+    if: github.event_name == 'push'
+    needs: [build-sdist, build-linux-wheel]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/p/opendde-kernel
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+          path: release
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: release/packages
+
+  github-release:
+    name: Create GitHub Release from the same build
+    if: github.event_name == 'push'
+    needs: [build-linux-wheel, publish-pypi]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ github.ref_name }}
+          path: release
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          ver="${tag#v}"
+          existing=$(gh api "repos/$GH_REPO/releases?per_page=100" --jq "map(select(.tag_name==\"$tag\"))[0].id // empty")
+          if [ -z "$existing" ]; then
+            gh release create "$tag" \
+              release/packages/* \
+              release/SHA256SUMS \
+              --verify-tag \
+              --title "OpenDDE-Kernel $ver" \
+              --notes-file release/RELEASE_NOTES.md
+          else
+            echo "Release $tag already exists; leaving it unchanged."
+          fi

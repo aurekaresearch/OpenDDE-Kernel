@@ -15,29 +15,6 @@ def test_citation_identifies_the_packaged_version():
     version = runpy.run_path(str(ROOT / "src/opendde_kernel/_version.py"))["__version__"]
     citation = (ROOT / "CITATION.cff").read_text().splitlines()
     assert [line for line in citation if line.startswith("version:")] == [f'version: "{version}"']
-    manifest = json.loads((ROOT / "runtime/manifest.json").read_text())
-    assert any(w["filename"].startswith(f"opendde_kernel-{version}-") for w in manifest["wheels"])
-
-
-def test_bundled_wheels_match_the_manifest():
-    manifest = json.loads((ROOT / "runtime/manifest.json").read_text())
-    paths = SETUP["verify_wheels"](ROOT, manifest)
-    assert len(paths) == 2
-    assert any(p.name.startswith("opendde_kernel-") for p in paths)
-    assert any(p.name.startswith("opendde-") for p in paths)
-    allowed = json.loads((ROOT / "packaging/community-source-files.json").read_text())["files"]
-    assert all(p.relative_to(ROOT).as_posix() in allowed for p in paths)
-
-
-def test_bundle_python_matches_current_source_and_paired_consumer():
-    manifest=json.loads((ROOT/'runtime/manifest.json').read_text())
-    kernel=next(p for p in SETUP['verify_wheels'](ROOT,manifest) if p.name.startswith('opendde_kernel-'))
-    with zipfile.ZipFile(kernel) as z:
-        for module in ('opendde_kernel','lifernel'):
-            for source in (ROOT/'src'/module).rglob('*.py'):
-                assert z.read(source.relative_to(ROOT/'src').as_posix())==source.read_bytes()
-        assert hashlib.sha256(z.read('opendde_kernel/lib/lifernel_cuda.so')).hexdigest()==manifest['native_core_sha256']
-    assert manifest['consumer_source']=='65b0ac5dcf1e6725ce5ce52cff1b6390a7942937'
 
 
 @pytest.mark.parametrize("filename", ["../unsafe.whl", "/unsafe.whl", "wrong.zip"])

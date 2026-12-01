@@ -1,12 +1,16 @@
 # Support
 
-Before reporting an issue, review [installation](docs/INSTALLATION.md),
-[compatibility](docs/COMPATIBILITY.md) and [CP usage](docs/CP_INFERENCE.md).
+Before opening an issue, check [Installation & Compatibility](docs/INSTALLATION.md) and [Context parallelism](docs/CP_INFERENCE.md), and run:
 
-For a reproducible report, include Python/Torch/CUDA/Triton versions, GPU
-capability, selected backend/member, CP size, input shapes and dtypes, the
-sanitized command, full error and whether the problem occurs on first or
-resident execution. Describe allocated, reserved and NVML memory separately.
+```bash
+opendde-kernel-doctor
+```
 
-Do not attach credentials, licensed model weights, private datasets or personal
-server paths. A small synthetic reproduction is preferred when possible.
+When reporting a problem, please include:
+
+- Output of `opendde-kernel-doctor` (Python, PyTorch, CUDA, GPU model, and installed packages)
+- Command used, input shapes/dtypes, and CP group size
+- Full error traceback and whether the issue happens on cold start or resident runs
+- A minimal reproduction script if possible
+
+Please omit credentials, licensed model weights, private datasets, and internal server paths.

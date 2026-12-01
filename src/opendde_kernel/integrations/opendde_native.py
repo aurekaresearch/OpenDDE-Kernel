@@ -1,4 +1,4 @@
-"""Optional integration for OpenDDE's original inference command.
+"""Optional integration for OpenDDE's inference command.
 
 Entered before job scheduling/model construction. Import is CPU/CUDA lazy;
 only a missing optional package is handled by the consumer. Runtime failures
@@ -7,6 +7,7 @@ propagate, and only resources created by this context are released.
 from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar
 from dataclasses import asdict
+import importlib.util
 import inspect
 import json
 import os
@@ -24,9 +25,56 @@ CP_DEFAULTS = {
     'LIFERNEL_BIOIR_ROW_PIPELINE_ROWS': '64',
     'LIFERNEL_CP_STREAM_DIFFUSION_BIAS': '1',
     'FOLDCP_FAST_BF16_CHANNEL_PROJECTION': '0',
-    # The new dead-feature release is retained, but not a public default.
     'LIFERNEL_CP_RELEASE_DEAD_TRUNK_FEATURES': '0',
 }
+
+ROW_OWNED_CP_DEFAULTS = {
+    'LIFERNEL_CP_DIFFUSION_QUERY_SHARD': '1',
+    'LIFERNEL_CP_SHARDED_DIFFUSION_BIAS_MIN_BYTES': '0',
+    'LIFERNEL_CP_OWNED_DIFFUSION_PAIR': '1',
+    'LIFERNEL_CP_REUSE_REFINER_STACK_INPUT': '1',
+    'LIFERNEL_CP_RELEASE_REFINER_INPUT_AFTER_SHARD': '1',
+    'LIFERNEL_CP_STRUCTURAL_SINGLE_ROWS': '1',
+    'LIFERNEL_CP_OWNED_TRUNK_ROWS': '1',
+    'LIFERNEL_CP_OWNED_RESIDUE_BOUNDARY': '1',
+    'LIFERNEL_CP_TRIMUL_CHANNEL_WAVE': '32',
+    'LIFERNEL_CP_RELEASE_DEAD_TRUNK_FEATURES': '1',
+    'LIFERNEL_CP_OFFLOAD_RESIDUE_AROUND_REFINER': '1',
+    'LIFERNEL_CP_CONFIDENCE_HEAD_ROWS': '32',
+    'LIFERNEL_CP_CONFIDENCE_OUTPUT_OFFLOAD': '1',
+}
+
+
+def _bioir_available() -> bool:
+    try:
+        return importlib.util.find_spec('bionemo_ir') is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def _default_cp_profile(environ) -> str:
+    explicit = environ.get('LIFERNEL_CP_INFERENCE_PROFILE')
+    if explicit is not None:
+        return explicit
+    return 'portable-v3' if _bioir_available() else 'portable-v2'
+
+
+def _public_cp_overrides(environ) -> dict[str, str]:
+    """Translate user-facing OPENDDE_KERNEL_* switches into internal CP keys."""
+    memory_mode = environ.get('OPENDDE_KERNEL_MEMORY_MODE', 'default').strip().lower()
+    if memory_mode not in ('default', 'low_memory'):
+        raise ValueError('OPENDDE_KERNEL_MEMORY_MODE must be default or low_memory')
+    numeric_mode = environ.get('OPENDDE_KERNEL_NUMERIC_MODE', 'fast').strip().lower()
+    if numeric_mode not in ('fast', 'compat'):
+        raise ValueError('OPENDDE_KERNEL_NUMERIC_MODE must be fast or compat')
+
+    overrides: dict[str, str] = {}
+    if memory_mode == 'low_memory' or numeric_mode == 'compat':
+        overrides.update(ROW_OWNED_CP_DEFAULTS)
+    if numeric_mode == 'compat':
+        overrides['LIFERNEL_CP_LOCAL_ACCELERATION'] = '1'
+        overrides['LIFERNEL_CP_SOURCE_TRUNK_PAIR'] = '1'
+    return overrides
 
 
 def settings(environ):
@@ -43,13 +91,20 @@ def settings(environ):
     cp = int(public_cp or legacy_cp or world)
     if cp < 1 or world < 1 or cp != world:
         raise ValueError('native integration currently requires one CP group: CP_SIZE == WORLD_SIZE >= 1')
-    backend = environ.get('LIFERNEL_INFERENCE_BACKEND', 'opendde_kernel')
+    public_backend = environ.get('OPENDDE_KERNEL_BACKEND')
+    legacy_backend = environ.get('LIFERNEL_INFERENCE_BACKEND')
+    if public_backend is not None and legacy_backend is not None and public_backend != legacy_backend:
+        raise ValueError('OPENDDE_KERNEL_BACKEND conflicts with LIFERNEL_INFERENCE_BACKEND')
+    backend = public_backend or legacy_backend or 'opendde_kernel'
     if backend not in ('opendde_kernel', 'torch', 'cueq', 'bioir'):
         raise ValueError('unsupported inference backend')
+    public_overrides = _public_cp_overrides(environ)
     if backend == 'opendde_kernel' and cp > 1:
+        effective = dict(public_overrides)
+        effective.update(environ)
         from .cp_source_main_pair import validate_trunk_request
         validate_trunk_request(
-            environ, local_acceleration_default=CP_DEFAULTS['LIFERNEL_CP_LOCAL_ACCELERATION']
+            effective, local_acceleration_default=CP_DEFAULTS['LIFERNEL_CP_LOCAL_ACCELERATION']
         )
     return switch, cp, backend
 
@@ -132,8 +187,10 @@ def opendde_inference_context(configs):
         return
     from runner.inference import InferenceRunner
     switch, cp, backend = selected
+    public_overrides = _public_cp_overrides(os.environ)
     source_trunk = (backend == 'opendde_kernel' and cp > 1
-                    and os.environ.get('LIFERNEL_CP_SOURCE_TRUNK_PAIR') == '1')
+                    and (os.environ.get('LIFERNEL_CP_SOURCE_TRUNK_PAIR') == '1'
+                         or public_overrides.get('LIFERNEL_CP_SOURCE_TRUNK_PAIR') == '1'))
     # Existing optional wrapper launchers own their setup; do not double-wrap.
     if any(hasattr(InferenceRunner, key) for key in ('_lifernel_original_init', '_lifernel_original_init_model')):
         if source_trunk:
@@ -166,8 +223,12 @@ def opendde_inference_context(configs):
     from opendde_kernel.integrations.opendde_capacity import capacity_context
 
     values = dict(LIFERNEL_INFERENCE_BACKEND=backend, LIFERNEL_CP_SIZE=str(cp))
+    selected_cp_profile = None
     if cp > 1 and backend == 'opendde_kernel':
-        values.update({k: os.environ.get(k, v) for k, v in CP_DEFAULTS.items()})
+        selected_cp_profile = _default_cp_profile(os.environ)
+        cp_defaults = dict(CP_DEFAULTS, LIFERNEL_CP_INFERENCE_PROFILE=selected_cp_profile)
+        cp_defaults.update(public_overrides)
+        values.update({k: os.environ.get(k, v) for k, v in cp_defaults.items()})
     if backend == 'opendde_kernel':
         values.update({k: os.environ.get(k, v) for k, v in dict(
             LIFERNEL_COMPONENT_PROFILE='pairformer', LIFERNEL_FALLBACK_BACKEND='cueq',
@@ -203,7 +264,8 @@ def opendde_inference_context(configs):
             stack.callback(single._PLAN.reset, plan_token)
             _report('selected', cp=cp, plan=asdict(plan))
         else:
-            _report('selected', cp=cp, backend=backend, profile='portable-v3' if backend == 'opendde_kernel' else 'control')
+            _report('selected', cp=cp, backend=backend,
+                    profile=selected_cp_profile if backend == 'opendde_kernel' else 'control')
         stack.enter_context(candidate_context())
         runner.configure_opendde_environment('inference')
         from opendde_kernel.native_preflight import validate_selected_native_runtime

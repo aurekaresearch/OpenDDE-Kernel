@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Elementwise compatibility expressions checked against PyTorch v2.7.1;
-// see docs/SOURCE_MANIFEST.md. No model or third-party kernel is vendored.
+// see docs/THIRD_PARTY.md. No model or third-party kernel is vendored.
 #include <ATen/ATen.h>
 #include <ATen/TensorIterator.h>
 #include <ATen/native/cuda/Loops.cuh>

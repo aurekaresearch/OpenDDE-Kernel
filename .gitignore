@@ -24,7 +24,6 @@ dist/
 !/external/.gitkeep
 .eggs/
 *.whl
-!runtime/*.whl
 *.pt
 *.pth
 *.ckpt

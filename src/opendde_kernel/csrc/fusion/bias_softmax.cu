@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Compatibility prototype: uses installed PyTorch warp-reduction helpers.
-// PyTorch is BSD-3-Clause; provenance is in docs/SOURCE_MANIFEST.md.
+// PyTorch is BSD-3-Clause; provenance is in docs/THIRD_PARTY.md.
 #include <ATen/ATen.h>
 #include <ATen/ops/_softmax.h>
 #include <ATen/TensorIterator.h>

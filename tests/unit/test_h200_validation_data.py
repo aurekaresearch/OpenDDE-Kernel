@@ -43,18 +43,17 @@ def test_h200_observations_keep_protocol_and_pair_boundaries():
 
 def test_h200_report_and_reproducer_are_in_public_source():
     names=set(json.loads((ROOT/'packaging/community-source-files.json').read_text())['files'])
-    expected={'docs/H200_VALIDATION.md','docs/performance/h200-backends.json',
+    expected={'docs/PERFORMANCE.md','docs/performance/h200-backends.json',
               'docs/performance/plot_h200_backends.py','tests/unit/test_h200_validation_data.py'}
     expected.update('docs/assets/h200-backend-comparison.'+ext for ext in ('pdf','svg','png'))
     assert expected <= names
 
 
 def test_native_cli_evidence_remains_bound_to_the_measured_wheels():
-    bundle=json.loads((ROOT/'runtime/manifest.json').read_text())
     data=json.loads((ROOT/'docs/performance/h200-cp25/native-release.json').read_text())
     assert data['wheels'][0]['sha256']=='df80b4f0ff7f7551fec5b499fc7e0d31e0b193bbffcffab468f3bb6cdf81c07e'
     assert data['kernel_runtime']=='ffa8943088a45c01323e079afc5d5d330767fc1e'
-    assert data['consumer']==bundle['consumer_source']
+    assert data['consumer']=='65b0ac5dcf1e6725ce5ce52cff1b6390a7942937'
     assert data['protocol']==dict(steps=25,recycles=10,seeds=[101,102],samples_per_seed=5,original_msa=True)
     cells=data['native_cli']
     assert sorted((x['tokens'],x['cp']) for x in cells)==[(201,1),(532,4),(1094,1),(1094,2),(1094,4),(1094,8)]
