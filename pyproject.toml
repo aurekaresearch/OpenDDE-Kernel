@@ -1,0 +1,128 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "OpenDDE-kernel"
+dynamic = ["version"]
+description = "PyTorch acceleration and backend routing for biomolecular structure models"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = [
+  "LICENSE",
+  "NOTICE",
+  "research/third_party/flash-attn-source-v1/LICENSE",
+  "src/opendde_kernel/_vendor/flashpairformer_sm80/licenses/LICENSE",
+  "licenses/PyTorch.LICENSE.txt",
+  "licenses/PyTorch.NOTICE.txt",
+  "licenses/CUTLASS.ngc-cu132.Source.LICENSE.txt",
+  "licenses/GCC13.InstalledToolchain.Copyright.txt",
+  "licenses/GCC13.System.GPL-3.txt",
+  "research/third_party/flash-attn-source-v1/AUTHORS",
+  "src/opendde_kernel/_vendor/flashpairformer_sm80/licenses/UPSTREAM_NOTICE",
+  "src/opendde_kernel/_vendor/flashpairformer_sm80/licenses/UPSTREAM_OPT_CORE_NOTICES.md",
+]
+requires-python = ">=3.12,<3.15"
+keywords = ["bioinformatics", "cuda", "pytorch", "structure-prediction"]
+# BioIR 0.1.0 imports ``lru.LRU`` at delegate construction time but omits the
+# runtime package from its own metadata.  Optimal P1 inference enables those
+# qualified delegates, so this is part of the product dependency closure rather
+# than an optional developer extra.  The package still imports without Torch.
+dependencies = ["lru-dict>=1.4.1"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: C++",
+]
+
+[project.optional-dependencies]
+cuda12 = [
+  "opendde-kernel-native-cu12==0.4.3.dev20261128",
+  "bionemo-ir==0.2.1+openddecu12",
+  "cuequivariance==0.13.0", "cuequivariance-torch==0.13.0",
+  "cuequivariance-ops-cu12==0.13.0", "cuequivariance-ops-torch-cu12==0.13.0",
+]
+cuda13 = [
+  "opendde-kernel-native-cu13==0.4.3.dev20261128",
+  "bionemo-ir==0.2.1+openddecu13",
+  "cuequivariance==0.13.0", "cuequivariance-torch==0.13.0",
+  "cuequivariance-ops-cu13==0.13.0", "cuequivariance-ops-torch-cu13==0.13.0",
+]
+demo = ["torch>=2.11,<2.16", "numpy>=1.26"]
+# Legacy selector spelling. Use cuda12/cuda13 for a complete inference profile,
+# including the BioIR operator/delegate compatibility dependencies.
+fast-cu13 = []
+# BioIR 0.1.0 imports ``lru.LRU`` from its CUDA-graph runtime but its wheel
+# metadata does not currently install that runtime dependency.
+bioir-cu13 = ["bionemo-ir>=0.1.0", "lru-dict>=1.4.1"]
+cueq-cu12 = [
+  "cuequivariance>=0.10",
+  "cuequivariance-torch>=0.10",
+  "cuequivariance-ops-torch-cu12>=0.10",
+]
+cueq-cu13 = [
+  "cuequivariance>=0.10",
+  "cuequivariance-torch>=0.10",
+  "cuequivariance-ops-torch-cu13>=0.10",
+]
+
+[project.scripts]
+opendde-kernel-demo = "opendde_kernel.demo:main"
+opendde-kernel = "opendde_kernel.integrations.opendde:main"
+opendde-kernel-doctor = "opendde_kernel.doctor:main"
+opendde-kernel-install-backend = "opendde_kernel.install_backend:main"
+# Compatibility commands retained for existing internal launchers.
+lifernel-opendde = "opendde_kernel.integrations.opendde:main"
+lifernel-doctor = "opendde_kernel.doctor:main"
+lifernel-install-backend = "opendde_kernel.install_backend:main"
+
+[project.urls]
+Source = "https://github.com/aurekaresearch/OpenDDE-Kernel"
+Issues = "https://github.com/aurekaresearch/OpenDDE-Kernel/issues"
+
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+
+[tool.setuptools.package-data]
+opendde_kernel = [
+  "csrc/fusion/*.cpp",
+  "csrc/fusion/*.cu",
+  "csrc/fusion/*.h",
+  "csrc/fusion/*.cuh",
+  "csrc/trimul/*.cpp",
+  "csrc/trimul/*.cu",
+  "csrc/trimul/*.h",
+  "csrc/trimul/*.cuh",
+  "csrc/triatt/*.cpp",
+  "csrc/triatt/*.cu",
+  "csrc/triatt/*.h",
+  "csrc/triatt/*.cuh",
+  "lib/*.so",
+  "native_abi.json",
+  "_vendor/opendde_foldcp/kernel/*.cpp",
+  "_vendor/opendde_foldcp/kernel/*.cu",
+  "_vendor/flashpairformer_sm80/*.py",
+  "_vendor/flashpairformer_sm80/*.md",
+  "_vendor/flashpairformer_sm80/csrc/*.cu",
+  "_vendor/flashpairformer_sm80/csrc/*.cuh",
+  "_vendor/flashpairformer_sm80/csrc/*.h",
+  "_vendor/flashpairformer_sm80/licenses/LICENSE",
+  "_vendor/fpf_trimul/*.json",
+  "_vendor/fpf_trimul/*.md",
+  "_vendor/fpf_trimul/NOTICE",
+  "_vendor/fpf_trimul/licenses/*",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["opendde_kernel", "opendde_kernel.*", "lifernel"]
+namespaces = false
+
+[tool.setuptools.dynamic]
+version = {attr = "opendde_kernel._version.__version__"}

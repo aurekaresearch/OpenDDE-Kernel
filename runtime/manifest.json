@@ -1,0 +1,27 @@
+{
+  "profile": "linux-x86_64-py314-torch215-cu132-inference-v2",
+  "python": "3.14",
+  "torch": "2.15.0+cu132",
+  "cuda_runtime": "13.2",
+  "native_core_sha256": "e947b850ead48f004e4826388abaa57e840e11b066df223d6a13f3eadce82588",
+  "kernel_runtime_source": "57a32fe2720130d7f9f9d23742a739985ec5c6e0",
+  "consumer_source": "65b0ac5dcf1e6725ce5ce52cff1b6390a7942937",
+  "qualification": "Native OpenDDE CLI on H200, 25 denoising steps and 10 recycles. Versioned multi-GPU scaling data and the separate 200-step suite are identified in the benchmark records.",
+  "bioir_operator_runtime": {
+    "upstream": "0.2.1",
+    "distribution": "0.2.1+opendde1",
+    "upstream_wheel_sha256": "0f2cda2ade42c60302369020ae2df1515a0997a6730296851506ac16b71390fe",
+    "changes": "Dependency metadata and service entry points only; 702 source/resource payload files unchanged",
+    "scope": "OpenDDE operator calls, not the full BioIR model/service application"
+  },
+  "wheels": [
+    {
+      "filename": "opendde_kernel-1.0.0-cp314-cp314-linux_x86_64.whl",
+      "sha256": "925930bdbdcc21309162dcaab76e2db1eea8e6d2ed75ddefda27819984f2bf57"
+    },
+    {
+      "filename": "opendde-1.1.0-py3-none-any.whl",
+      "sha256": "118d2809363b9e706182b6a5daffd191024b4d148a7f4360e662d7f7a51a0469"
+    }
+  ]
+}

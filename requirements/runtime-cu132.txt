@@ -1,0 +1,22 @@
+# Ready-to-run inference profile. Torch is installed from its official CUDA index.
+# The installer adds unchanged BioIR operators with curated dependency metadata.
+# The full upstream BioIR model/service distribution is a separate profile.
+triton==3.9.0
+cuequivariance==0.13.0
+cuequivariance-torch==0.13.0
+cuequivariance-ops-cu13==0.13.0
+cuequivariance-ops-torch-cu13==0.13.0
+lru-dict==1.4.1
+numpy==2.5.4
+scipy==1.18.1
+pandas==2.3.3
+biotite==1.6.0
+biopython==1.88
+gemmi==0.7.5
+polars==2.1.0
+pdbeccdutils==1.0.4
+rdkit==2025.9.3
+optree==0.20.0
+protobuf==7.36.2
+scikit-learn==1.9.1
+ninja>=1.11,<2

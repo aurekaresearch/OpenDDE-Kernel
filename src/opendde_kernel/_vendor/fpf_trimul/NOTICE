@@ -1,0 +1,9 @@
+fpf_trimul (the layout-resident FlashPairformer TriMul kernel bundled by
+OpenDDE-Kernel) — third-party attributions.
+
+Portions of this kernel re-state the arithmetic of Protenix's pair-stack modules (protenix/model/triangular/*,
+protenix/model/modules/pairformer.py, protenix/model/layer_norm): Protenix, Copyright 2024 ByteDance and/or its affiliates, Apache License 2.0,
+https://github.com/bytedance/Protenix. The Apache License 2.0 text is carried
+as licenses/PROTENIX_LICENSE. No Protenix source file is included.
+
+Third-party software this kernel calls and does not include or modify: NVIDIA cuEquivariance (cuequivariance-torch / cuequivariance-ops-torch; NVIDIA's licence, installed by the user), PyTorch (BSD-3-Clause), OpenAI Triton (MIT).

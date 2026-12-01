@@ -1,0 +1,28 @@
+# Native build inputs must survive the standard sdist -> wheel pipeline.
+include README.md LICENSE NOTICE CITATION.cff CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md SUPPORT.md pyproject.toml setup.py
+include .gitignore .gitattributes
+include SOURCE_SHA256.json packaging/community-source-files.json
+include packaging/inference-six.json
+include packaging/inference-six-artifacts.json
+include scripts/export_community_source.py
+include scripts/build_cuda_extension.py scripts/write_native_abi_manifest.py
+include scripts/install_wheels.py
+recursive-include scripts *.py
+recursive-include src *.py *.cpp *.cu *.cuh *.h *.json *.md LICENSE NOTICE UPSTREAM_NOTICE
+recursive-include src .gitkeep
+recursive-include research/native_bioir_backward *.cpp
+recursive-include research/third_party/flash-attn-source-v1 *.cpp *.cu *.cuh *.h *.py *.md LICENSE AUTHORS
+recursive-include licenses *
+recursive-include requirements *.txt
+recursive-include examples *.py *.json
+recursive-include runtime *.json *.whl *.md
+recursive-include docs *.md *.png *.svg *.pdf *.csv *.json *.py
+include .github/workflows/cpu.yml
+recursive-include .github *.yml *.md
+recursive-include tests *.py
+prune benchmarks
+prune private_evidence
+prune tools
+prune build
+prune dist
+global-exclude *.py[cod] *.o *.so *.pt *.pth *.ckpt *.safetensors .DS_Store

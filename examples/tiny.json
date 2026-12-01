@@ -1,0 +1,9 @@
+[
+  {
+    "name": "tiny",
+    "modelSeeds": [101],
+    "sequences": [
+      {"proteinChain": {"sequence": "ACDEFGHIKLMNPQRSTVWY", "count": 1}}
+    ]
+  }
+]

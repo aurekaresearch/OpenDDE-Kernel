@@ -1,0 +1,80 @@
+{
+  "schema": "inference-six-artifacts-v1",
+  "publication": "not published; public artifact channel pending",
+  "kernel_runtime_source": "7e581a12a34659281bb58d22710cc2dc02926025",
+  "consumer_wheel_source": "ed2146b19f2c9e436a2e74af131ea883aa902d99",
+  "native_architectures": [
+    "sm_80",
+    "sm_90",
+    "compute_80 PTX"
+  ],
+  "platform": "Linux x86_64; glibc >= 2.38",
+  "validation_scope": "H200 six-profile installation smoke only; not all-device numerical/performance qualification",
+  "artifacts": [
+    {
+      "filename": "bionemo_ir-0.2.1+openddecu12-cp312-abi3-manylinux_2_34_x86_64.whl",
+      "bytes": 37697950,
+      "sha256": "a39aecfb0c03d82f5e0768c5eb1b94e0ce9deb4aed9aa5d299d0a9a82a07d377"
+    },
+    {
+      "filename": "bionemo_ir-0.2.1+openddecu13-cp312-abi3-manylinux_2_34_x86_64.whl",
+      "bytes": 37697948,
+      "sha256": "cdcf729df79234ddfd1e8098728145f69b2ff14ea852fe4817e1286fcf0480ca"
+    },
+    {
+      "filename": "opendde-1.1.0-py3-none-any.whl",
+      "bytes": 581257,
+      "sha256": "c2381ff79078be2a1025f450095822cf89a318108482597a651198f89c7ea152"
+    },
+    {
+      "filename": "opendde_kernel-0.4.3.dev20261128-py3-none-any.whl",
+      "bytes": 907046,
+      "sha256": "aa9f2683ad443db13a24db2b12a6d84d3c9e1006d3048bcf1dfe56035792eea8"
+    },
+    {
+      "filename": "opendde_kernel_native_cu12-0.4.3.dev20261128-cp312-cp312-linux_x86_64.whl",
+      "bytes": 21113055,
+      "sha256": "fcf296486a849e005a304b3155aceae3f92dcc06114c94d4ad9fd06ebc9cc2e8"
+    },
+    {
+      "filename": "opendde_kernel_native_cu12-0.4.3.dev20261128-cp313-cp313-linux_x86_64.whl",
+      "bytes": 21113056,
+      "sha256": "544fe2eb0806955911c222f269b9fe7d08b47e64402377eb63d158079f967f89"
+    },
+    {
+      "filename": "opendde_kernel_native_cu12-0.4.3.dev20261128-cp314-cp314-linux_x86_64.whl",
+      "bytes": 21113055,
+      "sha256": "474c94b4e7626050f4a5732661bb86e039965e542a943d82556e586fe03c5a8d"
+    },
+    {
+      "filename": "opendde_kernel_native_cu13-0.4.3.dev20261128-cp312-cp312-linux_x86_64.whl",
+      "bytes": 16641466,
+      "sha256": "2f945c2292b308cebda9488c9d8d724cefa87f1e3218f683a2e28b4aa710b7f8"
+    },
+    {
+      "filename": "opendde_kernel_native_cu13-0.4.3.dev20261128-cp313-cp313-linux_x86_64.whl",
+      "bytes": 16641467,
+      "sha256": "03c883f81c085ac4539304609f34abe6d6dcb1d7d584eaa433d03aa8aef36ab3"
+    },
+    {
+      "filename": "opendde_kernel_native_cu13-0.4.3.dev20261128-cp314-cp314-linux_x86_64.whl",
+      "bytes": 16641469,
+      "sha256": "e526dbbd7ce878fd85df65e3abed7319f1bf54c3a086ca1bf91ea4c434ac5a92"
+    }
+  ],
+  "source_archives": [
+    {
+      "filename": "opendde-1.1.0.tar.gz",
+      "bytes": 654367,
+      "sha256": "fc0519757b66c19204906f278ee12792ea76df783db969bf9185bf38fb18045a"
+    }
+  ],
+  "kernel_wheel_source": "7ed36055e351aca88c2de1d94cce5982c44d299c",
+  "consumer_source_archive": "65b0ac5dcf1e6725ce5ce52cff1b6390a7942937",
+  "equivalence": {
+    "consumer_python_files_equal_to_previous_smoke": 147,
+    "kernel_non_metadata_payload_files_equal_to_previous_smoke": 218,
+    "dependency_contracts": "unchanged",
+    "automatic_installer": "six profiles passed selection/install/resume/dependency check and real native GPU forward; H200 only"
+  }
+}

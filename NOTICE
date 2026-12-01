@@ -1,0 +1,54 @@
+Lifernel
+Copyright 2026 Lifernel contributors
+
+This product includes compatibility code whose mathematical operation order
+was derived from OpenDDE v1.1.1, licensed under the Apache License 2.0. Exact
+source identities and use sites are recorded in docs/SOURCE_MANIFEST.md.
+
+This product vendors selected Fold-CP training primitives from the OpenDDE
+Stage3 source revision 0c009bb under src/opendde_kernel/_vendor/opendde_foldcp.
+Those files are licensed under the Apache License 2.0 and have been modified
+for Lifernel package imports and Stage2 API compatibility.  OpenDDE model,
+runner, data and weight code is not included in that vendored subset.
+
+The optional BioIR dependency is distributed as a separate wheel built from
+NVIDIA-BioNeMo/BioNeMo-Inference-Runtime public source. It remains governed by
+its own Apache License 2.0 text and bundled third-party notices. BioIR source
+or binaries are not incorporated into the Lifernel wheel.
+
+The isolated inference installer obtains BioIR 0.2.1 from its upstream PyPI
+release and prepares a local 0.2.1+opendde1 operator distribution. Its operator
+source/resource payload and all license files are unchanged. Dependency
+metadata is adjusted for the tested OpenDDE runtime and model/service entry
+points are removed. This is not an upstream BioIR release. The packaging
+recipe and exact upstream checksum are included in scripts/package_bioir_operators.py
+and scripts/setup_inference.py; each generated wheel includes an
+OPENDDE_RUNTIME.json change notice and payload hashes.
+
+The optional Fast Triangle Attention backward companion contains modified
+source derived from FlashAttention v2.7.4, Copyright (c) 2022 its respective
+contributors, distributed under the BSD 3-Clause License. The complete
+license text is included in research/third_party/flash-attn-source-v1/LICENSE
+and must accompany binary distributions containing this companion.
+
+This product vendors the public SM80 Triangle Attention forward from
+Anthropic's uplifting-biomolecular-modeling repository at commit
+f4f62fa6592ae4938d49b1757bea0cfeff9f468e.  The upstream CUDA/C++ files and modified Python loader are
+distributed under the Apache License 2.0; their license is included at
+src/opendde_kernel/_vendor/flashpairformer_sm80/licenses/LICENSE.  Lifernel's layout,
+autograd, backward, routing and distributed integration are separate code.
+
+This product also bundles the OpenDDE-Kernel layout-resident FPF TriMul
+implementation under src/opendde_kernel/_vendor/fpf_trimul.  It calls PyTorch,
+Triton and optionally NVIDIA cuEquivariance without incorporating those
+projects.  Its mathematical operation order corresponds to Protenix
+pair-stack arithmetic; no Protenix source is included.  Attribution and the
+Apache License 2.0 text are shipped beside the implementation.
+
+The selected Torch distribution LICENSE and NOTICE, CUTLASS license,
+GNU toolchain copyright/license materials, FlashAttention AUTHORS, and upstream
+SM80 notices accompany the source. The bundled inference wheel contains the
+single native core identified in runtime/manifest.json. Historical multi-core
+builds and training-backward companions are not this runtime profile.
+Per-file provenance is recorded beside the vendored source. See
+docs/THIRD_PARTY.md. These materials do not imply legal approval.

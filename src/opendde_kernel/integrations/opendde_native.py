@@ -1,0 +1,231 @@
+"""Optional integration for OpenDDE's original inference command.
+
+Entered before job scheduling/model construction. Import is CPU/CUDA lazy;
+only a missing optional package is handled by the consumer. Runtime failures
+propagate, and only resources created by this context are released.
+"""
+from contextlib import ExitStack, contextmanager
+from contextvars import ContextVar
+from dataclasses import asdict
+import inspect
+import json
+import os
+from pathlib import Path
+import warnings
+from types import FunctionType
+
+_ACTIVE = ContextVar('opendde_native_kernel_context', default=False)
+CP_DEFAULTS = {
+    'LIFERNEL_CP_INFERENCE_PROFILE': 'portable-v3',
+    'LIFERNEL_CP_STRICT_STARTUP': '1',
+    'LIFERNEL_CP_FULL_KEY_ATTENTION': '1',
+    'LIFERNEL_CP_LOCAL_ACCELERATION': '1',
+    'LIFERNEL_CP_EXACT_PROJECTION_WAVE': '4',
+    'LIFERNEL_BIOIR_ROW_PIPELINE_ROWS': '64',
+    'LIFERNEL_CP_STREAM_DIFFUSION_BIAS': '1',
+    'FOLDCP_FAST_BF16_CHANNEL_PROJECTION': '0',
+    # The new dead-feature release is retained, but not a public default.
+    'LIFERNEL_CP_RELEASE_DEAD_TRUNK_FEATURES': '0',
+}
+
+
+def settings(environ):
+    switch = environ.get('OPENDDE_KERNEL', 'auto').lower()
+    if switch not in ('auto', '0', '1'):
+        raise ValueError('OPENDDE_KERNEL must be auto, 0 or 1')
+    if switch == '0':
+        return None
+    world = int(environ.get('WORLD_SIZE', '1'))
+    public_cp = environ.get('OPENDDE_KERNEL_CP_SIZE')
+    legacy_cp = environ.get('LIFERNEL_CP_SIZE')
+    if public_cp is not None and legacy_cp is not None and int(public_cp) != int(legacy_cp):
+        raise ValueError('OPENDDE_KERNEL_CP_SIZE conflicts with LIFERNEL_CP_SIZE')
+    cp = int(public_cp or legacy_cp or world)
+    if cp < 1 or world < 1 or cp != world:
+        raise ValueError('native integration currently requires one CP group: CP_SIZE == WORLD_SIZE >= 1')
+    backend = environ.get('LIFERNEL_INFERENCE_BACKEND', 'opendde_kernel')
+    if backend not in ('opendde_kernel', 'torch', 'cueq', 'bioir'):
+        raise ValueError('unsupported inference backend')
+    if backend == 'opendde_kernel' and cp > 1:
+        from .cp_source_main_pair import validate_trunk_request
+        validate_trunk_request(
+            environ, local_acceleration_default=CP_DEFAULTS['LIFERNEL_CP_LOCAL_ACCELERATION']
+        )
+    return switch, cp, backend
+
+
+def _supported(runner_class):
+    """Recognize the runner hooks we use, not the revision of their source file."""
+    if (getattr(runner_class, '__module__', None) != 'runner.inference'
+            or getattr(runner_class, '__name__', None) != 'InferenceRunner'):
+        return False
+    # Future incompatible protocols can decline integration explicitly.
+    if getattr(runner_class, 'OPENDDE_KERNEL_RUNNER_API', 1) != 1:
+        return False
+    for method, params in (('__init__', ('self', 'configs')),
+                           ('predict', ('self', 'data')),
+                           ('load_checkpoint', ('self',)),
+                           ('predict_job', ('self', 'job', 'seed'))):
+        try:
+            signature = inspect.signature(getattr(runner_class, method))
+            signature.bind(*([None] * len(params)))
+        except (AttributeError, TypeError, ValueError):
+            return False
+        if tuple(signature.parameters)[:len(params)] != params:
+            return False
+    predict = runner_class.predict
+    try:
+        implementation = inspect.unwrap(predict)
+    except ValueError:
+        return False
+    return (isinstance(implementation, FunctionType) and predict is not implementation
+            and 'update_inference_configs' in implementation.__code__.co_names
+            and callable(implementation.__globals__.get('update_inference_configs')))
+
+
+@contextmanager
+def _environment(values):
+    # Existing adapter setup may add environment keys. Restore the complete
+    # CLI environment after exit, including failure during model construction.
+    previous = dict(os.environ)
+    os.environ.update(values)
+    try:
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(previous)
+
+
+def _report(status, **values):
+    print('OPENDDE_KERNEL_INTEGRATION='+json.dumps(dict(status=status, **values), sort_keys=True), flush=True)
+
+
+def _reference_bf16(configs, n_token):
+    """The single-device BF16 policy used by the pre-CP inference runner."""
+    configs.skip_amp.sample_diffusion = False
+    configs.skip_amp.confidence_head = False
+    return configs
+
+
+def _p1_predict_with_reference_amp(predict, no_grad):
+    # This is called only after _supported verifies the runner interface. Bind
+    # the reference policy to this method, never change the consumer's module
+    # globals (Torch controls and other runners must retain their own policy).
+    fn = inspect.unwrap(predict)
+    if 'update_inference_configs' not in fn.__code__.co_names or predict is fn:
+        raise RuntimeError('Unrecognized native single-GPU prediction contract')
+    scoped = FunctionType(fn.__code__, dict(fn.__globals__, update_inference_configs=_reference_bf16),
+                          fn.__name__, fn.__defaults__, fn.__closure__)
+    scoped.__kwdefaults__ = fn.__kwdefaults__
+    return no_grad()(scoped)
+
+
+@contextmanager
+def opendde_inference_context(configs):
+    selected = settings(os.environ)
+    if selected is None:
+        _report('disabled')
+        yield
+        return
+    if _ACTIVE.get():
+        yield
+        return
+    from runner.inference import InferenceRunner
+    switch, cp, backend = selected
+    source_trunk = (backend == 'opendde_kernel' and cp > 1
+                    and os.environ.get('LIFERNEL_CP_SOURCE_TRUNK_PAIR') == '1')
+    # Existing optional wrapper launchers own their setup; do not double-wrap.
+    if any(hasattr(InferenceRunner, key) for key in ('_lifernel_original_init', '_lifernel_original_init_model')):
+        if source_trunk:
+            raise RuntimeError(
+                'LIFERNEL_CP_SOURCE_TRUNK_PAIR=1 requires the native inference entry '
+                'without an existing kernel launcher'
+            )
+        _report('existing_kernel_launcher')
+        yield
+        return
+    if not _supported(InferenceRunner):
+        message = 'Unsupported OpenDDE inference runner interface: this consumer differs'
+        if switch == '1' or source_trunk:
+            raise RuntimeError(message)
+        warnings.warn(message+'; using original OpenDDE', RuntimeWarning, stacklevel=2)
+        _report('consumer_mismatch')
+        yield
+        return
+    import torch
+    device = str(configs.device)
+    if device == 'cpu' or not torch.cuda.is_available():
+        if source_trunk:
+            raise RuntimeError('LIFERNEL_CP_SOURCE_TRUNK_PAIR=1 requires CUDA inference')
+        _report('original_cpu')
+        yield
+        return
+    from opendde_kernel.integrations import opendde_runner as runner
+    from opendde_kernel.integrations.cp_inference_policy import candidate_context
+    from opendde_kernel.integrations.cp_startup import cp_startup_context
+    from opendde_kernel.integrations.opendde_capacity import capacity_context
+
+    values = dict(LIFERNEL_INFERENCE_BACKEND=backend, LIFERNEL_CP_SIZE=str(cp))
+    if cp > 1 and backend == 'opendde_kernel':
+        values.update({k: os.environ.get(k, v) for k, v in CP_DEFAULTS.items()})
+    if backend == 'opendde_kernel':
+        values.update({k: os.environ.get(k, v) for k, v in dict(
+            LIFERNEL_COMPONENT_PROFILE='pairformer', LIFERNEL_FALLBACK_BACKEND='cueq',
+            LIFERNEL_FLASHPAIRFORMER='1', LIFERNEL_TUNE='cache', LIFERNEL_FP8='0',
+            LIFERNEL_DIFFUSION_PAIR_BIAS_FUSION='1').items()})
+
+    with ExitStack() as stack:
+        token = _ACTIVE.set(True)
+        stack.callback(_ACTIVE.reset, token)
+        stack.enter_context(_environment(values))
+        if cp == 1:
+            from opendde_kernel.integrations.converged_policy import choose_plan
+            from opendde_kernel.integrations import converged_runner as single
+            index = torch.device(device).index if device not in ('auto', 'cuda') else 0
+            index = 0 if index is None else index
+            plan = choose_plan(backend=backend, cc=tuple(torch.cuda.get_device_capability(index)),
+                devices=1, world_size=1, cp_size=1, dtype=str(configs.dtype),
+                samples=int(configs.sample_diffusion.N_sample), seed=None, fixture_sha=None,
+                enable_startup_threads=True, fp8=values.get('LIFERNEL_FP8', '0') != '0',
+                experimental_fixture_profiles=False)
+            os.environ['LIFERNEL_INFERENCE_BACKEND'] = plan.backend
+            if backend == 'opendde_kernel' and str(configs.dtype) == 'bf16':
+                stack.enter_context(single._restore_attributes(InferenceRunner, ('predict',)))
+                InferenceRunner.predict = _p1_predict_with_reference_amp(InferenceRunner.predict, torch.no_grad)
+                _report('p1_reference_amp', diffusion_autocast=True, confidence_autocast=True)
+            if backend == 'opendde_kernel' and getattr(configs, 'load_strict', False) and not single._has_native_startup(
+                    Path(inspect.getfile(InferenceRunner)).resolve().parent.parent):
+                stack.enter_context(single._restore_attributes(InferenceRunner, single._STARTUP_ATTRS))
+                installed = single._install_startup(InferenceRunner,
+                    Path(inspect.getfile(InferenceRunner)).resolve().parent.parent)
+                _report('p1_checkpoint_initialization', strict_shortcut=installed)
+            plan_token = single._PLAN.set(plan)
+            stack.callback(single._PLAN.reset, plan_token)
+            _report('selected', cp=cp, plan=asdict(plan))
+        else:
+            _report('selected', cp=cp, backend=backend, profile='portable-v3' if backend == 'opendde_kernel' else 'control')
+        stack.enter_context(candidate_context())
+        runner.configure_opendde_environment('inference')
+        from opendde_kernel.native_preflight import validate_selected_native_runtime
+        validate_selected_native_runtime('inference')
+        from opendde.utils.distributed import DIST_WRAPPER
+        old_coordinates = (DIST_WRAPPER.rank, DIST_WRAPPER.world_size)
+        stack.callback(setattr, DIST_WRAPPER, 'world_size', old_coordinates[1])
+        stack.callback(setattr, DIST_WRAPPER, 'rank', old_coordinates[0])
+        owned = runner._initialize_nocp_inference_process_group()
+        stack.callback(runner._close_owned_nocp_inference_process_group, owned)
+        # CLI args have already been parsed. Modify only the non-owner scratch
+        # destination, not sys.argv; restore the caller's configuration on exit.
+        rank = int(os.environ.get('RANK', '0'))
+        if cp > 1 and rank % cp:
+            output = configs.dump_dir
+            configs.dump_dir = str(Path(output)/'.lifernel_cp_scratch'/f'rank{rank}')
+            stack.callback(setattr, configs, 'dump_dir', output)
+        startup = stack.enter_context(cp_startup_context())
+        runner.install_runner_hook()
+        if startup is not None:
+            startup.bind_runner_hook()
+        else:
+            stack.callback(runner.uninstall_runner_hook)
+        stack.enter_context(capacity_context())
+        yield

@@ -1,0 +1,5083 @@
+{
+  "kernel": "8b5222fc87209f52ea8c765b71dd661489aa16a2",
+  "consumer": "65b0ac5dcf1e6725ce5ce52cff1b6390a7942937",
+  "protocol": {
+    "steps": 25,
+    "cycles": 10,
+    "seeds": [
+      101,
+      102
+    ],
+    "samples": 5,
+    "original_msa": true,
+    "precision": "BF16 AMP"
+  },
+  "runtime": {
+    "kernel_runtime_source": "543c383",
+    "kernel_package": "0.4.3.dev20261130+fix1",
+    "consumer_package": "1.1.0",
+    "torch": "2.15.0+cu132",
+    "triton": "3.9.0",
+    "bioir": "0.2.1+opendde1",
+    "cueq": "0.13.0"
+  },
+  "observations": [
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 341.12957239151,
+      "resident_seconds": 86.85928606987,
+      "resident_gpu_seconds": 86.85928606987,
+      "peak_allocated_gib": 50.200406551361084,
+      "peak_reserved_gib": 100.3203125,
+      "peak_nvml_gib": 101.1337890625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        101.1337890625
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 235.9980640411377,
+      "resident_seconds": 87.47255516052246,
+      "resident_gpu_seconds": 87.47255516052246,
+      "peak_allocated_gib": 58.42848253250122,
+      "peak_reserved_gib": 74.12890625,
+      "peak_nvml_gib": 73.5673828125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        73.5673828125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 2,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 298.4872317314148,
+      "resident_seconds": 102.25446915626526,
+      "resident_gpu_seconds": 204.50893831253052,
+      "peak_allocated_gib": 58.97872591018677,
+      "peak_reserved_gib": 67.833984375,
+      "peak_nvml_gib": 70.5146484375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        70.5146484375,
+        70.5146484375
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 2,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 142.37459588050842,
+      "resident_seconds": 72.22999811172485,
+      "resident_gpu_seconds": 144.4599962234497,
+      "peak_allocated_gib": 36.808669090270996,
+      "peak_reserved_gib": 47.189453125,
+      "peak_nvml_gib": 49.7978515625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        49.7978515625,
+        49.7978515625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 241.01066946983337,
+      "resident_seconds": 88.54402112960815,
+      "resident_gpu_seconds": 354.1760845184326,
+      "peak_allocated_gib": 57.27397966384888,
+      "peak_reserved_gib": 68.681640625,
+      "peak_nvml_gib": 72.1142578125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        72.1142578125,
+        72.1142578125,
+        72.1142578125,
+        72.1142578125
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 231.98723697662354,
+      "resident_seconds": 88.44724464416504,
+      "resident_gpu_seconds": 353.78897857666016,
+      "peak_allocated_gib": 57.27397966384888,
+      "peak_reserved_gib": 68.681640625,
+      "peak_nvml_gib": 72.1142578125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        72.1142578125,
+        72.1142578125,
+        72.1142578125,
+        72.1142578125
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r2",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 123.21030044555664,
+      "resident_seconds": 51.34990191459656,
+      "resident_gpu_seconds": 205.39960765838623,
+      "peak_allocated_gib": 35.11372375488281,
+      "peak_reserved_gib": 49.033203125,
+      "peak_nvml_gib": 52.3935546875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        52.3935546875,
+        52.3935546875,
+        52.3935546875,
+        51.3134765625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 103.5831618309021,
+      "resident_seconds": 51.28975319862366,
+      "resident_gpu_seconds": 205.15901279449463,
+      "peak_allocated_gib": 35.11372375488281,
+      "peak_reserved_gib": 49.033203125,
+      "peak_nvml_gib": 52.3935546875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        52.3935546875,
+        52.3935546875,
+        52.3935546875,
+        51.3134765625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r2",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 8,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 335.51032853126526,
+      "resident_seconds": 86.07662272453308,
+      "resident_gpu_seconds": 688.6129817962646,
+      "peak_allocated_gib": 53.52983474731445,
+      "peak_reserved_gib": 61.83203125,
+      "peak_nvml_gib": 66.767578125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 8,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 335.6208894252777,
+      "resident_seconds": 87.70341491699219,
+      "resident_gpu_seconds": 701.6273193359375,
+      "peak_allocated_gib": 53.52983474731445,
+      "peak_reserved_gib": 61.83203125,
+      "peak_nvml_gib": 66.767578125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r2",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 8,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 144.73547983169556,
+      "resident_seconds": 47.92462873458862,
+      "resident_gpu_seconds": 383.397029876709,
+      "peak_allocated_gib": 34.2514910697937,
+      "peak_reserved_gib": 46.99609375,
+      "peak_nvml_gib": 51.8583984375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        51.8583984375,
+        51.8583984375,
+        51.8583984375,
+        51.8583984375,
+        51.8583984375,
+        45.5029296875,
+        45.5029296875,
+        46.6455078125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 5,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 5,
+            "empty_ranks": 3,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 5,
+            "empty_ranks": 3,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "primary-h200",
+      "n": 1094,
+      "cp": 8,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 108.43710565567017,
+      "resident_seconds": 48.44014239311218,
+      "resident_gpu_seconds": 387.52113914489746,
+      "peak_allocated_gib": 34.2514910697937,
+      "peak_reserved_gib": 46.99609375,
+      "peak_nvml_gib": 51.8583984375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        49.4912109375,
+        51.8583984375,
+        51.8583984375,
+        49.4912109375,
+        51.8583984375,
+        45.5029296875,
+        45.5029296875,
+        46.6455078125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r2",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 5,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 5,
+            "empty_ranks": 3,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 5,
+            "empty_ranks": 3,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 1094,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 336.9954810142517,
+      "resident_seconds": 86.42436051368713,
+      "resident_gpu_seconds": 86.42436051368713,
+      "peak_allocated_gib": 50.200406551361084,
+      "peak_reserved_gib": 100.3203125,
+      "peak_nvml_gib": 101.1337890625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        101.1337890625
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 1094,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 281.8062307834625,
+      "resident_seconds": 150.2361602783203,
+      "resident_gpu_seconds": 150.2361602783203,
+      "peak_allocated_gib": 48.31011247634888,
+      "peak_reserved_gib": 83.234375,
+      "peak_nvml_gib": 83.9248046875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        83.9248046875
+      ],
+      "backend": "cueq",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": null,
+        "triangle_configuration": [
+          "cuequivariance"
+        ],
+        "triangle_fallback_warning_count": 0,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 1094,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 233.17616629600525,
+      "resident_seconds": 87.03773665428162,
+      "resident_gpu_seconds": 87.03773665428162,
+      "peak_allocated_gib": 58.42848253250122,
+      "peak_reserved_gib": 74.12890625,
+      "peak_nvml_gib": 73.7001953125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        73.7001953125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 1094,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 563.3860144615173,
+      "resident_seconds": 439.707350730896,
+      "resident_gpu_seconds": 439.707350730896,
+      "peak_allocated_gib": 48.952083587646484,
+      "peak_reserved_gib": 77.064453125,
+      "peak_nvml_gib": 77.7548828125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        77.7548828125
+      ],
+      "backend": "torch",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": null,
+        "triangle_configuration": [
+          "torch"
+        ],
+        "triangle_fallback_warning_count": 0,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 1977,
+      "cp": 2,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 327.4084973335266,
+      "resident_seconds": 250.96055817604065,
+      "resident_gpu_seconds": 501.9211163520813,
+      "peak_allocated_gib": 66.14130353927612,
+      "peak_reserved_gib": 113.1796875,
+      "peak_nvml_gib": 115.7880859375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        14842
+      ],
+      "peak_nvml_gib_by_rank": [
+        115.3408203125,
+        115.7880859375
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "6b26c69afb6ab48c798e608f8bed0f65a0ba1999ac4b4594d7cc9e55f04bc5e6",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 1977,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 223.80745911598206,
+      "resident_seconds": 148.93447971343994,
+      "resident_gpu_seconds": 595.7379188537598,
+      "peak_allocated_gib": 44.411221981048584,
+      "peak_reserved_gib": 81.85546875,
+      "peak_nvml_gib": 85.2158203125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        14842
+      ],
+      "peak_nvml_gib_by_rank": [
+        84.2060546875,
+        84.2060546875,
+        84.2060546875,
+        85.2158203125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "6b26c69afb6ab48c798e608f8bed0f65a0ba1999ac4b4594d7cc9e55f04bc5e6",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 201,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 251.54139804840088,
+      "resident_seconds": 4.390206575393677,
+      "resident_gpu_seconds": 4.390206575393677,
+      "peak_allocated_gib": 7.296270847320557,
+      "peak_reserved_gib": 10.634765625,
+      "peak_nvml_gib": 11.0791015625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        10864
+      ],
+      "atoms_per_output": [
+        1611
+      ],
+      "peak_nvml_gib_by_rank": [
+        11.0791015625
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "35f64e5d6ca293d07a8dfcdbf8f8f571651132d91ce1bae5c33b8ec432feb4ef",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 201,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 134.53520679473877,
+      "resident_seconds": 5.318883895874023,
+      "resident_gpu_seconds": 5.318883895874023,
+      "peak_allocated_gib": 5.697415828704834,
+      "peak_reserved_gib": 7.48828125,
+      "peak_nvml_gib": 8.1787109375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        10864
+      ],
+      "atoms_per_output": [
+        1611
+      ],
+      "peak_nvml_gib_by_rank": [
+        8.1787109375
+      ],
+      "backend": "cueq",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "35f64e5d6ca293d07a8dfcdbf8f8f571651132d91ce1bae5c33b8ec432feb4ef",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": null,
+        "triangle_configuration": [
+          "cuequivariance"
+        ],
+        "triangle_fallback_warning_count": 0,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 201,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 143.61770701408386,
+      "resident_seconds": 6.4878089427948,
+      "resident_gpu_seconds": 6.4878089427948,
+      "peak_allocated_gib": 7.874207496643066,
+      "peak_reserved_gib": 9.29296875,
+      "peak_nvml_gib": 10.0576171875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        10864
+      ],
+      "atoms_per_output": [
+        1611
+      ],
+      "peak_nvml_gib_by_rank": [
+        10.0576171875
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "35f64e5d6ca293d07a8dfcdbf8f8f571651132d91ce1bae5c33b8ec432feb4ef",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 201,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 127.7267541885376,
+      "resident_seconds": 6.594878435134888,
+      "resident_gpu_seconds": 6.594878435134888,
+      "peak_allocated_gib": 8.640583038330078,
+      "peak_reserved_gib": 9.5546875,
+      "peak_nvml_gib": 10.2451171875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        10864
+      ],
+      "atoms_per_output": [
+        1611
+      ],
+      "peak_nvml_gib_by_rank": [
+        10.2451171875
+      ],
+      "backend": "torch",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "35f64e5d6ca293d07a8dfcdbf8f8f571651132d91ce1bae5c33b8ec432feb4ef",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": null,
+        "triangle_configuration": [
+          "torch"
+        ],
+        "triangle_fallback_warning_count": 0,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 2631,
+      "cp": 2,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 846.2460241317749,
+      "resident_seconds": 791.8553197383881,
+      "resident_gpu_seconds": 1583.7106394767761,
+      "peak_allocated_gib": 113.14138174057007,
+      "peak_reserved_gib": 132.33203125,
+      "peak_nvml_gib": 134.9404296875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        19799
+      ],
+      "peak_nvml_gib_by_rank": [
+        134.9404296875,
+        131.9228515625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "160a9a53ca16663d7a204b2e041dccac7167e7c7b2a4bcbe505365396639a08a",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 2631,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 461.8587431907654,
+      "resident_seconds": 349.25002789497375,
+      "resident_gpu_seconds": 1397.000111579895,
+      "peak_allocated_gib": 60.92347431182861,
+      "peak_reserved_gib": 110.404296875,
+      "peak_nvml_gib": 113.7646484375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        19799
+      ],
+      "peak_nvml_gib_by_rank": [
+        111.8935546875,
+        111.8935546875,
+        111.8935546875,
+        113.7646484375
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "160a9a53ca16663d7a204b2e041dccac7167e7c7b2a4bcbe505365396639a08a",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 532,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 271.393052816391,
+      "resident_seconds": 19.704033136367798,
+      "resident_gpu_seconds": 19.704033136367798,
+      "peak_allocated_gib": 16.136817932128906,
+      "peak_reserved_gib": 28.990234375,
+      "peak_nvml_gib": 29.7978515625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        29.7978515625
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 532,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 158.80460047721863,
+      "resident_seconds": 28.18183183670044,
+      "resident_gpu_seconds": 28.18183183670044,
+      "peak_allocated_gib": 14.372071743011475,
+      "peak_reserved_gib": 26.130859375,
+      "peak_nvml_gib": 26.8212890625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        26.8212890625
+      ],
+      "backend": "cueq",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": null,
+        "triangle_configuration": [
+          "cuequivariance"
+        ],
+        "triangle_fallback_warning_count": 0,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 532,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 162.66269612312317,
+      "resident_seconds": 19.820079565048218,
+      "resident_gpu_seconds": 19.820079565048218,
+      "peak_allocated_gib": 19.71085548400879,
+      "peak_reserved_gib": 25.48828125,
+      "peak_nvml_gib": 26.2744140625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        26.2744140625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 532,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 179.8195676803589,
+      "resident_seconds": 56.52616858482361,
+      "resident_gpu_seconds": 56.52616858482361,
+      "peak_allocated_gib": 26.216247081756592,
+      "peak_reserved_gib": 31.9921875,
+      "peak_nvml_gib": 32.6826171875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        32.6826171875
+      ],
+      "backend": "torch",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": null,
+        "triangle_configuration": [
+          "torch"
+        ],
+        "triangle_fallback_warning_count": 0,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 532,
+      "cp": 2,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 219.59486413002014,
+      "resident_seconds": 25.324791431427002,
+      "resident_gpu_seconds": 50.649582862854004,
+      "peak_allocated_gib": 24.48656129837036,
+      "peak_reserved_gib": 27.525390625,
+      "peak_nvml_gib": 30.1630859375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        30.1630859375,
+        30.1630859375
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 532,
+      "cp": 2,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 92.81091094017029,
+      "resident_seconds": 16.285972118377686,
+      "resident_gpu_seconds": 32.57194423675537,
+      "peak_allocated_gib": 14.955428123474121,
+      "peak_reserved_gib": 23.900390625,
+      "peak_nvml_gib": 26.5009765625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        26.5009765625,
+        26.5009765625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 532,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 225.2967131137848,
+      "resident_seconds": 25.236162424087524,
+      "resident_gpu_seconds": 100.9446496963501,
+      "peak_allocated_gib": 24.083301067352295,
+      "peak_reserved_gib": 32.40625,
+      "peak_nvml_gib": 35.0458984375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        35.0439453125,
+        35.0439453125,
+        35.0439453125,
+        35.0458984375
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "secondary-h200",
+      "n": 532,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 75.09968423843384,
+      "resident_seconds": 13.732467651367188,
+      "resident_gpu_seconds": 54.92987060546875,
+      "peak_allocated_gib": 14.957076072692871,
+      "peak_reserved_gib": 21.927734375,
+      "peak_nvml_gib": 25.2802734375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        25.2802734375,
+        25.2802734375,
+        25.2802734375,
+        25.2802734375
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-capacity",
+      "n": 1977,
+      "cp": 8,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 193.9583718776703,
+      "resident_seconds": 109.9573245048523,
+      "resident_gpu_seconds": 879.6585960388184,
+      "peak_allocated_gib": 27.93147897720337,
+      "peak_reserved_gib": 53.76171875,
+      "peak_nvml_gib": 58.8740234375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        14842
+      ],
+      "peak_nvml_gib_by_rank": [
+        58.8740234375,
+        58.8740234375,
+        58.8740234375,
+        58.8740234375,
+        58.8740234375,
+        58.8740234375,
+        58.8740234375,
+        57.3798828125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "6b26c69afb6ab48c798e608f8bed0f65a0ba1999ac4b4594d7cc9e55f04bc5e6",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 8,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-capacity",
+      "n": 2631,
+      "cp": 8,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 340.8299448490143,
+      "resident_seconds": 234.75963854789734,
+      "resident_gpu_seconds": 1878.0771083831787,
+      "peak_allocated_gib": 42.50248336791992,
+      "peak_reserved_gib": 72.498046875,
+      "peak_nvml_gib": 77.611328125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        19799
+      ],
+      "peak_nvml_gib_by_rank": [
+        77.5859375,
+        77.5859375,
+        77.5859375,
+        77.5859375,
+        77.5859375,
+        77.5859375,
+        77.5859375,
+        77.611328125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "160a9a53ca16663d7a204b2e041dccac7167e7c7b2a4bcbe505365396639a08a",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 8,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-capacity",
+      "n": 1977,
+      "cp": 2,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 318.01779651641846,
+      "resident_seconds": 245.4370038509369,
+      "resident_gpu_seconds": 490.8740077018738,
+      "peak_allocated_gib": 66.14130353927612,
+      "peak_reserved_gib": 113.1796875,
+      "peak_nvml_gib": 115.7880859375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        14842
+      ],
+      "peak_nvml_gib_by_rank": [
+        115.3408203125,
+        115.7880859375
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "6b26c69afb6ab48c798e608f8bed0f65a0ba1999ac4b4594d7cc9e55f04bc5e6",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-capacity",
+      "n": 1977,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 211.7727997303009,
+      "resident_seconds": 149.65354418754578,
+      "resident_gpu_seconds": 598.6141767501831,
+      "peak_allocated_gib": 44.411221981048584,
+      "peak_reserved_gib": 81.85546875,
+      "peak_nvml_gib": 85.2158203125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        14842
+      ],
+      "peak_nvml_gib_by_rank": [
+        84.2060546875,
+        84.2060546875,
+        84.2060546875,
+        85.2158203125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "6b26c69afb6ab48c798e608f8bed0f65a0ba1999ac4b4594d7cc9e55f04bc5e6",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-capacity",
+      "n": 3584,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 904.9402599334717,
+      "resident_seconds": 835.1629109382629,
+      "resident_gpu_seconds": 3340.6516437530518,
+      "peak_allocated_gib": 108.34065771102905,
+      "peak_reserved_gib": 129.84765625,
+      "peak_nvml_gib": 133.2080078125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        26943
+      ],
+      "peak_nvml_gib_by_rank": [
+        133.2080078125,
+        133.2080078125,
+        133.2080078125,
+        133.2080078125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "b6c8c8e7900ac94080a5cb6538be7c17ae148e247e0a25bd4a51987648e96752",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-capacity",
+      "n": 3584,
+      "cp": 8,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 546.5918121337891,
+      "resident_seconds": 410.5616760253906,
+      "resident_gpu_seconds": 3284.493408203125,
+      "peak_allocated_gib": 59.93843603134155,
+      "peak_reserved_gib": 121.443359375,
+      "peak_nvml_gib": 126.556640625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        26943
+      ],
+      "peak_nvml_gib_by_rank": [
+        120.951171875,
+        120.951171875,
+        120.951171875,
+        120.951171875,
+        120.951171875,
+        120.951171875,
+        120.951171875,
+        126.556640625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "b6c8c8e7900ac94080a5cb6538be7c17ae148e247e0a25bd4a51987648e96752",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 8,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-capacity",
+      "n": 3584,
+      "cp": 2,
+      "policy": "row-owned",
+      "status": "oom",
+      "peak_nvml_gib": 130.4716796875,
+      "cache_parity": false,
+      "peak_nvml_gib_by_rank": [
+        130.4716796875,
+        130.4716796875
+      ],
+      "backend": "opendde_kernel",
+      "repeat": "r1",
+      "input_sha256": "b6c8c8e7900ac94080a5cb6538be7c17ae148e247e0a25bd4a51987648e96752"
+    },
+    {
+      "lane": "h200-capacity",
+      "n": 2631,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 416.2594587802887,
+      "resident_seconds": 342.94085216522217,
+      "resident_gpu_seconds": 1371.7634086608887,
+      "peak_allocated_gib": 60.92347431182861,
+      "peak_reserved_gib": 110.404296875,
+      "peak_nvml_gib": 113.7646484375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        19799
+      ],
+      "peak_nvml_gib_by_rank": [
+        111.8935546875,
+        111.8935546875,
+        111.8935546875,
+        113.7646484375
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "160a9a53ca16663d7a204b2e041dccac7167e7c7b2a4bcbe505365396639a08a",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-resource-threshold",
+      "n": 2275,
+      "cp": 2,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 626.386928319931,
+      "resident_seconds": 563.6765336990356,
+      "resident_gpu_seconds": 1127.3530673980713,
+      "peak_allocated_gib": 85.87891864776611,
+      "peak_reserved_gib": 136.80859375,
+      "peak_nvml_gib": 129.5380859375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        17101
+      ],
+      "peak_nvml_gib_by_rank": [
+        121.9619140625,
+        129.5380859375
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "6e607c8bc4da1c42d522fe3977ff260e737cbd9cf40bafd66774a10197119d1c",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-resource-threshold",
+      "n": 2275,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 327.1001510620117,
+      "resident_seconds": 256.66556572914124,
+      "resident_gpu_seconds": 1026.662262916565,
+      "peak_allocated_gib": 46.887367725372314,
+      "peak_reserved_gib": 93.921875,
+      "peak_nvml_gib": 97.2822265625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        17101
+      ],
+      "peak_nvml_gib_by_rank": [
+        97.0947265625,
+        97.0947265625,
+        97.0947265625,
+        97.2822265625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "6e607c8bc4da1c42d522fe3977ff260e737cbd9cf40bafd66774a10197119d1c",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-resource-threshold",
+      "n": 3001,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 777.0092616081238,
+      "resident_seconds": 699.5010437965393,
+      "resident_gpu_seconds": 2798.004175186157,
+      "peak_allocated_gib": 77.6213436126709,
+      "peak_reserved_gib": 134.275390625,
+      "peak_nvml_gib": 137.6337890625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        22540
+      ],
+      "peak_nvml_gib_by_rank": [
+        130.8212890625,
+        130.8212890625,
+        130.8212890625,
+        137.6337890625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "4c38c4bf5ee7b556d14d498652c18e6633eb266c68aaed3db5b6989241ffc0a1",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-resource-threshold",
+      "n": 3001,
+      "cp": 8,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 411.21432089805603,
+      "resident_seconds": 316.3621578216553,
+      "resident_gpu_seconds": 2530.897262573242,
+      "peak_allocated_gib": 53.611050605773926,
+      "peak_reserved_gib": 93.0234375,
+      "peak_nvml_gib": 98.13671875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        22540
+      ],
+      "peak_nvml_gib_by_rank": [
+        96.517578125,
+        96.517578125,
+        96.517578125,
+        96.517578125,
+        96.517578125,
+        96.517578125,
+        96.517578125,
+        98.13671875
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "4c38c4bf5ee7b556d14d498652c18e6633eb266c68aaed3db5b6989241ffc0a1",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 8,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-resource-threshold",
+      "n": 1536,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 318.69142389297485,
+      "resident_seconds": 177.23309755325317,
+      "resident_gpu_seconds": 177.23309755325317,
+      "peak_allocated_gib": 108.12465953826904,
+      "peak_reserved_gib": 131.92578125,
+      "peak_nvml_gib": 132.6806640625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        11547
+      ],
+      "peak_nvml_gib_by_rank": [
+        132.6806640625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "4355eac733bde566fb01fc81e091cb5b4028cd8c2cb160b046bb3c1a56cc57ec",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "lane": "h200-resource-threshold",
+      "n": 1536,
+      "cp": 2,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 214.01515650749207,
+      "resident_seconds": 154.53812408447266,
+      "resident_gpu_seconds": 309.0762481689453,
+      "peak_allocated_gib": 54.22113752365112,
+      "peak_reserved_gib": 69.923828125,
+      "peak_nvml_gib": 72.5322265625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        11547
+      ],
+      "peak_nvml_gib_by_rank": [
+        72.5322265625,
+        72.5322265625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "4355eac733bde566fb01fc81e091cb5b4028cd8c2cb160b046bb3c1a56cc57ec",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "lane": "h200-shared-torch-reference",
+      "n": 532,
+      "cp": 4,
+      "policy": "shared-torch-reference",
+      "status": "complete_finite",
+      "first_seconds": 225.84137654304504,
+      "resident_seconds": 34.13147044181824,
+      "resident_gpu_seconds": 136.52588176727295,
+      "peak_allocated_gib": 25.98074436187744,
+      "peak_reserved_gib": 34.015625,
+      "peak_nvml_gib": 36.1669921875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        36.1669921875,
+        36.1669921875,
+        36.1669921875,
+        36.1669921875
+      ],
+      "backend": "torch",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": null,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": 0,
+        "sample_ownership": [],
+        "verified_shared_torch_rank_count": 4
+      }
+    }
+  ],
+  "same_node_n1094": [
+    {
+      "n": 1094,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 341.12957239151,
+      "resident_seconds": 86.85928606987,
+      "resident_gpu_seconds": 86.85928606987,
+      "peak_allocated_gib": 50.200406551361084,
+      "peak_reserved_gib": 100.3203125,
+      "peak_nvml_gib": 101.1337890625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        101.1337890625
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 235.9980640411377,
+      "resident_seconds": 87.47255516052246,
+      "resident_gpu_seconds": 87.47255516052246,
+      "peak_allocated_gib": 58.42848253250122,
+      "peak_reserved_gib": 74.12890625,
+      "peak_nvml_gib": 73.5673828125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        73.5673828125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 2,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 298.4872317314148,
+      "resident_seconds": 102.25446915626526,
+      "resident_gpu_seconds": 204.50893831253052,
+      "peak_allocated_gib": 58.97872591018677,
+      "peak_reserved_gib": 67.833984375,
+      "peak_nvml_gib": 70.5146484375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        70.5146484375,
+        70.5146484375
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 2,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 142.37459588050842,
+      "resident_seconds": 72.22999811172485,
+      "resident_gpu_seconds": 144.4599962234497,
+      "peak_allocated_gib": 36.808669090270996,
+      "peak_reserved_gib": 47.189453125,
+      "peak_nvml_gib": 49.7978515625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        49.7978515625,
+        49.7978515625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 241.01066946983337,
+      "resident_seconds": 88.54402112960815,
+      "resident_gpu_seconds": 354.1760845184326,
+      "peak_allocated_gib": 57.27397966384888,
+      "peak_reserved_gib": 68.681640625,
+      "peak_nvml_gib": 72.1142578125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        72.1142578125,
+        72.1142578125,
+        72.1142578125,
+        72.1142578125
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 231.98723697662354,
+      "resident_seconds": 88.44724464416504,
+      "resident_gpu_seconds": 353.78897857666016,
+      "peak_allocated_gib": 57.27397966384888,
+      "peak_reserved_gib": 68.681640625,
+      "peak_nvml_gib": 72.1142578125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        72.1142578125,
+        72.1142578125,
+        72.1142578125,
+        72.1142578125
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r2",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 123.21030044555664,
+      "resident_seconds": 51.34990191459656,
+      "resident_gpu_seconds": 205.39960765838623,
+      "peak_allocated_gib": 35.11372375488281,
+      "peak_reserved_gib": 49.033203125,
+      "peak_nvml_gib": 52.3935546875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        52.3935546875,
+        52.3935546875,
+        52.3935546875,
+        51.3134765625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 103.5831618309021,
+      "resident_seconds": 51.28975319862366,
+      "resident_gpu_seconds": 205.15901279449463,
+      "peak_allocated_gib": 35.11372375488281,
+      "peak_reserved_gib": 49.033203125,
+      "peak_nvml_gib": 52.3935546875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        52.3935546875,
+        52.3935546875,
+        52.3935546875,
+        51.3134765625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r2",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 8,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 335.51032853126526,
+      "resident_seconds": 86.07662272453308,
+      "resident_gpu_seconds": 688.6129817962646,
+      "peak_allocated_gib": 53.52983474731445,
+      "peak_reserved_gib": 61.83203125,
+      "peak_nvml_gib": 66.767578125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 8,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 335.6208894252777,
+      "resident_seconds": 87.70341491699219,
+      "resident_gpu_seconds": 701.6273193359375,
+      "peak_allocated_gib": 53.52983474731445,
+      "peak_reserved_gib": 61.83203125,
+      "peak_nvml_gib": 66.767578125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125,
+        66.767578125
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r2",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 8,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 144.73547983169556,
+      "resident_seconds": 47.92462873458862,
+      "resident_gpu_seconds": 383.397029876709,
+      "peak_allocated_gib": 34.2514910697937,
+      "peak_reserved_gib": 46.99609375,
+      "peak_nvml_gib": 51.8583984375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        51.8583984375,
+        51.8583984375,
+        51.8583984375,
+        51.8583984375,
+        51.8583984375,
+        45.5029296875,
+        45.5029296875,
+        46.6455078125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 5,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 5,
+            "empty_ranks": 3,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 5,
+            "empty_ranks": 3,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 1094,
+      "cp": 8,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 108.43710565567017,
+      "resident_seconds": 48.44014239311218,
+      "resident_gpu_seconds": 387.52113914489746,
+      "peak_allocated_gib": 34.2514910697937,
+      "peak_reserved_gib": 46.99609375,
+      "peak_nvml_gib": 51.8583984375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        2467
+      ],
+      "atoms_per_output": [
+        8902
+      ],
+      "peak_nvml_gib_by_rank": [
+        49.4912109375,
+        51.8583984375,
+        51.8583984375,
+        49.4912109375,
+        51.8583984375,
+        45.5029296875,
+        45.5029296875,
+        46.6455078125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r2",
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 5,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 5,
+            "empty_ranks": 3,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 5,
+            "empty_ranks": 3,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    }
+  ],
+  "same_node_n532": [
+    {
+      "n": 532,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 271.393052816391,
+      "resident_seconds": 19.704033136367798,
+      "resident_gpu_seconds": 19.704033136367798,
+      "peak_allocated_gib": 16.136817932128906,
+      "peak_reserved_gib": 28.990234375,
+      "peak_nvml_gib": 29.7978515625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        29.7978515625
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 532,
+      "cp": 1,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 162.66269612312317,
+      "resident_seconds": 19.820079565048218,
+      "resident_gpu_seconds": 19.820079565048218,
+      "peak_allocated_gib": 19.71085548400879,
+      "peak_reserved_gib": 25.48828125,
+      "peak_nvml_gib": 26.2744140625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        26.2744140625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 1,
+        "distributed_pairformer_ranks": 0,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 532,
+      "cp": 2,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 219.59486413002014,
+      "resident_seconds": 25.324791431427002,
+      "resident_gpu_seconds": 50.649582862854004,
+      "peak_allocated_gib": 24.48656129837036,
+      "peak_reserved_gib": 27.525390625,
+      "peak_nvml_gib": 30.1630859375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        30.1630859375,
+        30.1630859375
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 532,
+      "cp": 2,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 92.81091094017029,
+      "resident_seconds": 16.285972118377686,
+      "resident_gpu_seconds": 32.57194423675537,
+      "peak_allocated_gib": 14.955428123474121,
+      "peak_reserved_gib": 23.900390625,
+      "peak_nvml_gib": 26.5009765625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        26.5009765625,
+        26.5009765625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 532,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 225.2967131137848,
+      "resident_seconds": 25.236162424087524,
+      "resident_gpu_seconds": 100.9446496963501,
+      "peak_allocated_gib": 24.083301067352295,
+      "peak_reserved_gib": 32.40625,
+      "peak_nvml_gib": 35.0458984375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        35.0439453125,
+        35.0439453125,
+        35.0439453125,
+        35.0458984375
+      ],
+      "backend": "bioir",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": null,
+        "diffusion_delegate_rank_count": null,
+        "diffusion_delegate_fallbacks": null,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": []
+      }
+    },
+    {
+      "n": 532,
+      "cp": 4,
+      "policy": "default",
+      "status": "complete_finite",
+      "first_seconds": 75.09968423843384,
+      "resident_seconds": 13.732467651367188,
+      "resident_gpu_seconds": 54.92987060546875,
+      "peak_allocated_gib": 14.957076072692871,
+      "peak_reserved_gib": 21.927734375,
+      "peak_nvml_gib": 25.2802734375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        559
+      ],
+      "atoms_per_output": [
+        4080
+      ],
+      "peak_nvml_gib_by_rank": [
+        25.2802734375,
+        25.2802734375,
+        25.2802734375,
+        25.2802734375
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": false,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    }
+  ],
+  "same_node_large": [
+    {
+      "n": 1977,
+      "cp": 2,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 318.01779651641846,
+      "resident_seconds": 245.4370038509369,
+      "resident_gpu_seconds": 490.8740077018738,
+      "peak_allocated_gib": 66.14130353927612,
+      "peak_reserved_gib": 113.1796875,
+      "peak_nvml_gib": 115.7880859375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        14842
+      ],
+      "peak_nvml_gib_by_rank": [
+        115.3408203125,
+        115.7880859375
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "6b26c69afb6ab48c798e608f8bed0f65a0ba1999ac4b4594d7cc9e55f04bc5e6",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 1977,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 211.7727997303009,
+      "resident_seconds": 149.65354418754578,
+      "resident_gpu_seconds": 598.6141767501831,
+      "peak_allocated_gib": 44.411221981048584,
+      "peak_reserved_gib": 81.85546875,
+      "peak_nvml_gib": 85.2158203125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        14842
+      ],
+      "peak_nvml_gib_by_rank": [
+        84.2060546875,
+        84.2060546875,
+        84.2060546875,
+        85.2158203125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "6b26c69afb6ab48c798e608f8bed0f65a0ba1999ac4b4594d7cc9e55f04bc5e6",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 1977,
+      "cp": 8,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 193.9583718776703,
+      "resident_seconds": 109.9573245048523,
+      "resident_gpu_seconds": 879.6585960388184,
+      "peak_allocated_gib": 27.93147897720337,
+      "peak_reserved_gib": 53.76171875,
+      "peak_nvml_gib": 58.8740234375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        14842
+      ],
+      "peak_nvml_gib_by_rank": [
+        58.8740234375,
+        58.8740234375,
+        58.8740234375,
+        58.8740234375,
+        58.8740234375,
+        58.8740234375,
+        58.8740234375,
+        57.3798828125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "6b26c69afb6ab48c798e608f8bed0f65a0ba1999ac4b4594d7cc9e55f04bc5e6",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 8,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    }
+  ],
+  "same_node_n2631": [
+    {
+      "n": 2631,
+      "cp": 2,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 846.2460241317749,
+      "resident_seconds": 791.8553197383881,
+      "resident_gpu_seconds": 1583.7106394767761,
+      "peak_allocated_gib": 113.14138174057007,
+      "peak_reserved_gib": 132.33203125,
+      "peak_nvml_gib": 134.9404296875,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        19799
+      ],
+      "peak_nvml_gib_by_rank": [
+        134.9404296875,
+        131.9228515625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "160a9a53ca16663d7a204b2e041dccac7167e7c7b2a4bcbe505365396639a08a",
+      "observed_execution": {
+        "selected_ranks": 2,
+        "distributed_pairformer_ranks": 2,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 2,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 2,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 2631,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 461.8587431907654,
+      "resident_seconds": 349.25002789497375,
+      "resident_gpu_seconds": 1397.000111579895,
+      "peak_allocated_gib": 60.92347431182861,
+      "peak_reserved_gib": 110.404296875,
+      "peak_nvml_gib": 113.7646484375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        19799
+      ],
+      "peak_nvml_gib_by_rank": [
+        111.8935546875,
+        111.8935546875,
+        111.8935546875,
+        113.7646484375
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "160a9a53ca16663d7a204b2e041dccac7167e7c7b2a4bcbe505365396639a08a",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    }
+  ],
+  "same_node_n3584": [
+    {
+      "n": 3584,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 904.9402599334717,
+      "resident_seconds": 835.1629109382629,
+      "resident_gpu_seconds": 3340.6516437530518,
+      "peak_allocated_gib": 108.34065771102905,
+      "peak_reserved_gib": 129.84765625,
+      "peak_nvml_gib": 133.2080078125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        26943
+      ],
+      "peak_nvml_gib_by_rank": [
+        133.2080078125,
+        133.2080078125,
+        133.2080078125,
+        133.2080078125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "b6c8c8e7900ac94080a5cb6538be7c17ae148e247e0a25bd4a51987648e96752",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 3584,
+      "cp": 8,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 546.5918121337891,
+      "resident_seconds": 410.5616760253906,
+      "resident_gpu_seconds": 3284.493408203125,
+      "peak_allocated_gib": 59.93843603134155,
+      "peak_reserved_gib": 121.443359375,
+      "peak_nvml_gib": 126.556640625,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        26943
+      ],
+      "peak_nvml_gib_by_rank": [
+        120.951171875,
+        120.951171875,
+        120.951171875,
+        120.951171875,
+        120.951171875,
+        120.951171875,
+        120.951171875,
+        126.556640625
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "b6c8c8e7900ac94080a5cb6538be7c17ae148e247e0a25bd4a51987648e96752",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 8,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    }
+  ],
+  "same_node_capacity_edges": [
+    {
+      "n": 3584,
+      "oom_cp": 2,
+      "pass_cp": 4
+    }
+  ],
+  "numerical_agreement": [
+    {
+      "n": 1094,
+      "cp": 1,
+      "candidate": "bioir",
+      "reference": "torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.07088845996322497,
+          "absolute_ranking_delta": 0.00027185678482055664
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.13058909311643851,
+          "absolute_ranking_delta": 0.00023061037063598633
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.09217240649318026,
+          "absolute_ranking_delta": 0.0002961158752441406
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.2388170882556507,
+          "absolute_ranking_delta": 0.00023686885833740234
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.12011842949622506,
+          "absolute_ranking_delta": 0.0002662539482116699
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.07837654971331545,
+          "absolute_ranking_delta": 0.0002079606056213379
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.46875835318267534,
+          "absolute_ranking_delta": 0.00018137693405151367
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.24926213782551426,
+          "absolute_ranking_delta": 0.00041919946670532227
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.12976948171019662,
+          "absolute_ranking_delta": 0.0001863241195678711
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.09098598377957072,
+          "absolute_ranking_delta": 0.00020968914031982422
+        }
+      ]
+    },
+    {
+      "n": 1094,
+      "cp": 1,
+      "candidate": "cueq",
+      "reference": "torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.020271516865239966,
+          "absolute_ranking_delta": 0.0004127621650695801
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.04075122952656973,
+          "absolute_ranking_delta": 0.00039637088775634766
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.012112787941722714,
+          "absolute_ranking_delta": 0.0004410743713378906
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.16434184636077065,
+          "absolute_ranking_delta": 0.0003694295883178711
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.05753798673470902,
+          "absolute_ranking_delta": 0.0003185272216796875
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.03867547510242638,
+          "absolute_ranking_delta": 0.0005477666854858398
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.015745634672108638,
+          "absolute_ranking_delta": 0.0006042718887329102
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.06216923401147197,
+          "absolute_ranking_delta": 0.00045859813690185547
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.04915661461508216,
+          "absolute_ranking_delta": 0.00042951107025146484
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.4814466147924552,
+          "absolute_ranking_delta": 0.00032138824462890625
+        }
+      ]
+    },
+    {
+      "n": 1094,
+      "cp": 1,
+      "candidate": "opendde_kernel",
+      "reference": "torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.1119640325227215,
+          "absolute_ranking_delta": 0.00035196542739868164
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.060289685426800965,
+          "absolute_ranking_delta": 0.0003833770751953125
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.03065889921396656,
+          "absolute_ranking_delta": 0.00044339895248413086
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.2962624423668805,
+          "absolute_ranking_delta": 0.00040036439895629883
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.05865891530970847,
+          "absolute_ranking_delta": 0.0004336833953857422
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.05497042544113987,
+          "absolute_ranking_delta": 0.0005072951316833496
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.4522693756599596,
+          "absolute_ranking_delta": 0.0005858540534973145
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.08609044457782339,
+          "absolute_ranking_delta": 0.0005581378936767578
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.06707491326218096,
+          "absolute_ranking_delta": 0.00041306018829345703
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 8902,
+          "fixed_chain_rmsd_angstrom": 0.07120735124337882,
+          "absolute_ranking_delta": 0.00047028064727783203
+        }
+      ]
+    },
+    {
+      "n": 201,
+      "cp": 1,
+      "candidate": "bioir",
+      "reference": "torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.038476196411810604,
+          "absolute_ranking_delta": 1.0967254638671875e-05
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.43870623296764,
+          "absolute_ranking_delta": 6.74128532409668e-05
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.04323351107163479,
+          "absolute_ranking_delta": 4.678964614868164e-06
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.10705008049481184,
+          "absolute_ranking_delta": 1.800060272216797e-05
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.09263769139889441,
+          "absolute_ranking_delta": 4.634261131286621e-06
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 1.4895926871723142,
+          "absolute_ranking_delta": 9.69618558883667e-05
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.08072380645205439,
+          "absolute_ranking_delta": 1.6897916793823242e-05
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.050382353469172206,
+          "absolute_ranking_delta": 1.6227364540100098e-05
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.09985444936995316,
+          "absolute_ranking_delta": 1.1816620826721191e-05
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.14589002451103497,
+          "absolute_ranking_delta": 2.136826515197754e-05
+        }
+      ]
+    },
+    {
+      "n": 201,
+      "cp": 1,
+      "candidate": "cueq",
+      "reference": "torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.00921703782147623,
+          "absolute_ranking_delta": 3.948807716369629e-05
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.4427741647099297,
+          "absolute_ranking_delta": 9.822845458984375e-05
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.012266105866476902,
+          "absolute_ranking_delta": 3.795325756072998e-05
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.010276286404544189,
+          "absolute_ranking_delta": 3.914535045623779e-05
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.38283458847103796,
+          "absolute_ranking_delta": 5.21540641784668e-07
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.645066508464944,
+          "absolute_ranking_delta": 6.74128532409668e-05
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.009429871675947764,
+          "absolute_ranking_delta": 9.328126907348633e-06
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.008109374804574817,
+          "absolute_ranking_delta": 9.953975677490234e-06
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.022164420756586267,
+          "absolute_ranking_delta": 1.138448715209961e-05
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.08598050697490876,
+          "absolute_ranking_delta": 1.2159347534179688e-05
+        }
+      ]
+    },
+    {
+      "n": 201,
+      "cp": 1,
+      "candidate": "opendde_kernel",
+      "reference": "torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.009107627745881777,
+          "absolute_ranking_delta": 2.409517765045166e-05
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.027551520336868737,
+          "absolute_ranking_delta": 2.1755695343017578e-05
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.12565410487074125,
+          "absolute_ranking_delta": 2.41696834564209e-05
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.03664717480983524,
+          "absolute_ranking_delta": 2.4527311325073242e-05
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.0981991844388628,
+          "absolute_ranking_delta": 2.6524066925048828e-05
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 1.471767092318154,
+          "absolute_ranking_delta": 7.966160774230957e-05
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.009915656012424265,
+          "absolute_ranking_delta": 1.9222497940063477e-06
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.03200149413812801,
+          "absolute_ranking_delta": 4.693865776062012e-06
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.010115056158878057,
+          "absolute_ranking_delta": 1.2665987014770508e-06
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 1611,
+          "fixed_chain_rmsd_angstrom": 0.01953061874946239,
+          "absolute_ranking_delta": 1.4901161193847656e-08
+        }
+      ]
+    },
+    {
+      "n": 532,
+      "cp": 1,
+      "candidate": "bioir",
+      "reference": "torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 1.4988040920605388,
+          "absolute_ranking_delta": 0.0011104941368103027
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.22578589131094912,
+          "absolute_ranking_delta": 0.002875030040740967
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.3127318987225521,
+          "absolute_ranking_delta": 0.0021511316299438477
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.5960786539306188,
+          "absolute_ranking_delta": 0.0033575892448425293
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.5271141922664432,
+          "absolute_ranking_delta": 0.0022642016410827637
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.5736853542275079,
+          "absolute_ranking_delta": 0.0008933544158935547
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.3069000918228981,
+          "absolute_ranking_delta": 0.0009635686874389648
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.21158022774514323,
+          "absolute_ranking_delta": 0.0010294318199157715
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.2966548330181118,
+          "absolute_ranking_delta": 0.0010056495666503906
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.41809357704001043,
+          "absolute_ranking_delta": 0.0012592673301696777
+        }
+      ]
+    },
+    {
+      "n": 532,
+      "cp": 1,
+      "candidate": "cueq",
+      "reference": "torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.07376777556180229,
+          "absolute_ranking_delta": 0.00042068958282470703
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.06658283855130218,
+          "absolute_ranking_delta": 8.654594421386719e-05
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.039560656951485584,
+          "absolute_ranking_delta": 0.00021505355834960938
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.46175788963406444,
+          "absolute_ranking_delta": 0.0005115270614624023
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.0914458175561552,
+          "absolute_ranking_delta": 0.00014549493789672852
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.05741671979861551,
+          "absolute_ranking_delta": 0.0002434253692626953
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.07172043464476727,
+          "absolute_ranking_delta": 9.465217590332031e-05
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.029766807641809535,
+          "absolute_ranking_delta": 0.00043010711669921875
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.2511157159176868,
+          "absolute_ranking_delta": 0.00038313865661621094
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.18379377094311292,
+          "absolute_ranking_delta": 1.3887882232666016e-05
+        }
+      ]
+    },
+    {
+      "n": 532,
+      "cp": 1,
+      "candidate": "opendde_kernel",
+      "reference": "torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.3187735706523092,
+          "absolute_ranking_delta": 0.00135040283203125
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.12472278363607191,
+          "absolute_ranking_delta": 0.0017961859703063965
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.10058077333178952,
+          "absolute_ranking_delta": 0.0016342401504516602
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.5065307825256522,
+          "absolute_ranking_delta": 0.0023046135902404785
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.20097600457079678,
+          "absolute_ranking_delta": 0.0016618967056274414
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.08993919413895914,
+          "absolute_ranking_delta": 0.001033186912536621
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.12129371481965646,
+          "absolute_ranking_delta": 0.0014014244079589844
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.08511472475194298,
+          "absolute_ranking_delta": 0.0010467767715454102
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.2919638360666675,
+          "absolute_ranking_delta": 0.001107931137084961
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.20820253015775142,
+          "absolute_ranking_delta": 0.0008888840675354004
+        }
+      ]
+    },
+    {
+      "n": 532,
+      "cp": 4,
+      "candidate": "bioir",
+      "reference": "shared-cp-torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.17137787329031953,
+          "absolute_ranking_delta": 0.00014442205429077148
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.0610531668886761,
+          "absolute_ranking_delta": 0.00014579296112060547
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.13211470126137825,
+          "absolute_ranking_delta": 0.00021910667419433594
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.1850952998825052,
+          "absolute_ranking_delta": 0.0004513263702392578
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.21474427245546857,
+          "absolute_ranking_delta": 0.00019598007202148438
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.24701520955787531,
+          "absolute_ranking_delta": 0.002040088176727295
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.25573648879278876,
+          "absolute_ranking_delta": 0.0018323063850402832
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.3281621902042923,
+          "absolute_ranking_delta": 0.0024332404136657715
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.2829236145214607,
+          "absolute_ranking_delta": 0.0019869208335876465
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.5112168570727035,
+          "absolute_ranking_delta": 0.002032935619354248
+        }
+      ]
+    },
+    {
+      "n": 532,
+      "cp": 4,
+      "candidate": "opendde_kernel",
+      "reference": "shared-cp-torch",
+      "scope": "fixed-chain all-atom global rigid fit by sample generation",
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.6969880614424452,
+          "absolute_ranking_delta": 0.0014958977699279785
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.2853610152890141,
+          "absolute_ranking_delta": 0.0025051236152648926
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.23887680212787935,
+          "absolute_ranking_delta": 0.0022047758102416992
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 1.382731870839062,
+          "absolute_ranking_delta": 0.0040389299392700195
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.43698260070116646,
+          "absolute_ranking_delta": 0.0017251372337341309
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.3078435388861552,
+          "absolute_ranking_delta": 0.0014110207557678223
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.2971129334975254,
+          "absolute_ranking_delta": 0.0018142461776733398
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.14849349709957535,
+          "absolute_ranking_delta": 0.0014190077781677246
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.3011132272535563,
+          "absolute_ranking_delta": 0.0009633898735046387
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "atoms": 4080,
+          "fixed_chain_rmsd_angstrom": 0.134044032875575,
+          "absolute_ranking_delta": 0.0010570883750915527
+        }
+      ]
+    }
+  ],
+  "timing_scope": {
+    "primary-h200": "one node, one timed arm at a time; nested GPU pool",
+    "secondary-h200": "one task lane on different cards; host shared with other workloads",
+    "h200-capacity": "physical H200 only; cross-node elapsed times not pooled"
+  },
+  "physical_80g_terminal_available": false,
+  "capacity_groups": [
+    {
+      "label": "H200 \u00b7 140 GiB class \u00b7 row-owned",
+      "rows": [
+        {
+          "n": 1977,
+          "cp": 2,
+          "status": "complete_finite",
+          "peak_nvml_gib": 115.7880859375,
+          "terminal_observations": 2
+        },
+        {
+          "n": 1977,
+          "cp": 4,
+          "status": "complete_finite",
+          "peak_nvml_gib": 85.2158203125,
+          "terminal_observations": 2
+        },
+        {
+          "n": 1977,
+          "cp": 8,
+          "status": "complete_finite",
+          "peak_nvml_gib": 58.8740234375,
+          "terminal_observations": 1
+        },
+        {
+          "n": 2275,
+          "cp": 2,
+          "status": "complete_finite",
+          "peak_nvml_gib": 129.5380859375,
+          "terminal_observations": 1
+        },
+        {
+          "n": 2275,
+          "cp": 4,
+          "status": "complete_finite",
+          "peak_nvml_gib": 97.2822265625,
+          "terminal_observations": 1
+        },
+        {
+          "n": 2275,
+          "cp": 8,
+          "status": "unmeasured"
+        },
+        {
+          "n": 2631,
+          "cp": 2,
+          "status": "complete_finite",
+          "peak_nvml_gib": 134.9404296875,
+          "terminal_observations": 1
+        },
+        {
+          "n": 2631,
+          "cp": 4,
+          "status": "complete_finite",
+          "peak_nvml_gib": 113.7646484375,
+          "terminal_observations": 2
+        },
+        {
+          "n": 2631,
+          "cp": 8,
+          "status": "complete_finite",
+          "peak_nvml_gib": 77.611328125,
+          "terminal_observations": 1
+        },
+        {
+          "n": 3001,
+          "cp": 2,
+          "status": "unmeasured"
+        },
+        {
+          "n": 3001,
+          "cp": 4,
+          "status": "complete_finite",
+          "peak_nvml_gib": 137.6337890625,
+          "terminal_observations": 1
+        },
+        {
+          "n": 3001,
+          "cp": 8,
+          "status": "complete_finite",
+          "peak_nvml_gib": 98.13671875,
+          "terminal_observations": 1
+        },
+        {
+          "n": 3584,
+          "cp": 2,
+          "status": "oom",
+          "terminal_observations": 1
+        },
+        {
+          "n": 3584,
+          "cp": 4,
+          "status": "complete_finite",
+          "peak_nvml_gib": 133.2080078125,
+          "terminal_observations": 1
+        },
+        {
+          "n": 3584,
+          "cp": 8,
+          "status": "complete_finite",
+          "peak_nvml_gib": 126.556640625,
+          "terminal_observations": 1
+        }
+      ]
+    }
+  ],
+  "evidence_scope": "new measurements only; finite output does not establish structural accuracy",
+  "same_node_n2631_primary_4_8": [
+    {
+      "n": 2631,
+      "cp": 4,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 416.2594587802887,
+      "resident_seconds": 342.94085216522217,
+      "resident_gpu_seconds": 1371.7634086608887,
+      "peak_allocated_gib": 60.92347431182861,
+      "peak_reserved_gib": 110.404296875,
+      "peak_nvml_gib": 113.7646484375,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        19799
+      ],
+      "peak_nvml_gib_by_rank": [
+        111.8935546875,
+        111.8935546875,
+        111.8935546875,
+        113.7646484375
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "160a9a53ca16663d7a204b2e041dccac7167e7c7b2a4bcbe505365396639a08a",
+      "observed_execution": {
+        "selected_ranks": 4,
+        "distributed_pairformer_ranks": 4,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 4,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 4,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 2631,
+      "cp": 8,
+      "policy": "row-owned",
+      "status": "complete_finite",
+      "first_seconds": 340.8299448490143,
+      "resident_seconds": 234.75963854789734,
+      "resident_gpu_seconds": 1878.0771083831787,
+      "peak_allocated_gib": 42.50248336791992,
+      "peak_reserved_gib": 72.498046875,
+      "peak_nvml_gib": 77.611328125,
+      "dispatch_verified": true,
+      "cache_parity": false,
+      "input_msa_rows_reported": [
+        12590
+      ],
+      "atoms_per_output": [
+        19799
+      ],
+      "peak_nvml_gib_by_rank": [
+        77.5859375,
+        77.5859375,
+        77.5859375,
+        77.5859375,
+        77.5859375,
+        77.5859375,
+        77.5859375,
+        77.611328125
+      ],
+      "backend": "opendde_kernel",
+      "finite_outputs": 10,
+      "repeat": "r1",
+      "input_sha256": "160a9a53ca16663d7a204b2e041dccac7167e7c7b2a4bcbe505365396639a08a",
+      "observed_execution": {
+        "selected_ranks": 8,
+        "distributed_pairformer_ranks": 8,
+        "diffusion_delegate": "bioir",
+        "diffusion_delegate_rank_count": 8,
+        "diffusion_delegate_fallbacks": 0,
+        "reported_module_fallbacks": 0,
+        "triangle_configuration": [],
+        "triangle_fallback_warning_count": null,
+        "sample_ownership": [
+          {
+            "seed": 101,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          },
+          {
+            "seed": 102,
+            "denoiser_ranks": 8,
+            "empty_ranks": 0,
+            "query_owned": true,
+            "dummy_collective_ranks": 0
+          }
+        ]
+      }
+    }
+  ],
+  "resource_threshold_pairs": [
+    {
+      "n": 2275,
+      "policy": "row-owned",
+      "from_cp": 2,
+      "to_cp": 4,
+      "states": [
+        "complete_finite",
+        "complete_finite"
+      ],
+      "runs": [
+        {
+          "n": 2275,
+          "cp": 2,
+          "policy": "row-owned",
+          "status": "complete_finite",
+          "first_seconds": 626.386928319931,
+          "resident_seconds": 563.6765336990356,
+          "resident_gpu_seconds": 1127.3530673980713,
+          "peak_allocated_gib": 85.87891864776611,
+          "peak_reserved_gib": 136.80859375,
+          "peak_nvml_gib": 129.5380859375,
+          "dispatch_verified": true,
+          "cache_parity": false,
+          "input_msa_rows_reported": [
+            12590
+          ],
+          "atoms_per_output": [
+            17101
+          ],
+          "peak_nvml_gib_by_rank": [
+            121.9619140625,
+            129.5380859375
+          ],
+          "backend": "opendde_kernel",
+          "finite_outputs": 10,
+          "repeat": "r1",
+          "input_sha256": "6e607c8bc4da1c42d522fe3977ff260e737cbd9cf40bafd66774a10197119d1c",
+          "observed_execution": {
+            "selected_ranks": 2,
+            "distributed_pairformer_ranks": 2,
+            "diffusion_delegate": "bioir",
+            "diffusion_delegate_rank_count": 2,
+            "diffusion_delegate_fallbacks": 0,
+            "reported_module_fallbacks": 0,
+            "triangle_configuration": [],
+            "triangle_fallback_warning_count": null,
+            "sample_ownership": [
+              {
+                "seed": 101,
+                "denoiser_ranks": 2,
+                "empty_ranks": 0,
+                "query_owned": true,
+                "dummy_collective_ranks": 0
+              },
+              {
+                "seed": 102,
+                "denoiser_ranks": 2,
+                "empty_ranks": 0,
+                "query_owned": true,
+                "dummy_collective_ranks": 0
+              }
+            ]
+          }
+        },
+        {
+          "n": 2275,
+          "cp": 4,
+          "policy": "row-owned",
+          "status": "complete_finite",
+          "first_seconds": 327.1001510620117,
+          "resident_seconds": 256.66556572914124,
+          "resident_gpu_seconds": 1026.662262916565,
+          "peak_allocated_gib": 46.887367725372314,
+          "peak_reserved_gib": 93.921875,
+          "peak_nvml_gib": 97.2822265625,
+          "dispatch_verified": true,
+          "cache_parity": false,
+          "input_msa_rows_reported": [
+            12590
+          ],
+          "atoms_per_output": [
+            17101
+          ],
+          "peak_nvml_gib_by_rank": [
+            97.0947265625,
+            97.0947265625,
+            97.0947265625,
+            97.2822265625
+          ],
+          "backend": "opendde_kernel",
+          "finite_outputs": 10,
+          "repeat": "r1",
+          "input_sha256": "6e607c8bc4da1c42d522fe3977ff260e737cbd9cf40bafd66774a10197119d1c",
+          "observed_execution": {
+            "selected_ranks": 4,
+            "distributed_pairformer_ranks": 4,
+            "diffusion_delegate": "bioir",
+            "diffusion_delegate_rank_count": 4,
+            "diffusion_delegate_fallbacks": 0,
+            "reported_module_fallbacks": 0,
+            "triangle_configuration": [],
+            "triangle_fallback_warning_count": null,
+            "sample_ownership": [
+              {
+                "seed": 101,
+                "denoiser_ranks": 4,
+                "empty_ranks": 0,
+                "query_owned": true,
+                "dummy_collective_ranks": 0
+              },
+              {
+                "seed": 102,
+                "denoiser_ranks": 4,
+                "empty_ranks": 0,
+                "query_owned": true,
+                "dummy_collective_ranks": 0
+              }
+            ]
+          }
+        }
+      ],
+      "resident_speedup": 2.1961517591879955,
+      "gpu_seconds_after_over_before": 0.9106838776658491,
+      "lowest_observed_gpu_time_cp": 4,
+      "lowest_observed_latency_cp": 4
+    },
+    {
+      "n": 3001,
+      "policy": "row-owned",
+      "from_cp": 4,
+      "to_cp": 8,
+      "states": [
+        "complete_finite",
+        "complete_finite"
+      ],
+      "runs": [
+        {
+          "n": 3001,
+          "cp": 4,
+          "policy": "row-owned",
+          "status": "complete_finite",
+          "first_seconds": 777.0092616081238,
+          "resident_seconds": 699.5010437965393,
+          "resident_gpu_seconds": 2798.004175186157,
+          "peak_allocated_gib": 77.6213436126709,
+          "peak_reserved_gib": 134.275390625,
+          "peak_nvml_gib": 137.6337890625,
+          "dispatch_verified": true,
+          "cache_parity": false,
+          "input_msa_rows_reported": [
+            12590
+          ],
+          "atoms_per_output": [
+            22540
+          ],
+          "peak_nvml_gib_by_rank": [
+            130.8212890625,
+            130.8212890625,
+            130.8212890625,
+            137.6337890625
+          ],
+          "backend": "opendde_kernel",
+          "finite_outputs": 10,
+          "repeat": "r1",
+          "input_sha256": "4c38c4bf5ee7b556d14d498652c18e6633eb266c68aaed3db5b6989241ffc0a1",
+          "observed_execution": {
+            "selected_ranks": 4,
+            "distributed_pairformer_ranks": 4,
+            "diffusion_delegate": "bioir",
+            "diffusion_delegate_rank_count": 4,
+            "diffusion_delegate_fallbacks": 0,
+            "reported_module_fallbacks": 0,
+            "triangle_configuration": [],
+            "triangle_fallback_warning_count": null,
+            "sample_ownership": [
+              {
+                "seed": 101,
+                "denoiser_ranks": 4,
+                "empty_ranks": 0,
+                "query_owned": true,
+                "dummy_collective_ranks": 0
+              },
+              {
+                "seed": 102,
+                "denoiser_ranks": 4,
+                "empty_ranks": 0,
+                "query_owned": true,
+                "dummy_collective_ranks": 0
+              }
+            ]
+          }
+        },
+        {
+          "n": 3001,
+          "cp": 8,
+          "policy": "row-owned",
+          "status": "complete_finite",
+          "first_seconds": 411.21432089805603,
+          "resident_seconds": 316.3621578216553,
+          "resident_gpu_seconds": 2530.897262573242,
+          "peak_allocated_gib": 53.611050605773926,
+          "peak_reserved_gib": 93.0234375,
+          "peak_nvml_gib": 98.13671875,
+          "dispatch_verified": true,
+          "cache_parity": false,
+          "input_msa_rows_reported": [
+            12590
+          ],
+          "atoms_per_output": [
+            22540
+          ],
+          "peak_nvml_gib_by_rank": [
+            96.517578125,
+            96.517578125,
+            96.517578125,
+            96.517578125,
+            96.517578125,
+            96.517578125,
+            96.517578125,
+            98.13671875
+          ],
+          "backend": "opendde_kernel",
+          "finite_outputs": 10,
+          "repeat": "r1",
+          "input_sha256": "4c38c4bf5ee7b556d14d498652c18e6633eb266c68aaed3db5b6989241ffc0a1",
+          "observed_execution": {
+            "selected_ranks": 8,
+            "distributed_pairformer_ranks": 8,
+            "diffusion_delegate": "bioir",
+            "diffusion_delegate_rank_count": 8,
+            "diffusion_delegate_fallbacks": 0,
+            "reported_module_fallbacks": 0,
+            "triangle_configuration": [],
+            "triangle_fallback_warning_count": null,
+            "sample_ownership": [
+              {
+                "seed": 101,
+                "denoiser_ranks": 8,
+                "empty_ranks": 0,
+                "query_owned": true,
+                "dummy_collective_ranks": 0
+              },
+              {
+                "seed": 102,
+                "denoiser_ranks": 8,
+                "empty_ranks": 0,
+                "query_owned": true,
+                "dummy_collective_ranks": 0
+              }
+            ]
+          }
+        }
+      ],
+      "resident_speedup": 2.211076851330851,
+      "gpu_seconds_after_over_before": 0.9045366282932212,
+      "lowest_observed_gpu_time_cp": 8,
+      "lowest_observed_latency_cp": 8
+    },
+    {
+      "n": 1536,
+      "policy": "default",
+      "from_cp": 1,
+      "to_cp": 2,
+      "states": [
+        "complete_finite",
+        "complete_finite"
+      ],
+      "runs": [
+        {
+          "n": 1536,
+          "cp": 1,
+          "policy": "default",
+          "status": "complete_finite",
+          "first_seconds": 318.69142389297485,
+          "resident_seconds": 177.23309755325317,
+          "resident_gpu_seconds": 177.23309755325317,
+          "peak_allocated_gib": 108.12465953826904,
+          "peak_reserved_gib": 131.92578125,
+          "peak_nvml_gib": 132.6806640625,
+          "dispatch_verified": true,
+          "cache_parity": false,
+          "input_msa_rows_reported": [
+            12590
+          ],
+          "atoms_per_output": [
+            11547
+          ],
+          "peak_nvml_gib_by_rank": [
+            132.6806640625
+          ],
+          "backend": "opendde_kernel",
+          "finite_outputs": 10,
+          "repeat": "r1",
+          "input_sha256": "4355eac733bde566fb01fc81e091cb5b4028cd8c2cb160b046bb3c1a56cc57ec",
+          "observed_execution": {
+            "selected_ranks": 1,
+            "distributed_pairformer_ranks": 0,
+            "diffusion_delegate": null,
+            "diffusion_delegate_rank_count": null,
+            "diffusion_delegate_fallbacks": null,
+            "reported_module_fallbacks": 0,
+            "triangle_configuration": [],
+            "triangle_fallback_warning_count": null,
+            "sample_ownership": []
+          }
+        },
+        {
+          "n": 1536,
+          "cp": 2,
+          "policy": "default",
+          "status": "complete_finite",
+          "first_seconds": 214.01515650749207,
+          "resident_seconds": 154.53812408447266,
+          "resident_gpu_seconds": 309.0762481689453,
+          "peak_allocated_gib": 54.22113752365112,
+          "peak_reserved_gib": 69.923828125,
+          "peak_nvml_gib": 72.5322265625,
+          "dispatch_verified": true,
+          "cache_parity": false,
+          "input_msa_rows_reported": [
+            12590
+          ],
+          "atoms_per_output": [
+            11547
+          ],
+          "peak_nvml_gib_by_rank": [
+            72.5322265625,
+            72.5322265625
+          ],
+          "backend": "opendde_kernel",
+          "finite_outputs": 10,
+          "repeat": "r1",
+          "input_sha256": "4355eac733bde566fb01fc81e091cb5b4028cd8c2cb160b046bb3c1a56cc57ec",
+          "observed_execution": {
+            "selected_ranks": 2,
+            "distributed_pairformer_ranks": 2,
+            "diffusion_delegate": "bioir",
+            "diffusion_delegate_rank_count": 2,
+            "diffusion_delegate_fallbacks": 0,
+            "reported_module_fallbacks": 0,
+            "triangle_configuration": [],
+            "triangle_fallback_warning_count": null,
+            "sample_ownership": [
+              {
+                "seed": 101,
+                "denoiser_ranks": 2,
+                "empty_ranks": 0,
+                "query_owned": false,
+                "dummy_collective_ranks": 0
+              },
+              {
+                "seed": 102,
+                "denoiser_ranks": 2,
+                "empty_ranks": 0,
+                "query_owned": false,
+                "dummy_collective_ranks": 0
+              }
+            ]
+          }
+        }
+      ],
+      "resident_speedup": 1.146856794096809,
+      "gpu_seconds_after_over_before": 1.7438968930511258,
+      "lowest_observed_gpu_time_cp": 1,
+      "lowest_observed_latency_cp": 2
+    }
+  ],
+  "run_provenance": {
+    "checkpoint_sha256": "3938a186b398a712151b6dcd0bf63315551e33d6833bcc565bfdac568473b596",
+    "container_image_digest": "sha256:36e9342a1658b1c13f55bcea43638ecf04e23dd650b2ceb2c4889b966aa011ae",
+    "explicit_kernel_controls": {
+      "default": {
+        "LIFERNEL_TUNE": "cache",
+        "OPENDDE_KERNEL": "1"
+      },
+      "row-owned": {
+        "LIFERNEL_CP_CONFIDENCE_HEAD_ROWS": "32",
+        "LIFERNEL_CP_CONFIDENCE_OUTPUT_OFFLOAD": "1",
+        "LIFERNEL_CP_DIFFUSION_QUERY_SHARD": "1",
+        "LIFERNEL_CP_INFERENCE_PROFILE": "portable-v3",
+        "LIFERNEL_CP_OFFLOAD_RESIDUE_AROUND_REFINER": "1",
+        "LIFERNEL_CP_OWNED_DIFFUSION_PAIR": "1",
+        "LIFERNEL_CP_OWNED_RESIDUE_BOUNDARY": "1",
+        "LIFERNEL_CP_OWNED_TRUNK_ROWS": "1",
+        "LIFERNEL_CP_RELEASE_DEAD_TRUNK_FEATURES": "1",
+        "LIFERNEL_CP_RELEASE_REFINER_INPUT_AFTER_SHARD": "1",
+        "LIFERNEL_CP_REUSE_REFINER_STACK_INPUT": "1",
+        "LIFERNEL_CP_SHARDED_DIFFUSION_BIAS_MIN_BYTES": "0",
+        "LIFERNEL_CP_STRUCTURAL_SINGLE_ROWS": "1",
+        "LIFERNEL_CP_TRIMUL_CHANNEL_WAVE": "32",
+        "LIFERNEL_TUNE": "cache",
+        "OPENDDE_KERNEL": "1"
+      },
+      "shared-torch-reference": {
+        "LIFERNEL_CP_EXACT_PROJECTION_WAVE": "4",
+        "LIFERNEL_CP_FULL_KEY_ATTENTION": "0",
+        "LIFERNEL_CP_INFERENCE_PROFILE": "baseline",
+        "LIFERNEL_CP_INPUT_SOURCE_MEAN": "1",
+        "LIFERNEL_CP_LOCAL_ACCELERATION": "0",
+        "LIFERNEL_CP_RELEASE_AFTER_SAMPLING": "0",
+        "LIFERNEL_CP_REPLICATED_INPUT_OWNER": "1",
+        "LIFERNEL_CP_SAMPLE_SHARD": "1",
+        "LIFERNEL_CP_STREAM_DIFFUSION_BIAS": "0",
+        "LIFERNEL_DIFFUSION_PAIR_BIAS_FUSION": "0",
+        "LIFERNEL_FLASHPAIRFORMER": "0",
+        "LIFERNEL_FLASHPAIRFORMER_SM80": "0",
+        "LIFERNEL_FP8": "0",
+        "LIFERNEL_NOCP_LOCAL_SINGLE_ATTENTION": "0",
+        "LIFERNEL_NOCP_PAIRFORMER_ATTENTION_IMPL": "torch",
+        "LIFERNEL_NOCP_PAIRFORMER_TRIMUL_IMPL": "torch",
+        "LIFERNEL_OPENDDE_FAST_LOCAL_PAIR_TRANSITION": "0",
+        "LIFERNEL_OPENDDE_FAST_PACKED_PAIR_TRANSITION": "0",
+        "LIFERNEL_PAIRFORMER_TRANSITION_ROUTE": "source",
+        "LIFERNEL_PAIRFORMER_TRIMUL_ROUTE": "source",
+        "LIFERNEL_TUNE": "cache",
+        "OPENDDE_KERNEL": "1"
+      }
+    },
+    "matched_launch_counts": {
+      "default": 30,
+      "row-owned": 16,
+      "shared-torch-reference": 1
+    },
+    "observer_sha256": "60235524f408922d4e3133a0ff71bea300262c36f92874f94573799a38196d13",
+    "recorder_sha256": "417358d2e635712891b25f8a11d2d61d26cd6021bcb5e459edf946160e93717a"
+  }
+}

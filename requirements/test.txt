@@ -1,0 +1,9 @@
+# CPU test/build tools. Install PyTorch separately for the desired runtime.
+numpy>=1.26
+pytest>=9
+build>=1
+setuptools>=77
+wheel
+# Compiler definitions/exceptions are exercised by mocked kernel guard tests.
+# No GPU is required for these CPU tests.
+triton>=3.4,<4; sys_platform == "linux" and platform_machine == "x86_64"

@@ -1,0 +1,234 @@
+{
+  "schema": "experimental-cp-capacity-v1",
+  "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+  "consumer_commit": "65b0ac5dcf1e6725ce5ce52cff1b6390a7942937",
+  "protocol": {
+    "diffusion_steps": 25,
+    "recycles": 10,
+    "seeds": [
+      101,
+      102
+    ],
+    "samples_per_seed": 5,
+    "dtype": "FP32_parameters_BF16_AMP_sensitive_FP32",
+    "original_msa": true
+  },
+  "timing": "Cold process to first five published results; resident publication interval to second seed five results. Existing persistent compilation caches retained.",
+  "limitations": [
+    "Completed expanded assemblies are capacity lower bounds, not exact OOM boundaries or single-protein residue limits.",
+    "Capacity completion does not establish numerical equivalence. Largest inputs lack a matched Torch certificate.",
+    "A800 CP2/CP4 N1834 ran on disjoint subsets of a shared host; CP8 followed. Cross-topology timing is observed, not a universal scaling guarantee.",
+    "H200 and A800 use distinct Torch/native runtimes, so cross-device ratios are not controlled hardware comparisons.",
+    "The N1834 pressure comparison retains up to 28.60 A fixed-chain global RMSD and 20.56% z discrepancy. Torch self-repeat s/z is bitwise and coordinate RMSD is below 0.018 A. No reference-instability waiver is applied."
+  ],
+  "measurements": [
+    {
+      "device": "A800",
+      "cp": 2,
+      "input_tokens": 1834,
+      "cold_seconds": 465.766117811203,
+      "resident_seconds": 394.2268285751343,
+      "allocated_GiB": 57.62721061706543,
+      "reserved_GiB": 77.5078125,
+      "whole_device_NVML_peak_GiB": 79.1552734375,
+      "finite_outputs": 10,
+      "evidence_sha256": "7f0566cf8a5434aa76a60224d7726f92267135661cbb9fbccaf508538a652141",
+      "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+      "accuracy_certificate": false
+    },
+    {
+      "device": "A800",
+      "cp": 4,
+      "input_tokens": 1834,
+      "cold_seconds": 308.4204475879669,
+      "resident_seconds": 231.16771984100342,
+      "allocated_GiB": 38.96381425857544,
+      "reserved_GiB": 76.44140625,
+      "whole_device_NVML_peak_GiB": 78.4677734375,
+      "finite_outputs": 10,
+      "evidence_sha256": "373f02d80a9fe2dba2d05df10559a9f20566d389e09812491ca3b5566c650c50",
+      "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+      "accuracy_certificate": false
+    },
+    {
+      "device": "A800",
+      "cp": 8,
+      "input_tokens": 1834,
+      "cold_seconds": 243.60021328926086,
+      "resident_seconds": 148.9858148097992,
+      "allocated_GiB": 24.79658603668213,
+      "reserved_GiB": 50.2421875,
+      "whole_device_NVML_peak_GiB": 53.0185546875,
+      "finite_outputs": 10,
+      "evidence_sha256": "18e34446d9ab9070f05c3bc947904bc8ec57d557b1bd587a78b78e32d117876f",
+      "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+      "accuracy_certificate": false
+    },
+    {
+      "device": "A800",
+      "cp": 4,
+      "input_tokens": 2275,
+      "cold_seconds": 541.3356773853302,
+      "resident_seconds": 463.3880980014801,
+      "allocated_GiB": 46.8978705406189,
+      "reserved_GiB": 76.619140625,
+      "whole_device_NVML_peak_GiB": 78.4970703125,
+      "finite_outputs": 10,
+      "evidence_sha256": "02e32d09138095191b9da86aff8785b0eed80856738b7a52bcb70900a4b09eed",
+      "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+      "accuracy_certificate": false
+    },
+    {
+      "device": "A800",
+      "cp": 8,
+      "input_tokens": 3001,
+      "cold_seconds": 593.8929121494293,
+      "resident_seconds": 494.965945482254,
+      "allocated_GiB": 53.587316036224365,
+      "reserved_GiB": 75.505859375,
+      "whole_device_NVML_peak_GiB": 78.28125,
+      "finite_outputs": 10,
+      "evidence_sha256": "0864368fa4cb7a2c84fb4efd16447b84c6bcba0f16b7e3d72d0ce488a7268a26",
+      "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+      "accuracy_certificate": false
+    },
+    {
+      "device": "H200",
+      "cp": 2,
+      "input_tokens": 1834,
+      "cold_seconds": 278.2439739704132,
+      "resident_seconds": 208.3252522945404,
+      "allocated_GiB": 57.61651563644409,
+      "reserved_GiB": 102.841796875,
+      "whole_device_NVML_peak_GiB": 105.4501953125,
+      "finite_outputs": 10,
+      "evidence_sha256": "36d609293aaab7a17dde6fc611e0f2ad6670652c4a211fa85b9bdf7776663927",
+      "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+      "accuracy_certificate": false
+    },
+    {
+      "device": "H200",
+      "cp": 2,
+      "input_tokens": 2275,
+      "cold_seconds": 590.8785984516144,
+      "resident_seconds": 561.3508539199829,
+      "allocated_GiB": 85.87891864776611,
+      "reserved_GiB": 136.80859375,
+      "whole_device_NVML_peak_GiB": 129.5380859375,
+      "finite_outputs": 10,
+      "evidence_sha256": "0086e243bbe1daf4406ffc7d89c2fd25accbbde7400134d1352e6ad62af5287b",
+      "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+      "accuracy_certificate": false
+    },
+    {
+      "device": "H200",
+      "cp": 4,
+      "input_tokens": 3001,
+      "cold_seconds": 762.4775919914246,
+      "resident_seconds": 699.8988304138184,
+      "allocated_GiB": 77.6213436126709,
+      "reserved_GiB": 134.275390625,
+      "whole_device_NVML_peak_GiB": 137.6337890625,
+      "finite_outputs": 10,
+      "evidence_sha256": "f92ec8397b8d38ed496f58b0d24ac9d8ef144bc9ac191e0abca555371c32b2fd",
+      "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+      "accuracy_certificate": false
+    },
+    {
+      "device": "H200",
+      "cp": 8,
+      "input_tokens": 3001,
+      "cold_seconds": 361.3034746646881,
+      "resident_seconds": 298.48118138313293,
+      "allocated_GiB": 53.611050605773926,
+      "reserved_GiB": 93.0234375,
+      "whole_device_NVML_peak_GiB": 98.13671875,
+      "finite_outputs": 10,
+      "evidence_sha256": "f92ec8397b8d38ed496f58b0d24ac9d8ef144bc9ac191e0abca555371c32b2fd",
+      "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+      "accuracy_certificate": false
+    },
+    {
+      "device": "H200",
+      "cp": 8,
+      "input_tokens": 4180,
+      "cold_seconds": 1289.092250585556,
+      "resident_seconds": 1176.035756111145,
+      "allocated_GiB": 79.47691535949707,
+      "reserved_GiB": 133.783203125,
+      "whole_device_NVML_peak_GiB": 138.896484375,
+      "finite_outputs": 10,
+      "evidence_sha256": "e90d087067d40dc1f6d4f1212886c899338319b66a26cea516f39148f5086a15",
+      "source_commit": "ddca81a97ca578b9f217945fcc52b6a295e98218",
+      "accuracy_certificate": false
+    }
+  ],
+  "numerical_observations": [
+    {
+      "device": "A800",
+      "cp": 8,
+      "input_tokens": 1094,
+      "mode": "experimental_capacity_recipe",
+      "evidence_sha256": "6593f2328021a03ae1a7555aaf60d4083cd435f4943e8c3cc44501da49f6c185",
+      "seeds": [
+        {
+          "seed": 101,
+          "s_relative_l2": 0.005181526927469877,
+          "z_relative_l2": 0.02305645063488541,
+          "global_rmsd_A": [
+            0.11494099182852725,
+            0.12423552775077197,
+            0.09765328593049764,
+            0.30821432231233725,
+            0.14032598076480907
+          ]
+        },
+        {
+          "seed": 102,
+          "s_relative_l2": 0.005225375933544103,
+          "z_relative_l2": 0.022966088132148132,
+          "global_rmsd_A": [
+            0.06868732195154278,
+            0.4681916085425639,
+            0.10057547432602827,
+            0.19596914217857794,
+            0.09832370158910606
+          ]
+        }
+      ]
+    },
+    {
+      "device": "H200",
+      "cp": 2,
+      "input_tokens": 532,
+      "mode": "forced_large_input_algorithm_diagnostic",
+      "evidence_sha256": "d4379706adcc769aa630600e125e83814bb8eac895d70c91cdde1f1252f2010e",
+      "seeds": [
+        {
+          "seed": 101,
+          "s_relative_l2": 0.005558667361555205,
+          "z_relative_l2": 0.03542975662047543,
+          "global_rmsd_A": [
+            0.4606523381058033,
+            0.25305458684864834,
+            0.3254566825176942,
+            1.3232047087385694,
+            0.378791161559386
+          ]
+        },
+        {
+          "seed": 102,
+          "s_relative_l2": 0.005518530910038563,
+          "z_relative_l2": 0.03228034388042645,
+          "global_rmsd_A": [
+            0.5478413767576754,
+            0.37218422826630426,
+            0.14059937067833475,
+            0.42174195902218764,
+            0.131756149401762
+          ]
+        }
+      ]
+    }
+  ]
+}

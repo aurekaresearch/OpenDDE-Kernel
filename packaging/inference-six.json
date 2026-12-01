@@ -1,0 +1,74 @@
+{
+  "schema": "inference-dependency-matrix-v1",
+  "platform": "linux_x86_64",
+  "kernel_version": "0.4.3.dev20261128",
+  "publication": "pending; local wheelhouse validation only",
+  "cells": [
+    {
+      "id": "cp312-cu12",
+      "python": "3.12",
+      "cuda": "12.8",
+      "torch": "2.11.0+cu128",
+      "triton": "3.6.0",
+      "native_package": "opendde-kernel-native-cu12",
+      "status": "installation-smoke-pass"
+    },
+    {
+      "id": "cp313-cu12",
+      "python": "3.13",
+      "cuda": "12.8",
+      "torch": "2.11.0+cu128",
+      "triton": "3.6.0",
+      "native_package": "opendde-kernel-native-cu12",
+      "status": "installation-smoke-pass"
+    },
+    {
+      "id": "cp314-cu12",
+      "python": "3.14",
+      "cuda": "12.8",
+      "torch": "2.11.0+cu128",
+      "triton": "3.6.0",
+      "native_package": "opendde-kernel-native-cu12",
+      "status": "installation-smoke-pass"
+    },
+    {
+      "id": "cp312-cu13",
+      "python": "3.12",
+      "cuda": "13.0",
+      "torch": "2.12.0+cu130",
+      "triton": "3.7.0",
+      "native_package": "opendde-kernel-native-cu13",
+      "status": "installation-smoke-pass"
+    },
+    {
+      "id": "cp313-cu13",
+      "python": "3.13",
+      "cuda": "13.0",
+      "torch": "2.12.0+cu130",
+      "triton": "3.7.0",
+      "native_package": "opendde-kernel-native-cu13",
+      "status": "installation-smoke-pass"
+    },
+    {
+      "id": "cp314-cu13",
+      "python": "3.14",
+      "cuda": "13.0",
+      "torch": "2.12.0+cu130",
+      "triton": "3.7.0",
+      "native_package": "opendde-kernel-native-cu13",
+      "status": "installation-smoke-pass"
+    }
+  ],
+  "existing_ready_profile": "Python3.14/Torch2.15/cu132 remains separate and unchanged",
+  "validation": {
+    "status": "installation-smoke-pass",
+    "date": "2026-11-28",
+    "device": "NVIDIA H200",
+    "platform": "Linux x86_64; glibc >= 2.38; CUDA13-capable driver",
+    "scope": "fresh dependency install, dependency check, real native GPU forward/backward, original-command model smoke",
+    "protocol": "N20; BF16; 2 diffusion steps; 1 recycle; seed101; sample1; MSA/template/RNA-MSA disabled",
+    "not_qualified": "full model numerical quality, performance, multi-GPU, other GPU architectures",
+    "kernel_runtime_source": "7e581a1",
+    "consumer_wheel_source": "2764bc3"
+  }
+}

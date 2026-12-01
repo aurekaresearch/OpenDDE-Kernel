@@ -1,0 +1,8 @@
+# Third-party license texts are kept verbatim, including upstream whitespace.
+licenses/** -text -whitespace
+
+# Generated public plotting assets retain renderer bytes.
+docs/assets/** -text -whitespace
+
+# Ready-to-run wheel archives must retain their exact binary checksums.
+runtime/*.whl binary

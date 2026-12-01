@@ -1,0 +1,1231 @@
+{
+  "kernel_runtime": "ffa8943088a45c01323e079afc5d5d330767fc1e",
+  "consumer": "65b0ac5dcf1e6725ce5ce52cff1b6390a7942937",
+  "wheels": [
+    {
+      "filename": "opendde_kernel-0.4.3.dev20261201+p1ref2-cp314-cp314-linux_x86_64.whl",
+      "sha256": "df80b4f0ff7f7551fec5b499fc7e0d31e0b193bbffcffab468f3bb6cdf81c07e"
+    },
+    {
+      "filename": "opendde-1.1.0-py3-none-any.whl",
+      "sha256": "118d2809363b9e706182b6a5daffd191024b4d148a7f4360e662d7f7a51a0469"
+    }
+  ],
+  "hardware": "H200",
+  "protocol": {
+    "steps": 25,
+    "recycles": 10,
+    "seeds": [
+      101,
+      102
+    ],
+    "samples_per_seed": 5,
+    "original_msa": true
+  },
+  "native_cli": [
+    {
+      "tokens": 201,
+      "cp": 1,
+      "node": "B",
+      "first_s": 45.17318797111511,
+      "resident_s": 6.24255895614624,
+      "runner_seed102_s": 5.56,
+      "peak_nvml_mib_per_device": [
+        8797
+      ],
+      "outputs": 10,
+      "input_sha256": "35f64e5d6ca293d07a8dfcdbf8f8f571651132d91ce1bae5c33b8ec432feb4ef",
+      "checkpoint_sha256": "3938a186b398a712151b6dcd0bf63315551e33d6833bcc565bfdac568473b596",
+      "selected_ranks": 1,
+      "pairformer_ranks": 1,
+      "prepared": "adapter=opendde, engine=opendde_kernel-two-pass, requested_backend=opendde_kernel, attention_provider=opendde_kernel-native-flashpairformer-sm90, trimul_provider=opendde-kernel-layout-resident, transition_provider=opendde_kernel, policy_abi=bioir, bioir_whole_module_delegate_requested=false, mode=single, cp_size=1, profile=pairformer, fallback=cueq",
+      "finite_full_data": 10,
+      "denoiser_active_ranks": null,
+      "torch_reference": "default",
+      "matched_outputs": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "suffix": 0,
+          "atoms": 1611,
+          "rmsd": 0.07060807843176108,
+          "ranking_delta": 2.1457672119140625e-06
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "suffix": 4,
+          "atoms": 1611,
+          "rmsd": 1.9115447857699182,
+          "ranking_delta": 4.5105814933776855e-05
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "suffix": 2,
+          "atoms": 1611,
+          "rmsd": 0.18215235011667463,
+          "ranking_delta": 1.4096498489379883e-05
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "suffix": 1,
+          "atoms": 1611,
+          "rmsd": 0.049506751176759616,
+          "ranking_delta": 1.245737075805664e-05
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "suffix": 3,
+          "atoms": 1611,
+          "rmsd": 0.5745369711122862,
+          "ranking_delta": 5.501508712768555e-05
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "suffix": 2,
+          "atoms": 1611,
+          "rmsd": 1.5002344636902534,
+          "ranking_delta": 6.152689456939697e-05
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "suffix": 3,
+          "atoms": 1611,
+          "rmsd": 0.11276891686298207,
+          "ranking_delta": 1.5661120414733887e-05
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "suffix": 4,
+          "atoms": 1611,
+          "rmsd": 0.06162183693038844,
+          "ranking_delta": 1.4781951904296875e-05
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "suffix": 0,
+          "atoms": 1611,
+          "rmsd": 0.1331487800493932,
+          "ranking_delta": 1.652538776397705e-05
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "suffix": 1,
+          "atoms": 1611,
+          "rmsd": 0.060279023446035446,
+          "ranking_delta": 2.3886561393737793e-05
+        }
+      ]
+    },
+    {
+      "tokens": 532,
+      "cp": 4,
+      "node": "B",
+      "first_s": 87.46269345283508,
+      "resident_s": 13.635416269302368,
+      "runner_seed102_s": 12.38,
+      "peak_nvml_mib_per_device": [
+        25887,
+        25887,
+        25887,
+        25887
+      ],
+      "outputs": 10,
+      "input_sha256": "7ac3a9da47fd6985456325ad3df16b6e872ae6a75a9fb34e7dd6fa47d9ce400f",
+      "checkpoint_sha256": "3938a186b398a712151b6dcd0bf63315551e33d6833bcc565bfdac568473b596",
+      "selected_ranks": 4,
+      "pairformer_ranks": 4,
+      "prepared": "adapter=opendde, engine=opendde_kernel-two-pass, requested_backend=opendde_kernel, attention_provider=opendde_kernel-native-flashpairformer-sm90, trimul_provider=opendde-kernel-layout-resident, transition_provider=opendde_kernel, policy_abi=bioir, bioir_whole_module_delegate_requested=false, mode=cp, cp_size=4, profile=pairformer, fallback=cueq",
+      "finite_full_data": 10,
+      "denoiser_active_ranks": 4,
+      "torch_reference": "shared-torch-reference",
+      "matched_outputs": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "suffix": 3,
+          "atoms": 4080,
+          "rmsd": 0.6147696166213117,
+          "ranking_delta": 0.002074003219604492
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "suffix": 1,
+          "atoms": 4080,
+          "rmsd": 0.5377088794528004,
+          "ranking_delta": 0.0018744468688964844
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "suffix": 0,
+          "atoms": 4080,
+          "rmsd": 0.28255498492168557,
+          "ranking_delta": 0.002131640911102295
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "suffix": 2,
+          "atoms": 4080,
+          "rmsd": 1.3226738258277462,
+          "ranking_delta": 0.0037866830825805664
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "suffix": 4,
+          "atoms": 4080,
+          "rmsd": 0.40374103447629067,
+          "ranking_delta": 0.0015010833740234375
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "suffix": 3,
+          "atoms": 4080,
+          "rmsd": 0.5340312647374198,
+          "ranking_delta": 0.0018472075462341309
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "suffix": 0,
+          "atoms": 4080,
+          "rmsd": 0.2630022585843928,
+          "ranking_delta": 0.001757979393005371
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "suffix": 2,
+          "atoms": 4080,
+          "rmsd": 0.1774186186880516,
+          "ranking_delta": 0.0013683438301086426
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "suffix": 4,
+          "atoms": 4080,
+          "rmsd": 0.33363861327473143,
+          "ranking_delta": 0.0012207627296447754
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "suffix": 1,
+          "atoms": 4080,
+          "rmsd": 0.2550554555559382,
+          "ranking_delta": 0.0010683536529541016
+        }
+      ]
+    },
+    {
+      "tokens": 1094,
+      "cp": 1,
+      "node": "B",
+      "first_s": 126.81150007247925,
+      "resident_s": 77.76458501815796,
+      "runner_seed102_s": 77.05,
+      "peak_nvml_mib_per_device": [
+        75329
+      ],
+      "outputs": 10,
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "checkpoint_sha256": "3938a186b398a712151b6dcd0bf63315551e33d6833bcc565bfdac568473b596",
+      "selected_ranks": 1,
+      "pairformer_ranks": 1,
+      "prepared": "adapter=opendde, engine=opendde_kernel-two-pass, requested_backend=opendde_kernel, attention_provider=opendde_kernel-native-flashpairformer-sm90, trimul_provider=opendde-kernel-layout-resident, transition_provider=opendde_kernel, policy_abi=bioir, bioir_whole_module_delegate_requested=false, mode=single, cp_size=1, profile=pairformer, fallback=cueq",
+      "finite_full_data": 10,
+      "denoiser_active_ranks": null,
+      "torch_reference": "default",
+      "matched_outputs": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "suffix": 1,
+          "atoms": 8902,
+          "rmsd": 0.16461901362542572,
+          "ranking_delta": 0.00027114152908325195
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "suffix": 2,
+          "atoms": 8902,
+          "rmsd": 0.41298708951094903,
+          "ranking_delta": 0.00040078163146972656
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "suffix": 0,
+          "atoms": 8902,
+          "rmsd": 0.1888322221179481,
+          "ranking_delta": 0.0002351999282836914
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "suffix": 4,
+          "atoms": 8902,
+          "rmsd": 0.602407751925265,
+          "ranking_delta": 0.00024586915969848633
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "suffix": 3,
+          "atoms": 8902,
+          "rmsd": 0.2720864607365206,
+          "ranking_delta": 0.0002728104591369629
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "suffix": 1,
+          "atoms": 8902,
+          "rmsd": 0.13031550461035604,
+          "ranking_delta": 0.00028127431869506836
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "suffix": 2,
+          "atoms": 8902,
+          "rmsd": 0.4875221371472321,
+          "ranking_delta": 0.0002866983413696289
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "suffix": 3,
+          "atoms": 8902,
+          "rmsd": 0.352831295933724,
+          "ranking_delta": 0.0007095932960510254
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "suffix": 4,
+          "atoms": 8902,
+          "rmsd": 0.31237615368202015,
+          "ranking_delta": 0.0002943873405456543
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "suffix": 0,
+          "atoms": 8902,
+          "rmsd": 0.5275826885088672,
+          "ranking_delta": 0.00041025876998901367
+        }
+      ]
+    },
+    {
+      "tokens": 1094,
+      "cp": 2,
+      "node": "B",
+      "first_s": 163.84225344657898,
+      "resident_s": 73.971848487854,
+      "runner_seed102_s": 72.78,
+      "peak_nvml_mib_per_device": [
+        50993,
+        50993
+      ],
+      "outputs": 10,
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "checkpoint_sha256": "3938a186b398a712151b6dcd0bf63315551e33d6833bcc565bfdac568473b596",
+      "selected_ranks": 2,
+      "pairformer_ranks": 2,
+      "prepared": "adapter=opendde, engine=opendde_kernel-two-pass, requested_backend=opendde_kernel, attention_provider=opendde_kernel-native-flashpairformer-sm90, trimul_provider=opendde-kernel-layout-resident, transition_provider=opendde_kernel, policy_abi=bioir, bioir_whole_module_delegate_requested=false, mode=cp, cp_size=2, profile=pairformer, fallback=cueq",
+      "finite_full_data": 10,
+      "denoiser_active_ranks": 2,
+      "torch_reference": "shared-torch-reference",
+      "matched_outputs": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "suffix": 1,
+          "atoms": 8902,
+          "rmsd": 0.14798570524057508,
+          "ranking_delta": 0.00039076805114746094
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "suffix": 2,
+          "atoms": 8902,
+          "rmsd": 0.18018802404347836,
+          "ranking_delta": 0.0005115270614624023
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "suffix": 0,
+          "atoms": 8902,
+          "rmsd": 0.11060203226717419,
+          "ranking_delta": 0.0005278587341308594
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "suffix": 4,
+          "atoms": 8902,
+          "rmsd": 0.485536660225589,
+          "ranking_delta": 0.00039398670196533203
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "suffix": 3,
+          "atoms": 8902,
+          "rmsd": 0.13189832333360446,
+          "ranking_delta": 0.0004604458808898926
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "suffix": 1,
+          "atoms": 8902,
+          "rmsd": 0.08813932281106737,
+          "ranking_delta": 0.0006490349769592285
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "suffix": 2,
+          "atoms": 8902,
+          "rmsd": 0.4802318943922557,
+          "ranking_delta": 0.0006564855575561523
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "suffix": 3,
+          "atoms": 8902,
+          "rmsd": 0.09151715931906518,
+          "ranking_delta": 0.000667273998260498
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "suffix": 4,
+          "atoms": 8902,
+          "rmsd": 0.15495640938153638,
+          "ranking_delta": 0.0005080699920654297
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "suffix": 0,
+          "atoms": 8902,
+          "rmsd": 0.5050281216222218,
+          "ranking_delta": 0.0004017949104309082
+        }
+      ]
+    },
+    {
+      "tokens": 1094,
+      "cp": 4,
+      "node": "B",
+      "first_s": 122.05847954750061,
+      "resident_s": 52.85042119026184,
+      "runner_seed102_s": 51.75,
+      "peak_nvml_mib_per_device": [
+        53651,
+        53651,
+        53651,
+        52545
+      ],
+      "outputs": 10,
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "checkpoint_sha256": "3938a186b398a712151b6dcd0bf63315551e33d6833bcc565bfdac568473b596",
+      "selected_ranks": 4,
+      "pairformer_ranks": 4,
+      "prepared": "adapter=opendde, engine=opendde_kernel-two-pass, requested_backend=opendde_kernel, attention_provider=opendde_kernel-native-flashpairformer-sm90, trimul_provider=opendde-kernel-layout-resident, transition_provider=opendde_kernel, policy_abi=bioir, bioir_whole_module_delegate_requested=false, mode=cp, cp_size=4, profile=pairformer, fallback=cueq",
+      "finite_full_data": 10,
+      "denoiser_active_ranks": 4,
+      "torch_reference": "shared-torch-reference",
+      "matched_outputs": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "suffix": 1,
+          "atoms": 8902,
+          "rmsd": 0.12011355659955936,
+          "ranking_delta": 0.00044023990631103516
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "suffix": 2,
+          "atoms": 8902,
+          "rmsd": 0.2108618786222415,
+          "ranking_delta": 0.0005083680152893066
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "suffix": 0,
+          "atoms": 8902,
+          "rmsd": 0.08556452205320138,
+          "ranking_delta": 0.0005131959915161133
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "suffix": 4,
+          "atoms": 8902,
+          "rmsd": 0.3014879673686063,
+          "ranking_delta": 0.0004127621650695801
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "suffix": 3,
+          "atoms": 8902,
+          "rmsd": 0.08748213472681349,
+          "ranking_delta": 0.00045299530029296875
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "suffix": 1,
+          "atoms": 8902,
+          "rmsd": 0.09737951071771207,
+          "ranking_delta": 0.0006194114685058594
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "suffix": 2,
+          "atoms": 8902,
+          "rmsd": 0.4868408077747503,
+          "ranking_delta": 0.0006651878356933594
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "suffix": 3,
+          "atoms": 8902,
+          "rmsd": 0.07995042197587003,
+          "ranking_delta": 0.0006064772605895996
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "suffix": 4,
+          "atoms": 8902,
+          "rmsd": 0.1985489127962443,
+          "ranking_delta": 0.000513613224029541
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "suffix": 0,
+          "atoms": 8902,
+          "rmsd": 0.5023858209461014,
+          "ranking_delta": 0.0004143714904785156
+        }
+      ]
+    },
+    {
+      "tokens": 1094,
+      "cp": 8,
+      "node": "A",
+      "first_s": 127.33310627937317,
+      "resident_s": 43.76400303840637,
+      "runner_seed102_s": 43.06,
+      "peak_nvml_mib_per_device": [
+        53103,
+        53103,
+        53103,
+        53103,
+        53103,
+        46595,
+        46595,
+        47765
+      ],
+      "outputs": 10,
+      "input_sha256": "1339ea29327a74091b64b985cd1479fa53002634550a6766ad73099a11ce5520",
+      "checkpoint_sha256": "3938a186b398a712151b6dcd0bf63315551e33d6833bcc565bfdac568473b596",
+      "selected_ranks": 8,
+      "pairformer_ranks": 8,
+      "prepared": "adapter=opendde, engine=opendde_kernel-two-pass, requested_backend=opendde_kernel, attention_provider=opendde_kernel-native-flashpairformer-sm90, trimul_provider=opendde-kernel-layout-resident, transition_provider=opendde_kernel, policy_abi=bioir, bioir_whole_module_delegate_requested=false, mode=cp, cp_size=8, profile=pairformer, fallback=cueq",
+      "finite_full_data": 10,
+      "denoiser_active_ranks": 5,
+      "torch_reference": "shared-torch-reference",
+      "matched_outputs": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "suffix": 1,
+          "atoms": 8902,
+          "rmsd": 0.10033501933713927,
+          "ranking_delta": 0.00043708086013793945
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "suffix": 2,
+          "atoms": 8902,
+          "rmsd": 0.26573482610273735,
+          "ranking_delta": 0.0005232691764831543
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "suffix": 0,
+          "atoms": 8902,
+          "rmsd": 0.09294691843687874,
+          "ranking_delta": 0.0004990696907043457
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "suffix": 4,
+          "atoms": 8902,
+          "rmsd": 0.32306692118840497,
+          "ranking_delta": 0.00041282176971435547
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "suffix": 3,
+          "atoms": 8902,
+          "rmsd": 0.15365768327463972,
+          "ranking_delta": 0.0004671812057495117
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "suffix": 1,
+          "atoms": 8902,
+          "rmsd": 0.08048045659606928,
+          "ranking_delta": 0.0006397366523742676
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "suffix": 2,
+          "atoms": 8902,
+          "rmsd": 0.4764190437184293,
+          "ranking_delta": 0.0006707906723022461
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "suffix": 3,
+          "atoms": 8902,
+          "rmsd": 0.07985288649611927,
+          "ranking_delta": 0.000619351863861084
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "suffix": 4,
+          "atoms": 8902,
+          "rmsd": 0.2462011284643243,
+          "ranking_delta": 0.000518798828125
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "suffix": 0,
+          "atoms": 8902,
+          "rmsd": 0.5377620433420495,
+          "ranking_delta": 0.0003085136413574219
+        }
+      ]
+    }
+  ],
+  "single_gpu_crossover": {
+    "201": {
+      "runs": [
+        {
+          "arm": "1-stable",
+          "seed101_s": 22.36,
+          "seed102_s": 4.64,
+          "published_s": {
+            "101": 40.30799078941345,
+            "102": 45.71983337402344
+          },
+          "wall_s": 49.92303729057312,
+          "finite": 10
+        },
+        {
+          "arm": "2-candidate",
+          "seed101_s": 26.72,
+          "seed102_s": 4.76,
+          "published_s": {
+            "101": 47.37558913230896,
+            "102": 52.7892370223999
+          },
+          "wall_s": 56.992804527282715,
+          "finite": 10
+        },
+        {
+          "arm": "3-candidate",
+          "seed101_s": 10.85,
+          "seed102_s": 4.87,
+          "published_s": {
+            "101": 29.032432794570923,
+            "102": 34.59610652923584
+          },
+          "wall_s": 38.94966983795166,
+          "finite": 10
+        },
+        {
+          "arm": "4-stable",
+          "seed101_s": 11.2,
+          "seed102_s": 4.91,
+          "published_s": {
+            "101": 27.0791916847229,
+            "102": 32.7918655872345
+          },
+          "wall_s": 37.14536452293396,
+          "finite": 10
+        }
+      ],
+      "comparisons": [
+        {
+          "arms": [
+            "1-stable",
+            "4-stable"
+          ],
+          "rmsd_A": [
+            0.05953722234625159,
+            0.08028204212856407,
+            0.15461606347220247,
+            0.11266800887265421,
+            0.5222374261469829,
+            0.060272101142552055,
+            0.05690067147925989,
+            0.05192977586098642,
+            0.055203980480627995,
+            0.1490652645102702
+          ],
+          "median_A": 0.07027707163555806,
+          "max_A": 0.5222374261469829
+        },
+        {
+          "arms": [
+            "2-candidate",
+            "3-candidate"
+          ],
+          "rmsd_A": [
+            0.05849685007484204,
+            0.06735071883830904,
+            0.15841352013706547,
+            0.05750762919610328,
+            0.8313588708729275,
+            0.3860388105577865,
+            0.11192421413449302,
+            0.05303753928182114,
+            0.12944363813080875,
+            0.16658141173382313
+          ],
+          "median_A": 0.12068392613265089,
+          "max_A": 0.8313588708729275
+        },
+        {
+          "arms": [
+            "1-stable",
+            "2-candidate"
+          ],
+          "rmsd_A": [
+            0.05878572352467251,
+            0.07432169025919376,
+            0.06562510129241352,
+            0.1277940232011095,
+            0.804067040679448,
+            0.2007816661528915,
+            0.05500228950756402,
+            0.06369650636699549,
+            0.061233849319076945,
+            0.15669402503489563
+          ],
+          "median_A": 0.06997339577580364,
+          "max_A": 0.804067040679448
+        },
+        {
+          "arms": [
+            "3-candidate",
+            "4-stable"
+          ],
+          "rmsd_A": [
+            0.05487032612684754,
+            0.07279627280082715,
+            0.05183077810711375,
+            0.08210576401956296,
+            0.5496897473508968,
+            0.1890761944643515,
+            0.11197094679833479,
+            0.06237773870155944,
+            0.13712566144250463,
+            0.1598236152489177
+          ],
+          "median_A": 0.09703835540894887,
+          "max_A": 0.5496897473508968
+        }
+      ]
+    },
+    "1094": {
+      "runs": [
+        {
+          "arm": "1-stable",
+          "seed101_s": 101.04,
+          "seed102_s": 76.9,
+          "published_s": {
+            "101": 119.26533436775208,
+            "102": 197.13209056854248
+          },
+          "wall_s": 201.9354772567749,
+          "finite": 10
+        },
+        {
+          "arm": "2-candidate",
+          "seed101_s": 100.3,
+          "seed102_s": 76.83,
+          "published_s": {
+            "101": 120.33751010894775,
+            "102": 198.07303071022034
+          },
+          "wall_s": 202.87687468528748,
+          "finite": 10
+        }
+      ],
+      "comparisons": [
+        {
+          "arms": [
+            "1-stable",
+            "2-candidate"
+          ],
+          "rmsd_A": [
+            0.08645839451455961,
+            0.11139371506902254,
+            0.07629928853055643,
+            0.20362519554299668,
+            0.1665878168896145,
+            0.09405685651911191,
+            0.0910561207785158,
+            0.18401191571759612,
+            0.16715306547874922,
+            0.1261675476964645
+          ],
+          "median_A": 0.11878063138274352,
+          "max_A": 0.20362519554299668
+        }
+      ]
+    }
+  },
+  "selection_boundary": {
+    "arms": [
+      {
+        "cp": 1,
+        "tokens": 1536,
+        "first_s": 203.78318881988525,
+        "resident_s": 162.3755009174347,
+        "gpu_seconds": 162.3755009174347,
+        "peak_nvml_gib": 122.2958984375,
+        "finite_outputs": 10,
+        "input_sha256": "4355eac733bde566fb01fc81e091cb5b4028cd8c2cb160b046bb3c1a56cc57ec",
+        "checkpoint_sha256": "3938a186b398a712151b6dcd0bf63315551e33d6833bcc565bfdac568473b596"
+      },
+      {
+        "cp": 2,
+        "tokens": 1536,
+        "first_s": 210.89715385437012,
+        "resident_s": 154.47941541671753,
+        "gpu_seconds": 308.95883083343506,
+        "peak_nvml_gib": 72.5322265625,
+        "finite_outputs": 10,
+        "input_sha256": "4355eac733bde566fb01fc81e091cb5b4028cd8c2cb160b046bb3c1a56cc57ec",
+        "checkpoint_sha256": "3938a186b398a712151b6dcd0bf63315551e33d6833bcc565bfdac568473b596"
+      }
+    ],
+    "cp2_vs_cp1": {
+      "median_A": 1.9269533730891366,
+      "max_A": 14.493186409458408,
+      "samples": [
+        {
+          "seed": 101,
+          "generation": 0,
+          "rmsd": 10.597134293961116,
+          "ranking_delta": 0.07555550336837769
+        },
+        {
+          "seed": 101,
+          "generation": 1,
+          "rmsd": 8.61980429376064,
+          "ranking_delta": 0.07367706298828125
+        },
+        {
+          "seed": 101,
+          "generation": 2,
+          "rmsd": 3.8325539646355495,
+          "ranking_delta": 0.07805383205413818
+        },
+        {
+          "seed": 101,
+          "generation": 3,
+          "rmsd": 2.1334942292686496,
+          "ranking_delta": 0.07420778274536133
+        },
+        {
+          "seed": 101,
+          "generation": 4,
+          "rmsd": 14.493186409458408,
+          "ranking_delta": 0.08106645941734314
+        },
+        {
+          "seed": 102,
+          "generation": 0,
+          "rmsd": 0.9587620590259842,
+          "ranking_delta": 0.006114304065704346
+        },
+        {
+          "seed": 102,
+          "generation": 1,
+          "rmsd": 0.5779405538035549,
+          "ranking_delta": 0.012085378170013428
+        },
+        {
+          "seed": 102,
+          "generation": 2,
+          "rmsd": 1.7204125169096238,
+          "ranking_delta": 0.0075151920318603516
+        },
+        {
+          "seed": 102,
+          "generation": 3,
+          "rmsd": 0.6579830087866092,
+          "ranking_delta": 0.008066892623901367
+        },
+        {
+          "seed": 102,
+          "generation": 4,
+          "rmsd": 1.6251014976113292,
+          "ranking_delta": 0.00983971357345581
+        }
+      ]
+    },
+    "previous_sweep_vs_release": [
+      {
+        "arms": [
+          [
+            "old",
+            1
+          ],
+          [
+            "old",
+            2
+          ]
+        ],
+        "median_A": 2.3559842495484817,
+        "max_A": 9.154652305240832,
+        "samples": [
+          {
+            "seed": 101,
+            "generation": 0,
+            "rmsd": 1.6540020568543858,
+            "ranking_delta": 0.0009410381317138672
+          },
+          {
+            "seed": 101,
+            "generation": 1,
+            "rmsd": 0.5171113565107864,
+            "ranking_delta": 0.0007543563842773438
+          },
+          {
+            "seed": 101,
+            "generation": 2,
+            "rmsd": 0.16113223319039738,
+            "ranking_delta": 0.0007113814353942871
+          },
+          {
+            "seed": 101,
+            "generation": 3,
+            "rmsd": 0.2060408767791505,
+            "ranking_delta": 0.0007477402687072754
+          },
+          {
+            "seed": 101,
+            "generation": 4,
+            "rmsd": 0.6620676359158124,
+            "ranking_delta": 0.0008098483085632324
+          },
+          {
+            "seed": 102,
+            "generation": 0,
+            "rmsd": 3.0579664422425776,
+            "ranking_delta": 0.03192085027694702
+          },
+          {
+            "seed": 102,
+            "generation": 1,
+            "rmsd": 8.125909081094562,
+            "ranking_delta": 0.05115395784378052
+          },
+          {
+            "seed": 102,
+            "generation": 2,
+            "rmsd": 9.154652305240832,
+            "ranking_delta": 0.007521450519561768
+          },
+          {
+            "seed": 102,
+            "generation": 3,
+            "rmsd": 3.352260309456638,
+            "ranking_delta": 0.041212618350982666
+          },
+          {
+            "seed": 102,
+            "generation": 4,
+            "rmsd": 5.688334180914187,
+            "ranking_delta": 0.035892367362976074
+          }
+        ]
+      },
+      {
+        "arms": [
+          [
+            "release",
+            1
+          ],
+          [
+            "release",
+            2
+          ]
+        ],
+        "median_A": 1.9269533730891366,
+        "max_A": 14.493186409458408,
+        "samples": [
+          {
+            "seed": 101,
+            "generation": 0,
+            "rmsd": 10.597134293961116,
+            "ranking_delta": 0.07555550336837769
+          },
+          {
+            "seed": 101,
+            "generation": 1,
+            "rmsd": 8.61980429376064,
+            "ranking_delta": 0.07367706298828125
+          },
+          {
+            "seed": 101,
+            "generation": 2,
+            "rmsd": 3.8325539646355495,
+            "ranking_delta": 0.07805383205413818
+          },
+          {
+            "seed": 101,
+            "generation": 3,
+            "rmsd": 2.1334942292686496,
+            "ranking_delta": 0.07420778274536133
+          },
+          {
+            "seed": 101,
+            "generation": 4,
+            "rmsd": 14.493186409458408,
+            "ranking_delta": 0.08106645941734314
+          },
+          {
+            "seed": 102,
+            "generation": 0,
+            "rmsd": 0.9587620590259842,
+            "ranking_delta": 0.006114304065704346
+          },
+          {
+            "seed": 102,
+            "generation": 1,
+            "rmsd": 0.5779405538035549,
+            "ranking_delta": 0.012085378170013428
+          },
+          {
+            "seed": 102,
+            "generation": 2,
+            "rmsd": 1.7204125169096238,
+            "ranking_delta": 0.0075151920318603516
+          },
+          {
+            "seed": 102,
+            "generation": 3,
+            "rmsd": 0.6579830087866092,
+            "ranking_delta": 0.008066892623901367
+          },
+          {
+            "seed": 102,
+            "generation": 4,
+            "rmsd": 1.6251014976113292,
+            "ranking_delta": 0.00983971357345581
+          }
+        ]
+      },
+      {
+        "arms": [
+          [
+            "old",
+            1
+          ],
+          [
+            "release",
+            1
+          ]
+        ],
+        "median_A": 7.891600965841167,
+        "max_A": 14.548752971604511,
+        "samples": [
+          {
+            "seed": 101,
+            "generation": 0,
+            "rmsd": 8.786722277315386,
+            "ranking_delta": 0.07472938299179077
+          },
+          {
+            "seed": 101,
+            "generation": 1,
+            "rmsd": 8.701715409530252,
+            "ranking_delta": 0.07300809025764465
+          },
+          {
+            "seed": 101,
+            "generation": 2,
+            "rmsd": 3.9048923675487677,
+            "ranking_delta": 0.07711556553840637
+          },
+          {
+            "seed": 101,
+            "generation": 3,
+            "rmsd": 2.1096345572494495,
+            "ranking_delta": 0.07332473993301392
+          },
+          {
+            "seed": 101,
+            "generation": 4,
+            "rmsd": 14.548752971604511,
+            "ranking_delta": 0.08017435669898987
+          },
+          {
+            "seed": 102,
+            "generation": 0,
+            "rmsd": 3.45136703641087,
+            "ranking_delta": 0.03741908073425293
+          },
+          {
+            "seed": 102,
+            "generation": 1,
+            "rmsd": 8.422654758383114,
+            "ranking_delta": 0.06322681903839111
+          },
+          {
+            "seed": 102,
+            "generation": 2,
+            "rmsd": 10.734065267152797,
+            "ranking_delta": 0.014880478382110596
+          },
+          {
+            "seed": 102,
+            "generation": 3,
+            "rmsd": 3.5313242232998414,
+            "ranking_delta": 0.049201250076293945
+          },
+          {
+            "seed": 102,
+            "generation": 4,
+            "rmsd": 7.36054717329922,
+            "ranking_delta": 0.04613536596298218
+          }
+        ]
+      },
+      {
+        "arms": [
+          [
+            "old",
+            2
+          ],
+          [
+            "release",
+            2
+          ]
+        ],
+        "median_A": 0.11170383096697557,
+        "max_A": 0.6272865837491913,
+        "samples": [
+          {
+            "seed": 101,
+            "generation": 0,
+            "rmsd": 0.40091285824460476,
+            "ranking_delta": 0.00011491775512695312
+          },
+          {
+            "seed": 101,
+            "generation": 1,
+            "rmsd": 0.1172462007306211,
+            "ranking_delta": 8.538365364074707e-05
+          },
+          {
+            "seed": 101,
+            "generation": 2,
+            "rmsd": 0.09124800013401607,
+            "ranking_delta": 0.00022688508033752441
+          },
+          {
+            "seed": 101,
+            "generation": 3,
+            "rmsd": 0.10616146120333005,
+            "ranking_delta": 0.00013530254364013672
+          },
+          {
+            "seed": 101,
+            "generation": 4,
+            "rmsd": 0.1969251837070633,
+            "ranking_delta": 8.225440979003906e-05
+          },
+          {
+            "seed": 102,
+            "generation": 0,
+            "rmsd": 0.6272865837491913,
+            "ranking_delta": 0.0006160736083984375
+          },
+          {
+            "seed": 102,
+            "generation": 1,
+            "rmsd": 0.07631524497101387,
+            "ranking_delta": 1.2516975402832031e-05
+          },
+          {
+            "seed": 102,
+            "generation": 2,
+            "rmsd": 0.09477330689051283,
+            "ranking_delta": 0.00015616416931152344
+          },
+          {
+            "seed": 102,
+            "generation": 3,
+            "rmsd": 0.09041026501422163,
+            "ranking_delta": 7.826089859008789e-05
+          },
+          {
+            "seed": 102,
+            "generation": 4,
+            "rmsd": 0.22492147464436676,
+            "ranking_delta": 0.00040328502655029297
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+# Python/build outputs
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.so
+*.o
+
+# Local datasets, model weights, experiment outputs, and profiler artifacts
+/data/
+/checkpoints/
+/outputs/
+/runs/
+/artifacts/
+/tmp/
+# Optional private OpenDDE checkout; keep only the tracked directory marker.
+/external/*
+!/external/.gitkeep
+.eggs/
+*.whl
+!runtime/*.whl
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.nsys-rep
+*.ncu-rep
+*.qdrep
+
+# Credentials and local machine settings; keep documented example templates
+.env
+.env.*
+!.env.example
+credentials.env
+LOGIN_INFO.txt
+*.pem
+*.key
+.DS_Store
+.idea/
+.vscode/
+
+# Development-only records are archived separately, not published source.
+/private_evidence/
+/deliverables/
+/scripts/pairformer_eval/
+/scripts/diffusion_eval/
+/research/TEMPLATE_WORKING_BASE_20261111.md
+# The six portable lifecycle helpers are already tracked explicitly.
+/tools/

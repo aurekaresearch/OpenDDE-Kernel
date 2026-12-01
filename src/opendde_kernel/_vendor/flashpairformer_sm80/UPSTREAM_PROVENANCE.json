@@ -1,0 +1,108 @@
+{
+  "repository": "https://github.com/anthropics/uplifting-biomolecular-modeling.git",
+  "commit": "f4f62fa6592ae4938d49b1757bea0cfeff9f468e",
+  "source": "local-official-git-objects-no-network",
+  "files": {
+    "csrc/inst_d16.cu": {
+      "upstream_path": "common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/inst_d16.cu",
+      "url": "https://github.com/anthropics/uplifting-biomolecular-modeling/blob/f4f62fa6592ae4938d49b1757bea0cfeff9f468e/common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/inst_d16.cu",
+      "git_blob_sha1": "bff652c44f3f8adc04d1e6900aa3f457bc53f42e",
+      "upstream_sha256": "76539b983a51e623a3b8e492b0b3310dad6d4a05f995a890746514a94355327a",
+      "local_sha256": "76539b983a51e623a3b8e492b0b3310dad6d4a05f995a890746514a94355327a",
+      "bytes": 129,
+      "raw_bytes_equal": true
+    },
+    "csrc/inst_d32.cu": {
+      "upstream_path": "common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/inst_d32.cu",
+      "url": "https://github.com/anthropics/uplifting-biomolecular-modeling/blob/f4f62fa6592ae4938d49b1757bea0cfeff9f468e/common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/inst_d32.cu",
+      "git_blob_sha1": "2dfd74dfe8d94fa9e8e267ffc341bcb1f708ea60",
+      "upstream_sha256": "b26c55672bef4df47d50db2e59adde8d1d40e4720c996088c79f0cdde8db95d6",
+      "local_sha256": "b26c55672bef4df47d50db2e59adde8d1d40e4720c996088c79f0cdde8db95d6",
+      "bytes": 129,
+      "raw_bytes_equal": true
+    },
+    "csrc/inst_d64.cu": {
+      "upstream_path": "common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/inst_d64.cu",
+      "url": "https://github.com/anthropics/uplifting-biomolecular-modeling/blob/f4f62fa6592ae4938d49b1757bea0cfeff9f468e/common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/inst_d64.cu",
+      "git_blob_sha1": "01bb08d77c1788875ee9cc9e41213bc6efdd027c",
+      "upstream_sha256": "44aee8ff73ab7163286fcf0866ca678c15bf97dae25b69d1f9528f83b51b74df",
+      "local_sha256": "44aee8ff73ab7163286fcf0866ca678c15bf97dae25b69d1f9528f83b51b74df",
+      "bytes": 129,
+      "raw_bytes_equal": true
+    },
+    "csrc/inst_sm80.h": {
+      "upstream_path": "common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/inst_sm80.h",
+      "url": "https://github.com/anthropics/uplifting-biomolecular-modeling/blob/f4f62fa6592ae4938d49b1757bea0cfeff9f468e/common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/inst_sm80.h",
+      "git_blob_sha1": "35991ef6f3b91766fa7eda2d7a8c6e0c6d2f4b1d",
+      "upstream_sha256": "11e0875f43676a211dbf5d78bf50202a4c51bf80d7cb5337602aa3c5811aae72",
+      "local_sha256": "11e0875f43676a211dbf5d78bf50202a4c51bf80d7cb5337602aa3c5811aae72",
+      "bytes": 2930,
+      "raw_bytes_equal": true
+    },
+    "csrc/launch_sm80.cuh": {
+      "upstream_path": "common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/launch_sm80.cuh",
+      "url": "https://github.com/anthropics/uplifting-biomolecular-modeling/blob/f4f62fa6592ae4938d49b1757bea0cfeff9f468e/common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/launch_sm80.cuh",
+      "git_blob_sha1": "c0f32ded36df4d439efcfde4adf918b2b07e1c21",
+      "upstream_sha256": "977ad52e011f71406bc6a3c1fb538e85f29c364d669858c33c2ec328cf59be28",
+      "local_sha256": "16d49f2d09c9c03ae92c1abae07b52db627b5bca8fbb9de7794c8dbc5ed765d1",
+      "bytes": 9570,
+      "raw_bytes_equal": false,
+      "local_modification": "2026-11-04 SM120 build/geometry/loader compatibility; upstream identity retained"
+    },
+    "csrc/sm80_binding.cu": {
+      "upstream_path": "common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/sm80_binding.cu",
+      "url": "https://github.com/anthropics/uplifting-biomolecular-modeling/blob/f4f62fa6592ae4938d49b1757bea0cfeff9f468e/common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/sm80_binding.cu",
+      "git_blob_sha1": "fe24f60c8555b099a6e5da3581d20826ffc9918f",
+      "upstream_sha256": "e57f83ca2f7b3e4017fc9c5330df1224f46581a47a933ce8a7164f427be0f181",
+      "local_sha256": "e57f83ca2f7b3e4017fc9c5330df1224f46581a47a933ce8a7164f427be0f181",
+      "bytes": 12836,
+      "raw_bytes_equal": true
+    },
+    "csrc/triattn_sm80.cuh": {
+      "upstream_path": "common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/triattn_sm80.cuh",
+      "url": "https://github.com/anthropics/uplifting-biomolecular-modeling/blob/f4f62fa6592ae4938d49b1757bea0cfeff9f468e/common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/csrc/triattn_sm80.cuh",
+      "git_blob_sha1": "ef4d95778a39389f5cc5d40431b29ce86f2a9a7c",
+      "upstream_sha256": "239ed0c6ee3e34402a46fc4269f926bff6d056ebab235907b672a2cdbd236def",
+      "local_sha256": "f31f0a4bd7cdd78403a1fe252e8e918f8f7e4c81c5007b2d0151d5361b9ce42b",
+      "bytes": 63436,
+      "raw_bytes_equal": false,
+      "local_modification": "2026-11-04 SM120 build/geometry/loader compatibility; upstream identity retained"
+    },
+    "triattn_sm80.py": {
+      "upstream_path": "common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/triattn_sm80.py",
+      "url": "https://github.com/anthropics/uplifting-biomolecular-modeling/blob/f4f62fa6592ae4938d49b1757bea0cfeff9f468e/common/opt_core/opt_core/kernels/triattn/triattn_native/pkg/v11/triattn_pkg/cuda_80/triattn_sm80.py",
+      "git_blob_sha1": "e76af6b38e69608dbeaaa47c27e81e68064d601c",
+      "upstream_sha256": "70afc4d4f3997ecd2a9c620b2f129de1abba25d74f9f3190c2333975ffa8cbaa",
+      "local_sha256": "ff26c21835f8c8e9d89afa44b3646d52c153bf021498631546d2617eefca938e",
+      "bytes": 20853,
+      "raw_bytes_equal": false,
+      "local_modification": "2026-11-04 SM120 build/geometry/loader compatibility; upstream identity retained"
+    }
+  },
+  "all_seven_csrc_raw_identical": true,
+  "loader_raw_identical": false,
+  "license_raw_identical": true,
+  "upstream_attribution_files": {
+    "Anthropic.LICENSE": {
+      "upstream_path": "LICENSE",
+      "git_blob_sha1": "6f101c9faa913e222f966b68c5ce9890fe50344f",
+      "sha256": "746bc52848eabf8765635fe532e0680756a10b18e7b3fb26e7433ab4edf34034",
+      "bytes": 11345,
+      "unmodified_raw_bytes": true
+    },
+    "Anthropic.NOTICE": {
+      "upstream_path": "NOTICE",
+      "git_blob_sha1": "c5c73673b487e354718268928bc55bfaf8395462",
+      "sha256": "1bbcd264813ac9f5312f1f4a3bda5077f44db5a3cf77528683a6d1ecbe7702dc",
+      "bytes": 18663,
+      "unmodified_raw_bytes": true
+    },
+    "Anthropic.opt_core.THIRD_PARTY_NOTICES.md": {
+      "upstream_path": "common/opt_core/THIRD_PARTY_NOTICES.md",
+      "git_blob_sha1": "3b33e61f1e0b3567a9ae0cd4d08f8757452f0d36",
+      "sha256": "849b472e47469c117aa206b9eb46ada09e0cb2aabc1741a8fec884cfbdac0758",
+      "bytes": 10904,
+      "unmodified_raw_bytes": true
+    }
+  }
+}
