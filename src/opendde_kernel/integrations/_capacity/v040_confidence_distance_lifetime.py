@@ -12,6 +12,9 @@ import os
 import textwrap
 
 EXPECTED = '980530aa39c0a258f4273882087917309b58ecbdbd14c5b80d2c64293f34e789'
+# Public OpenDDE c6e3cdb: optional confidence heads retain the same private add
+# and per-head FP32 computations. Only this inspected method is admitted.
+PUBLIC_V2_EXPECTED = '06a5d195383e6e82324404244d4752fc3eb942bfbdb945326cc5a864021faefd'
 STATS = dict(inplace_calls=0, fallback_calls=0)
 FORWARD_EXPECTED = 'e3383ed8381865f6ba5ffa496840d9a8dd9cdd68e102c06d02c80ba0d4238a49'
 
@@ -28,9 +31,10 @@ def add_private_distance(module, pair, update, torch):
     return pair + update
 
 
-def compile_method(original, helper, *, expected=EXPECTED, head_projection=None, stream_pair_cast=False):
+def compile_method(original, helper, *, expected=None, head_projection=None, stream_pair_cast=False):
     source = textwrap.dedent(inspect.getsource(original))
-    if hashlib.sha256(source.encode()).hexdigest() != expected:
+    allowed = (EXPECTED, PUBLIC_V2_EXPECTED) if expected is None else (expected,)
+    if hashlib.sha256(source.encode()).hexdigest() not in allowed:
         raise ValueError('Not the fixed consumer confidence method')
     tree = ast.parse(source)
     changes = []
@@ -118,7 +122,7 @@ def install(owner, torch):
         print('LIFERNEL_CP_CONFIDENCE_DISTANCE_LIFETIME=' + json.dumps(dict(
             inplace_calls=STATS['inplace_calls']-before['inplace_calls'],
             fallback_calls=STATS['fallback_calls']-before['fallback_calls'],
-            restored=True, original_sha256=EXPECTED,
+            restored=True, original_sha256=hashlib.sha256(textwrap.dedent(inspect.getsource(original)).encode()).hexdigest(),
             head_rows=rows,head_stats=head_stats,
             scope='private_second_distance_add_and_optin_rowwise_confidence_heads')), flush=True)
     return restore

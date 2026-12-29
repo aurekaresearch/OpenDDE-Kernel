@@ -22,7 +22,7 @@ import opendde_kernel.distributed
 import opendde_kernel.runtime.torch_distributed
 import opendde_kernel.ops.pair_gate
 # This source candidate does not claim a CUDA/Torch binary ABI in its version.
-assert opendde_kernel.__version__ == '1.0.0'
+assert opendde_kernel.__version__ == '1.1.0'
 assert 'ParallelConfig' in opendde_kernel.__all__
 assert not any(name.split('.')[0] in {'torch', 'opendde', 'triton', 'numpy'}
                for name in sys.modules)

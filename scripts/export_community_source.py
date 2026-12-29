@@ -29,6 +29,12 @@ def export(repo, output, *, require_clean=True):
     commit = None
     if (repo / ".git").exists():
         if require_clean:
+            # Ignored release artifacts can be present locally but absent on a fresh checkout.
+            tracked = set(subprocess.check_output(
+                ["git", "ls-files", "-z"], cwd=repo, text=True).split("\0"))
+            missing = set(names) - tracked
+            if missing:
+                raise ValueError(f"Untracked release files: {sorted(missing)}")
             changed = subprocess.check_output(
                 ["git", "status", "--porcelain", "--", *names], cwd=repo, text=True)
             if changed:

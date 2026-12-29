@@ -1,6 +1,10 @@
 # Benchmark records
 
-Machine-readable benchmark datasets and plotting scripts:
+## 1.1.0 single-GPU comparison
+
+[cf-single-gpu.csv](cf-single-gpu.csv) contains the RC10 and ColabFold-CUDA measurements. The `in_readme` flag identifies the length-matched subset. See [methods](../PERFORMANCE.md#single-gpu-inference-vs-colabfold-cuda) for the timing and memory definitions.
+
+## 1.0.0 records
 
 - `normal.csv`: 270 single-GPU timing records (3 backends × 30 inputs per device).
 - `error-vs-bioir.csv`: Paired PyTorch-reference numerical observations for the single-GPU suite.

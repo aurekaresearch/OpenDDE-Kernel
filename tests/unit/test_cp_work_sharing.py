@@ -239,3 +239,59 @@ def test_small_source_pair_uses_row_arithmetic_instead_of_fast_size_guard(monkey
         result = member.invoke(None, module, z, None, spec, group=object(), training=False)
     assert result == "source result"
     assert len(observed) == member.source_main_calls == member.calls == 1
+
+
+@pytest.mark.parametrize("n,cp,c,h", [(3,2,32,64), (385,4,384,1536), (383,4,512,2048),
+                                      (384,4,512,1024), (725,2,640,2560)])
+def test_transition_dispatch_uses_tile_geometry(n, cp, c, h):
+    from opendde_kernel.integrations.cp_owned_transition import guard
+    kw = dict(n=n, cp=cp, training=False, grad=False, cuda=True, bf16=True,
+              autocast=True, ndim=3, channels=c, hidden=h, fp8=False)
+    assert guard(**kw) is None
+    for field in ("channels", "hidden"):
+        assert guard(**{**kw, field:kw[field]-1}) == "geometry"
+    assert guard(**{**kw, "training":True}) == "training_or_grad"
+
+
+@pytest.mark.parametrize("valid", [0, 2, 3])
+def test_transition_direct_destination_and_padding(valid):
+    torch = pytest.importorskip("torch")
+    from opendde_kernel.integrations.cp_owned_transition import CPOwnedTransitionControl
+    from opendde_kernel.ops import pair_transition as ops
+    ctrl = CPOwnedTransitionControl(torch, owner=object())
+    layer = torch.nn.Module()
+    layer.layernorm1 = torch.nn.LayerNorm(32).bfloat16()
+    layer.linear_no_bias_a = torch.nn.Linear(32,64,bias=False)
+    layer.linear_no_bias_b = torch.nn.Linear(32,64,bias=False)
+    layer.linear_no_bias = torch.nn.Linear(64,32,bias=False)
+    z = torch.randn(7,3,32,dtype=torch.bfloat16).transpose(0,1)
+    old = z.clone()
+    ref = torch.zeros_like(z)
+    with torch.no_grad():
+        if valid:
+            packed = ops.module_interleaved_weight(layer,torch.bfloat16)
+            ref[:valid].copy_(ops.pair_transition_forward(
+                z[:valid],lambda x: layer.layernorm1(x),packed,layer.linear_no_bias.weight))
+        out = ctrl._write_rows(ops,layer,z,valid)
+        assert out.is_contiguous() and torch.equal(out,ref)
+        assert torch.equal(old,z) and out.data_ptr()!=z.data_ptr()
+        assert ctrl.int8_calls == 0
+
+
+def test_cp_quantized_pack_scope_and_order():
+    torch = pytest.importorskip("torch")
+    from opendde_kernel.integrations.cp_owned_transition import CPOwnedTransitionControl
+    layer = torch.nn.Module()
+    layer.linear_no_bias_a = torch.nn.Linear(32,64,bias=False)
+    layer.linear_no_bias_b = torch.nn.Linear(32,64,bias=False)
+    owner = SimpleNamespace(distributed_pair_transition=None)
+    ctrl = CPOwnedTransitionControl(torch,owner=owner,int8_modules=[layer])
+    ops = SimpleNamespace(pack=lambda x:x.clone())
+    with ctrl.context(), torch.no_grad():
+        pack = ctrl._packed(layer, ops)
+        assert torch.equal(pack[:64], layer.linear_no_bias_a.weight)
+        assert torch.equal(pack[64:], layer.linear_no_bias_b.weight)
+        assert ctrl._packed(layer, ops) is pack
+        layer.linear_no_bias_b.weight.add_(1)
+        assert ctrl._packed(layer, ops) is not pack
+    assert not ctrl.quantized

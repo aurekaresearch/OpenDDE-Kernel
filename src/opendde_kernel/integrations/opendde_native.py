@@ -235,6 +235,15 @@ def opendde_inference_context(configs):
             LIFERNEL_FLASHPAIRFORMER='1', LIFERNEL_TUNE='cache', LIFERNEL_FP8='0',
             LIFERNEL_DIFFUSION_PAIR_BIAS_FUSION='1').items()})
 
+        # The capability probe also checks the default forward engine when
+        # no explicit save_backward_state was requested. Keep both selectors
+        # on the same provider for this inference context only.
+        if not _bioir_available():
+            values['LIFERNEL_TRAINING_FORWARD_ENGINE'] = os.environ.get(
+                'LIFERNEL_TRAINING_FORWARD_ENGINE',
+                os.environ.get('LIFERNEL_INFERENCE_FORWARD_ENGINE', 'two-pass'),
+            )
+
     with ExitStack() as stack:
         token = _ACTIVE.set(True)
         stack.callback(_ACTIVE.reset, token)

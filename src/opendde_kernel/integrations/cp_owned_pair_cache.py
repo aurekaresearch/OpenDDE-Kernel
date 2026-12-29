@@ -13,6 +13,15 @@ import textwrap
 ATTRIBUTE = '_lifernel_owned_pair_rows_v1'
 
 
+def padded_cp_has_empty_rank(n_token: int, cp_size: int) -> bool:
+    """Return whether equal-width ceil sharding gives a rank no real rows."""
+
+    if cp_size <= 1:
+        return False
+    tile = (int(n_token) + int(cp_size) - 1) // int(cp_size)
+    return (int(cp_size) - 1) * tile >= int(n_token)
+
+
 @dataclass(frozen=True)
 class PairRows:
     n: int

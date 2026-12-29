@@ -1,27 +1,29 @@
-"""Assemble the single PyPI Linux manylinux wheel from a pure-Python wheel and lifernel_cuda.so."""
+"""Assemble a PyPI manylinux wheel from a Python wheel and native build outputs."""
 from __future__ import annotations
 
 import argparse
-import base64
-import csv
 import hashlib
-import io
 import json
 import re
 import struct
+import subprocess
+import tempfile
 from email.parser import BytesParser
+import runpy
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+wheel_record = runpy.run_path(str(Path(__file__).with_name("wheel_record.py")))["wheel_record"]
+
 NATIVE_CORE_MEMBER = "opendde_kernel/lib/lifernel_cuda.so"
 ABI_MANIFEST_MEMBER = "opendde_kernel/native_abi.json"
-DEFAULT_PLATFORM_TAG = "manylinux_2_34_x86_64"
+DEFAULT_PLATFORM_TAG = "manylinux_2_28_x86_64"
 DEFAULT_MAX_GLIBCXX = (3, 4, 29)
 DEFAULT_MAX_WHEEL_BYTES = 95 * 1024 * 1024
 
 
 def _parse_manylinux_glibc(platform_tag: str) -> tuple[int, int] | None:
-    match = re.fullmatch(r"manylinux_(\d+)_(\d+)_x86_64", platform_tag)
+    match = re.fullmatch(r"manylinux_(\d+)_(\d+)_(?:x86_64|aarch64)", platform_tag)
     if not match:
         return None
     return int(match.group(1)), int(match.group(2))
@@ -139,6 +141,38 @@ def verify_elf_for_manylinux(
         )
 
 
+def validate_runtime_members(members, programs, platform_tag):
+    """Check all host objects against the advertised platform, leaving GPU images alone."""
+    cpu = "aarch64" if platform_tag.endswith("_aarch64") else "x86_64"
+    machine = {"x86_64": 62, "aarch64": 183}[cpu]
+    max_cxx = (3, 4, 32) if cpu == "aarch64" else DEFAULT_MAX_GLIBCXX
+    for name, data in members.items():
+        if name in programs and data.startswith(b"#!"):
+            continue
+        if name not in programs and not name.endswith(".so"):
+            continue
+        if data[:6] != b"\x7fELF\x02\x01" or int.from_bytes(data[18:20], "little") != machine:
+            raise ValueError(f"Wrong ELF architecture for {name}")
+        verify_elf_for_manylinux(data, platform_tag, max_glibcxx=max_cxx)
+
+
+def apply_arm_overlay(members: dict[str, bytes]) -> None:
+    """Apply the reviewed ARM memory guards to a temporary copy of the Python package."""
+    overlay = Path(__file__).resolve().parents[1] / "packaging/arm64"
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, data in members.items():
+            if name.startswith("opendde_kernel/") and name.endswith(".py"):
+                path = Path(tmp) / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+        package = Path(tmp) / "opendde_kernel"
+        subprocess.run(["git", "apply", "--no-index", str(overlay / "capacity.patch")],
+                       cwd=package, check=True)
+        for path in package.rglob("*.py"):
+            members[path.relative_to(tmp).as_posix()] = path.read_bytes()
+    members["opendde_kernel/ops/refiner_capacity.py"] = (overlay / "refiner_capacity.py").read_bytes()
+
+
 def assemble_release_wheel(
     python_wheel: Path,
     core_path: Path,
@@ -147,16 +181,23 @@ def assemble_release_wheel(
     *,
     platform_tag: str = DEFAULT_PLATFORM_TAG,
     max_wheel_bytes: int = DEFAULT_MAX_WHEEL_BYTES,
+    worker_trees: list[Path] | None = None,
 ) -> Path:
     """Inject lifernel_cuda.so + native_abi.json into a pure-Python wheel with a PyPI manylinux tag."""
     core_bytes = core_path.read_bytes()
-    verify_elf_for_manylinux(core_bytes, platform_tag)
+    cpu = "aarch64" if platform_tag.endswith("_aarch64") else "x86_64"
+    if worker_trees is None:
+        verify_elf_for_manylinux(core_bytes, platform_tag)
 
     abi = json.loads(abi_path.read_text())
     core_sha = hashlib.sha256(core_bytes).hexdigest()
     if abi.get("core_sha256") and abi["core_sha256"] != core_sha:
         raise ValueError("native_abi.json core_sha256 does not match lifernel_cuda.so")
     abi.setdefault("core_sha256", core_sha)
+    if abi.get("cpu_arch", cpu) != cpu:
+        raise ValueError("Native ABI host does not match the wheel platform")
+    if worker_trees is not None:
+        abi["cpu_arch"] = cpu
     abi_bytes = (json.dumps(abi, indent=2, sort_keys=True) + "\n").encode()
 
     with ZipFile(python_wheel) as archive:
@@ -182,19 +223,19 @@ def assemble_release_wheel(
         f"Tag: {wheel_tag}\n"
     ).encode()
 
+    programs = set()
+    if worker_trees is not None:
+        if not _parse_manylinux_glibc(platform_tag):
+            raise ValueError("Native releases require a manylinux platform tag")
+        if cpu == "aarch64":
+            apply_arm_overlay(members)
+        bundle = runpy.run_path(str(Path(__file__).with_name("bundle_workers.py")))
+        programs = bundle["add_runtime"](members, cpu, worker_trees, dist_info + "/")
+        validate_runtime_members(members, programs, platform_tag)
+
     record_path = f"{dist_info}/RECORD"
     members.pop(record_path, None)
-    record = io.StringIO()
-    writer = csv.writer(record, lineterminator="\n")
-    for path, content in sorted(members.items()):
-        digest = (
-            base64.urlsafe_b64encode(hashlib.sha256(content).digest())
-            .rstrip(b"=")
-            .decode()
-        )
-        writer.writerow((path, "sha256=" + digest, str(len(content))))
-    writer.writerow((record_path, "", ""))
-    members[record_path] = record.getvalue().encode()
+    members[record_path] = wheel_record(members, record_path, lineterminator="\n")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     target = output_dir / f"opendde_kernel-{version}-{wheel_tag}.whl"
@@ -204,7 +245,7 @@ def assemble_release_wheel(
         for path, content in sorted(members.items()):
             info = ZipInfo(path, (1980, 1, 1, 0, 0, 0))
             info.compress_type = ZIP_DEFLATED
-            info.external_attr = (0o100755 if path.endswith(".so") else 0o100644) << 16
+            info.external_attr = (0o100755 if path.endswith(".so") or path in programs else 0o100644) << 16
             archive.writestr(info, content)
 
     size_bytes = target.stat().st_size
@@ -223,6 +264,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--abi", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--platform-tag", default=DEFAULT_PLATFORM_TAG)
+    parser.add_argument("--worker-trees", nargs=4, type=Path, help="SM80, SM90, SM100 and SM120 builds")
     parser.add_argument(
         "--max-wheel-mib",
         type=float,
@@ -237,6 +279,7 @@ def main(argv: list[str] | None = None) -> int:
         args.abi,
         args.output_dir,
         platform_tag=args.platform_tag,
+        worker_trees=args.worker_trees,
         max_wheel_bytes=int(args.max_wheel_mib * 1024 * 1024),
     )
     print(

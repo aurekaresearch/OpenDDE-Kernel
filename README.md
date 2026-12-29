@@ -7,43 +7,59 @@ GPU kernels and model-level inference acceleration for [OpenDDE](https://github.
 - Single-GPU and multi-GPU context-parallel (CP) inference
 - Standalone PyTorch operator APIs and drop-in OpenDDE CLI acceleration
 
-[Quick start](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/QUICKSTART.md) · [Installation](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/INSTALLATION.md) · [Operator API](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/USAGE.md) · [Context parallelism](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/CP_INFERENCE.md) · [Benchmarks](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/PERFORMANCE.md) · [Contributing](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/CONTRIBUTING.md)
+[Changes in 1.1.0](CHANGELOG.md#110) · [Quick start](docs/QUICKSTART.md) · [Installation](docs/INSTALLATION.md) · [Operator API](docs/USAGE.md) · [Context parallelism](docs/CP_INFERENCE.md) · [Benchmarks](docs/PERFORMANCE.md) · [Contributing](CONTRIBUTING.md)
 
 ## Supported GPUs
 
-OpenDDE-Kernel requires **Linux `x86_64` (`glibc >= 2.34`)** and an NVIDIA GPU with **BF16 Tensor Cores (Compute Capability ≥ 8.0)**. Windows and macOS are supported for CPU reference testing only.
+Both Linux wheels include native prediction workers compiled for these [CUDA architectures](https://developer.nvidia.com/cuda/gpus).
 
-| GPU tier | Compute Capability | Example GPUs | Acceleration path | Notes |
-| --- | --- | --- | --- | --- |
-| **Hopper** | `sm_90` | **H200, H100, H20** | Native CUDA core + SM90 Gluon TMA/wgmma | Primary tested tier; full single-GPU & CP2/4/8 |
-| **Ampere datacenter** | `sm_80` | **A100, A800** | Native CUDA core + SM80 MMA CUDA kernel | Full single-GPU & CP2/4/8 |
-| **Blackwell workstation** | `sm_120` | **RTX PRO 5000** (and RTX 50-series) | Native CUDA core + SM120 MMA CUDA kernel | Tested on RTX PRO 5000 |
-| **Other Ampere / Ada / Blackwell** | `sm_86`, `sm_89`, `sm_100` | L40S, A10, RTX 3090 / 4090, B200 | Native CUDA core + portable Triton kernels | **Gaming GPUs (≤ 24 GiB VRAM)** can only fit short inputs (~400–600 tokens); ≥ 48–80 GiB VRAM is recommended for typical complexes |
-| **Pre-Ampere (unsupported)** | `< 8.0` | V100, T4, RTX 20-series, GTX 10-series | Not supported | Lacks BF16 Tensor Cores |
+| Architecture | CUDA target | Example GPUs |
+| --- | --- | --- |
+| Ampere | `sm_80` | A100, A800 |
+| Hopper | `sm_90` | H100, H200, H20 |
+| Blackwell | `sm_100` | B200 |
+| Blackwell workstation and desktop | `sm_120` | RTX PRO 5000 Blackwell, GeForce RTX 5090 |
+
+We tested inference on A800, H200 and RTX PRO 5000 Blackwell with x86_64 hosts.
 
 ## Installation
 
-OpenDDE-Kernel supports Python 3.12–3.14 on Linux `x86_64` (`glibc >= 2.34`). On Linux `x86_64`, a single command installs the complete CUDA 13.0 runtime (PyTorch 2.12, prebuilt native CUDA core, BioIR 0.2.1, and cuEquivariance) directly from PyPI — no extra index URL required:
+Install OpenDDE-Kernel from [PyPI](https://pypi.org/project/opendde-kernel/). On supported Linux hosts, pip selects the x86_64 or aarch64 wheel automatically. Each wheel includes the CUDA operator library and native workers for all four GPU targets.
 
 ```bash
-# Standalone
-uv pip install opendde-kernel
-# or: pip install opendde-kernel
+# Standalone operators
+python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.0"
 
-# Together with OpenDDE
-uv pip install "opendde[gpu]"
-# or: pip install "opendde[gpu]"
+# Prediction with OpenDDE
+python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.0" "opendde[gpu]==2.0.0"
+# Or use uv
+uv pip install --only-binary opendde-kernel "opendde-kernel==1.1.0" "opendde[gpu]==2.0.0"
 ```
 
-Verify your environment after installation:
+Use Python 3.12–3.14 and a CUDA 13 compatible NVIDIA driver. The native wheels require glibc 2.34 or newer on x86_64 and 2.38 or newer on aarch64. See [installation and wheel downloads](docs/INSTALLATION.md) and [ARM64 requirements](docs/ARM64.md).
 
 ```bash
+python -m pip check
 opendde-kernel-doctor
 ```
 
-See [Installation & Compatibility](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/INSTALLATION.md) for custom PyTorch/CUDA platforms, source compilation, and runtime environment variables.
-
 ## Quick start
+
+### Single-GPU inference with OpenDDE-Kernel
+
+Place the OpenDDE v2 checkpoint at `$OPENDDE_ROOT_DIR/checkpoint/opendde_v2.pt`. For each protein chain in `input.json`, provide paired and unpaired A3M paths.
+
+```bash
+export OPENDDE_ROOT_DIR=/path/to/opendde_data
+
+# Default: 10 cycles, all attention heads
+opendde-kernel --devices 0 -- pred -i input.json -o outputs --seeds 101,102
+
+# Optional: attention head compression and early stopping
+opendde-kernel --devices 0 --attn-compression --early-stop -- pred -i input.json -o outputs-fast --seeds 101,102
+```
+
+Attention head compression and early stopping are off by default. Use either or both **before** `-- pred`. Check `effective_cycles` and `attention_heads_executed` in `outputs-fast/run.json`. See [single-device options](src/runtime/portable/README.md#single-device-options).
 
 ### OpenDDE CLI inference
 
@@ -63,9 +79,15 @@ opendde pred -i input.json -o outputs --model_name opendde_v2 \
 - **Samples**: `--seeds 101,102 --sample 5` generates 10 structures total.
 - **Toggle**: Set `OPENDDE_KERNEL=0` to disable kernel acceleration and run standard OpenDDE.
 
-Next, see [Quick start](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/QUICKSTART.md) for downloading common chemical data (CCD) and running the bundled sample input. An OpenDDE v2 checkpoint is required (v1 checkpoints are incompatible).
+Next, see [Changes in 1.1.0](CHANGELOG.md#110) · [Quick start](docs/QUICKSTART.md) for downloading common chemical data (CCD) and running the bundled sample input. An OpenDDE v2 checkpoint is required (v1 checkpoints are incompatible).
 
 ### Multi-GPU (context-parallel) inference
+
+For [native context parallelism](src/runtime/portable/README.md#local-multi-gpu-prediction), leave both single-GPU options off:
+
+```bash
+opendde-kernel --devices 0,1,2,3 --cp 4 -- pred -i input.json -o outputs-cp4 --seeds 101,102
+```
 
 Launch across multiple GPUs with `torchrun`:
 
@@ -81,7 +103,7 @@ torchrun --standalone --nproc-per-node=4 -m runner.batch_inference pred \
   --dtype bf16
 ```
 
-All launched ranks form a single context-parallel group (hybrid DP × CP is not yet supported). By default, CP pairs OpenDDE-Kernel's distributed trunk kernels with BioIR for the diffusion stage (and automatically falls back to native diffusion if BioIR is not installed).
+All launched ranks form a single context-parallel group (hybrid DP × CP is not yet supported). With `torchrun`, the diffusion stage uses BioIR if installed and native diffusion otherwise. BioIR 0.2.1 is optional and requires glibc 2.34 or newer on x86_64.
 
 For very long sequences, enable row-owned low-memory mode with a single switch:
 
@@ -89,7 +111,7 @@ For very long sequences, enable row-owned low-memory mode with a single switch:
 export OPENDDE_KERNEL_MEMORY_MODE=low_memory
 ```
 
-See [Context parallelism](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/CP_INFERENCE.md) for large-input capacity and GPU-count selection.
+See [Context parallelism](docs/CP_INFERENCE.md) for large-input capacity and GPU-count selection.
 
 ### Standalone PyTorch operators
 
@@ -111,43 +133,68 @@ y = triangle_attention_update(
 )
 ```
 
-See [Operator API](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/USAGE.md) for weight initialization, backend selection, and device capability queries.
+See [Operator API](docs/USAGE.md) for weight initialization, backend selection, and device capability queries.
 
 ## Performance
 
-See [Benchmarks & Numerical Validation](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/PERFORMANCE.md) for single-GPU and CP2/4/8 latency, memory, and accuracy results, and [Choosing a GPU count](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/CP_INFERENCE.md#choosing-a-gpu-count-h200) for latency vs. GPU-hour trade-offs.
+### Single-GPU inference vs. OpenDDE-Kernel 1.0.0
 
-| Benchmark suite | Diffusion steps | Recycles | Seeds | Samples / seed | Precision |
-| --- | ---: | ---: | --- | ---: | --- |
-| Single-GPU | 200 | 10 | 101, 102 | 5 | BF16 AMP (FP32 weights) |
-| Context-parallel (CP) | 25 | 10 | 101, 102 | 5 | BF16 AMP (FP32 weights) |
+We compared 1.1.0 release candidates with 1.0.0 on an A800 (80 GB). Both ran OpenDDE v2 with 10 cycles, 25 diffusion steps, five seeds and five samples per seed. Attention head compression and early stopping were off.
 
-### Single-GPU benchmarks
+| OpenBench task | Targets | OOMs (1.0.0 → 1.1.0) | Peak memory saved | Engine speedup |
+| --- | ---: | ---: | ---: | ---: |
+| Protein monomer | 504 | 8 → 0 | 66% | **1.41×** |
+| Protein–protein | 297 | 11 → 3 | 66% | **1.79×** |
+| Antibody–antigen | 117 | 24 → 0 | 64% | **1.95×** |
+| Protein–RNA | 93 | 12 → 0 | 68% | **1.90×** |
+| Protein–DNA | 148 | 13 → 0 | 67% | **1.77×** |
+| Protein–ligand | 160 | 6 → 0 | 68% | **1.71×** |
 
-Comparison across 30 inputs per device (~100–1,200 tokens) against the matched BioIR 0.2.1 integration with 200 diffusion steps:
+The table reports median steady-state engine speedup and peak GPU memory savings on paired runs. Out-of-memory failures fell from 74 to 3 across 1,319 targets, including a stratified sample of 160 protein–ligand complexes.
 
-![Single-GPU inference speedup](https://raw.githubusercontent.com/aurekaresearch/OpenDDE-Kernel/main/docs/assets/speed.png)
+See [OpenBench accuracy results for 1.1.0 vs. 1.0.0](docs/PERFORMANCE.md#openbench-accuracy-for-110-vs-100) for all six tasks, paired comparisons and ligand results by similarity.
 
-![Single-GPU peak allocated memory](https://raw.githubusercontent.com/aurekaresearch/OpenDDE-Kernel/main/docs/assets/memory.png)
+### Single-GPU inference speed vs. ColabFold-CUDA
+
+The table shows **median time saved per input** using the [two optional accelerations](#single-gpu-inference-with-opendde-kernel), attention head compression and early stopping. Both engines ran OpenDDE v2 with 25 diffusion steps and five samples per seed.
+
+| GPU | Input tokens (N) | Cold start savings | Resident savings | Overall savings |
+| --- | ---: | ---: | ---: | ---: |
+| RTX PRO 5000 | 196–1089 | 14.0% | 14.1% | **13.8%** |
+| A800 | 218–1092 | 11.1% | 21.5% | **14.0%** |
+| H200 | 218–1092 | 5.1% | 14.9% | **8.0%** |
+
+Cold start covers launch through the first seed’s outputs. Resident time covers the second seed in the same process. Overall time includes both seeds and process exit.
+
+### Peak GPU memory
+
+![Peak GPU memory for OpenDDE-Kernel and ColabFold-CUDA on RTX PRO 5000, A800 and H200](docs/assets/cf-memory.png)
+
+The ColabFold-CUDA table and figure use the same length-matched inputs from the 1.1.0 release candidate (RC10), before the long-input update. Both options are off by default and can affect prediction quality. See [benchmark methodology](docs/PERFORMANCE.md#single-gpu-inference-vs-colabfold-cuda) and [per-input measurements](docs/performance/cf-single-gpu.csv).
 
 ### Choosing a CP group size
 
-Start with the smallest GPU group that fits your target length (approximate guidelines for 25 diffusion steps, 5 samples per seed; combine with `OPENDDE_KERNEL_MEMORY_MODE=low_memory` for very long sequences):
+Start with one GPU. If you run out of memory, try **CP2**, then **CP4** or **CP8**. Use the smallest group that fits.
 
-| GPUs per prediction | A800 (80 GiB) | H200 (140 GiB) |
-| --- | --- | --- |
-| 1 (Single GPU) | Up to ~1,200 tokens | Up to ~1,500 tokens |
-| 2 (CP2) | ~1,200–1,800 | ~1,500–2,000 |
-| 4 (CP4) | ~1,800–2,250 | ~2,000–3,000 |
-| 8 (CP8) | ~2,250–3,000 | ~3,000–4,180 |
+Version 1.1.0 processes large structural refiner inputs in smaller tiles. We measured single-GPU capacity using synthetic single chains with 125 MSA rows.
 
-Near a range boundary, prefer fewer GPUs to minimize total GPU-hours, or more GPUs to reduce wall-clock latency and memory pressure. See [Context-parallel inference](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/CP_INFERENCE.md#choosing-a-gpu-count-h200) for detailed timings and capacity limits.
+| GPU | Largest input tested successfully (tokens) |
+| --- | ---: |
+| RTX PRO 5000 Blackwell (72 GB) | 2,280 |
+| A800 (80 GB) | 2,400 |
+| H200 (141 GB) | 2,897 |
+
+Capacity varies with atom count, MSA depth and available memory. The 1.0.0 guide suggested switching to CP around 1,200 tokens on A800 and 1,500 on H200. See the [original multi-GPU measurements](docs/CP_INFERENCE.md#large-input-low-memory-mode).
+
+For [native multi-GPU inference](src/runtime/portable/README.md#local-multi-gpu-prediction), select GPUs with the same compute capability on one host. The launcher infers the group size from `--devices`. If you specify `--cp`, it must match the number of selected GPUs.
 
 ## Numerical validation
 
-Validation covers standalone operator outputs, intermediate trunk and diffusion activations, predicted coordinates, and confidence metrics. On the H200 N1094 benchmark, both OpenDDE-Kernel and BioIR reach a median experimental Cα RMSD of ~0.81 Å across tested CP group sizes.
+On OpenBench targets where both versions produced all 25 structures, mean lDDT for top-ranked monomers rose from 0.8821 to 0.8825. Across four interface tasks, changes in mean top-ranked DockQ ranged from −0.0119 to +0.0043.
 
-For workloads requiring closer arithmetic parity with reference PyTorch in CP mode, set `OPENDDE_KERNEL_NUMERIC_MODE=compat` (see [Source-compatible trunk arithmetic](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/CP_INFERENCE.md#source-compatible-trunk-arithmetic)). Full per-target distributions are documented in [Benchmarks & Numerical Validation](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/PERFORMANCE.md#numerical-validation).
+Attention head compression and early stopping can change structure rankings and interface accuracy. Compare with the default settings on representative inputs.
+
+For workloads requiring closer arithmetic parity with reference PyTorch in CP mode, set `OPENDDE_KERNEL_NUMERIC_MODE=compat` (see [Source-compatible trunk arithmetic](docs/CP_INFERENCE.md#source-compatible-trunk-arithmetic)). See the [1.0.0 validation results](docs/PERFORMANCE.md#numerical-validation) for the original integration.
 
 ## Development
 
@@ -158,8 +205,8 @@ python -m pip install --no-deps -e .
 python -m pytest -q -p no:cacheprovider tests/unit
 ```
 
-Unit tests run on CPU and cover Python APIs, dispatch logic, and packaging. See [Contributing](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/CONTRIBUTING.md) and [Support](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/SUPPORT.md).
+Unit tests run on CPU and cover Python APIs, dispatch logic, and packaging. See [Contributing](CONTRIBUTING.md) and [Support](SUPPORT.md).
 
 ## License
 
-Licensed under [Apache-2.0](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/LICENSE). Third-party and vendored components remain under their respective upstream licenses; see [NOTICE](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/NOTICE) and [Third-party notices](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/THIRD_PARTY.md).
+Licensed under [Apache-2.0](LICENSE). Third-party and vendored components remain under their respective upstream licenses; see [NOTICE](NOTICE) and [Third-party notices](docs/THIRD_PARTY.md).

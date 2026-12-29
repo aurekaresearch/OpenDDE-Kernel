@@ -1,0 +1,27 @@
+{
+  "kernels": {
+    "pack": {
+      "source": "8861d04491b26f2fe0ba872479d5ed5cb3c0e80fa642bd33c247382f0831c68f",
+      "cubin": "64c1192d12345902f4dd29c21b4b9e6071eedc59b8e3e304effb5e06fa2d44f7",
+      "bytes": 7592
+    },
+    "core": {
+      "source": "468bd5f4e17660808c37c5b02e36299232f2c1990f53c3b3733ca3f62ad65434",
+      "cubin": "5b2b00ac729c57b2876ef405db117e76666842dda2a5f10d400e8a324b5d0955",
+      "bytes": 34720
+    },
+    "short": {
+      "source": "1880bd2cfab7d27a51c3c5c6b24d0f4db5c9bf854d630a46d74993cb9f07bb9a",
+      "cubin": "e1dfcaa55049d79040a2faefd236ccdddd590de2ab8a5761d75b8db0ab22316c",
+      "bytes": 35232
+    }
+  },
+  "header_sha256": "1a1fa4519592b8511a98b3c8c1cb3614a5a9456166879731f97ed2c9e3136832",
+  "options": [
+    "--gpu-architecture=sm_80",
+    "--std=c++17",
+    "--ptxas-options=-v"
+  ],
+  "matches": true,
+  "gpu_executed": false
+}

@@ -10,9 +10,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STABLE_VERSION_PATTERN = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:(?:a|b|rc)[0-9]+)?$")
+VERSION = r"[0-9]+\.[0-9]+\.[0-9]+(?:(?:a|b)[0-9]+|rc[0-9]+(?:\.dev[0-9]+)?)?"
+RELEASE_VERSION_PATTERN = re.compile(VERSION)
 CHANGELOG_HEADING_PATTERN = re.compile(
-    r"^## \[(?P<version>Unreleased|[0-9]+\.[0-9]+\.[0-9]+(?:(?:a|b|rc)[0-9]+)?)\]"
+    rf"^## \[(?P<version>Unreleased|{VERSION})\]"
     r"(?: - (?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2}))?$",
     re.MULTILINE,
 )
@@ -70,7 +71,7 @@ def parse_changelog(changelog: str) -> list[ChangelogSection]:
 
 def render_release_notes(changelog: str, version: str) -> str:
     clean_version = version.removeprefix("v")
-    if STABLE_VERSION_PATTERN.fullmatch(clean_version) is None:
+    if RELEASE_VERSION_PATTERN.fullmatch(clean_version) is None:
         raise ValueError(f"Unsupported release version format: {version}")
     sections = parse_changelog(changelog)
     matching = [s for s in sections if s.version == clean_version]

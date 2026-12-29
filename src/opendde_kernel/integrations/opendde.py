@@ -58,6 +58,15 @@ def _enable_optimal_launcher_route() -> None:
 
 
 def main() -> None:
+    # The original "pred ..." and training CLI retain their dispatch rules.
+    # The packaged single-device command deliberately has a separate delimiter.
+    argv = sys.argv[1:]
+    if "--" in argv and argv[argv.index("--")+1:][:1] == ["pred"]:
+        from pathlib import Path
+        entry = Path(__file__).resolve().parents[2] / "opendde_runtime" / "opendde-kernel"
+        if not entry.is_file():
+            raise SystemExit("Install the Linux release wheel for the -- pred interface.")
+        os.execv(sys.executable, [sys.executable, "-B", str(entry), *argv])
     task = infer_task()
     _enable_optimal_launcher_route()
     configure_opendde_environment(task)

@@ -1,5 +1,7 @@
 # Context-parallel inference
 
+For the packaged workers, use `opendde-kernel --devices 0,1 --cp 2 -- pred -i job.json -o results --seeds 101,102`. The launcher manages local ranks. See [native multi-GPU prediction](../src/runtime/portable/README.md#local-multi-gpu-prediction) for requirements, limitations and the separate low-memory option. The `torchrun` examples below apply to the existing OpenDDE integration.
+
 Context parallelism (CP) partitions pair representations and trunk computation across a group of GPUs to fit longer complexes and lower wall-clock latency. All ranks process the same input jointly, and rank 0 writes the predicted structures.
 
 ## Launch a multi-GPU prediction
@@ -22,6 +24,22 @@ Adjust `CUDA_VISIBLE_DEVICES` and `--nproc-per-node` for CP2, CP3, CP4, or CP8. 
 
 - **Steps**: `--step 25` is the recommended default; use `--step 200` for higher robustness on challenging targets.
 - **Diffusion stage**: Standard PyPI installs include official `bionemo-ir==0.2.1` for the default CP diffusion delegate (`portable-v3`) and `low_memory` CP mode. In minimal `--no-deps` environments without BioIR, standard CP automatically falls back to OpenDDE-Kernel's native diffusion path.
+
+## Local pair transitions
+
+Each CP rank writes its valid rows into a fresh output and clears only the
+padding. The projection uses tile alignment and supported tensor layouts
+for dispatch. It has no sequence-length cutoff. The standard path keeps
+BF16 outputs and the original LayerNorm.
+
+For an experimental INT8 A/B projection on the main pair stack, set
+`OPENDDE_KERNEL_CP_INT8_TRANSITION=1` on **all ranks** before launching
+the wheel with torchrun. Leave this unset for the default BF16 path.
+It needs fast mode and the local CP transition backend. The setting leaves
+the final projection, communication, channel count and recycle schedule
+unchanged. This alters numerical results. Inspect the per-rank
+`transition.int8_calls` count in the CP work-sharing report before comparing
+performance and validate final structures on the intended workload.
 
 ## Large-input low-memory mode
 

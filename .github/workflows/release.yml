@@ -89,6 +89,11 @@ jobs:
               names = archive.getnames()
           rel = [n.split("/", 1)[1] for n in names if "/" in n]
           assert "CHANGELOG.md" in rel, "CHANGELOG.md missing"
+          for required in (".github/wheel-ci/build-native.sh", ".github/wheel-ci/native-x86_64.lock",
+                           "requirements/arm64-cu130.lock", "packaging/arm64/capacity.patch",
+                           "src/runtime/portable/native/materialize.py", "experiments/mixed-worker/build-direct.sh"):
+              assert required in rel, required
+          assert not any(r.startswith("src/runtime/a800/binaries/") for r in rel)
           assert "src/opendde_kernel/csrc/common/cutlass_ldmatrix.cuh" in rel, "cutlass_ldmatrix.cuh missing"
           assert not any(r.startswith("runtime/") or r.endswith(".whl") for r in rel), "runtime wheels leaked into sdist"
           assert not any(r.startswith("docs/performance/") for r in rel), "docs/performance leaked into sdist"
@@ -102,87 +107,149 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  build-linux-wheel:
-    name: Build multi-arch Linux manylinux_2_34 wheel
+  build-workers:
     needs: build-sdist
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    container:
-      image: quay.io/pypa/manylinux_2_34_x86_64
+    strategy:
+      fail-fast: false
+      matrix:
+        cpu: [x86_64, aarch64]
+        sm: [80, 90, 100, 120]
+    runs-on: ${{ matrix.cpu == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-22.04' }}
+    timeout-minutes: 45
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: base-dist-${{ github.ref_name }}
           path: base-dist
-
-      - name: Prepare PyTorch 2.12 + CUDA 13.0 compiler toolchain (CPU-only build)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile this release's workers from the source distribution
+        env:
+          CPU: ${{ matrix.cpu }}
+          SM: ${{ matrix.sm }}
         run: |
-          export UV_CACHE_DIR=/tmp/uv-cache
-          /opt/python/cp312-cp312/bin/pip install --no-cache-dir --quiet uv
-          UV=/opt/python/cp312-cp312/bin/uv
-          "$UV" venv --python /opt/python/cp312-cp312/bin/python /tmp/build-venv
-          PY=/tmp/build-venv/bin/python
-          "$UV" pip install --no-cache --python "$PY" \
-            "torch>=2.12.0,<2.13.0" \
-            ninja "twine>=6.1" \
-            "nvidia-cuda-nvcc==13.0.88" \
-            "nvidia-nvvm==13.0.88" \
-            "nvidia-cuda-crt==13.0.88" \
-            "nvidia-cuda-runtime==13.0.96" \
-            "nvidia-cuda-cccl==13.0.85"
-          "$UV" pip install --no-cache --python "$PY" --no-deps base-dist/opendde_kernel-*.whl
-          rm -rf /tmp/uv-cache "${HOME:-/root}/.cache/uv" /github/home/.cache/uv
+          tar -xzf base-dist/opendde_kernel-*.tar.gz --strip-components=1
+          bash .github/wheel-ci/build-native.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-${{ matrix.cpu }}-${{ matrix.sm }}
+          path: ${{ runner.temp }}/sm${{ matrix.sm }}.tgz
+          if-no-files-found: error
+          retention-days: 2
 
-      - name: Compile multi-arch lifernel_cuda.so and assemble manylinux_2_34 wheel
+  build-linux-wheel:
+    needs: [build-sdist, build-workers]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cpu: x86_64
+            runner: ubuntu-22.04
+            platform: manylinux_2_34_x86_64
+          - cpu: aarch64
+            runner: ubuntu-24.04-arm
+            platform: manylinux_2_38_aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    env:
+      CPU: ${{ matrix.cpu }}
+      PLATFORM: ${{ matrix.platform }}
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_NO_CACHE_DIR: "1"
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: base-dist-${{ github.ref_name }}
+          path: base-dist
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: worker-${{ matrix.cpu }}-*
+          path: workers
+          merge-multiple: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build the CUDA core and mixed-input adapter on the target host
         run: |
-          export PATH="/tmp/build-venv/bin:/opt/python/cp312-cp312/bin:$PATH"
-          PY=/tmp/build-venv/bin/python
-          mkdir -p /tmp/native-build /tmp/sdist-src release/packages
-          tar -xzf base-dist/opendde_kernel-*.tar.gz -C /tmp/sdist-src --strip-components=1
-
-          opendde-kernel-build \
-            --arch "8.0+PTX;9.0;10.0;12.0+PTX" \
-            --output /tmp/native-build/lifernel_cuda.so \
-            --abi-output /tmp/native-build/native_abi.json
-
-          "$PY" /tmp/sdist-src/scripts/assemble_release_wheel.py \
-            --python-wheel base-dist/opendde_kernel-*-py3-none-any.whl \
-            --core /tmp/native-build/lifernel_cuda.so \
-            --abi /tmp/native-build/native_abi.json \
-            --output-dir release/packages
-
-          cp base-dist/opendde_kernel-*.tar.gz release/packages/
-          cp base-dist/RELEASE_NOTES.md release/RELEASE_NOTES.md
-          "$PY" -m twine check --strict release/packages/*
-          "$PY" /tmp/sdist-src/scripts/audit_release_bundle.py release/packages/*
-          (cd release/packages && sha256sum *) > release/SHA256SUMS
-
-      - name: Verify assembled wheel loads cleanly in build environment
+          set -euo pipefail
+          test "$(uname -m)" = "$CPU"
+          tar -xzf base-dist/opendde_kernel-*.tar.gz --strip-components=1
+          python -m venv "$RUNNER_TEMP/build-env"
+          source "$RUNNER_TEMP/build-env/bin/activate"
+          python -m pip install "torch==2.12.1" ninja "setuptools>=77" "twine>=6.1" \
+            "nvidia-cuda-nvcc==13.0.88" "nvidia-nvvm==13.0.88" \
+            "nvidia-cuda-crt==13.0.88" "nvidia-cuda-runtime==13.0.96" "nvidia-cuda-cccl==13.0.85"
+          python -m pip install --no-deps base-dist/*-py3-none-any.whl
+          opendde-kernel-build --arch "8.0+PTX;9.0;10.0;12.0+PTX" --jobs 2 \
+            --output "$RUNNER_TEMP/lifernel_cuda.so" --abi-output "$RUNNER_TEMP/native_abi.json"
+          python -B src/runtime/portable/native/materialize.py \
+            --bank src/runtime/portable/native/images --sm 80 --out "$RUNNER_TEMP/sm80"
+          torch_root=$(python -c 'import torch, pathlib; print(pathlib.Path(torch.__file__).parent)')
+          bash experiments/mixed-worker/build-direct.sh "$torch_root" "$RUNNER_TEMP/sm80/core"
+          if [[ "$CPU" == aarch64 ]]; then mv experiments/mixed-worker/{raw,raw-aarch64}; fi
+      - name: Package the four GPU targets and verify the installed PyPI wheel
         run: |
-          UV=/opt/python/cp312-cp312/bin/uv
-          PY=/tmp/build-venv/bin/python
-          "$UV" pip install --no-cache --reinstall --no-deps --python "$PY" \
-            release/packages/opendde_kernel-*-manylinux_2_34_x86_64.whl
-          "$PY" - <<'PY'
-          import json
+          set -euo pipefail
+          source "$RUNNER_TEMP/build-env/bin/activate"
+          for sm in 80 90 100 120; do
+            mkdir "workers/$sm"
+            tar -xzf "workers/sm$sm.tgz" -C "workers/$sm"
+          done
+          python scripts/assemble_release_wheel.py --python-wheel base-dist/*-py3-none-any.whl \
+            --core "$RUNNER_TEMP/lifernel_cuda.so" --abi "$RUNNER_TEMP/native_abi.json" \
+            --platform-tag "$PLATFORM" --worker-trees workers/{80,90,100,120}/runtime \
+            --output-dir packages
+          python -m twine check --strict packages/*.whl
+          python scripts/audit_release_bundle.py packages/*.whl
+          python -m pip uninstall -y opendde-kernel
+          python -m pip install --only-binary=opendde-kernel packages/*.whl
+          if [[ "$CPU" == aarch64 ]]; then
+            python -I -c 'import runpy; runpy.run_path("scripts/install_arm.py")["validate_upstream"]()'
+          fi
+          python -m pip check
+          python scripts/check_installed_workers.py --wheel packages/*.whl --core "$RUNNER_TEMP/lifernel_cuda.so"
+          python - <<'PY'
           from pathlib import Path
-          import torch
-          import opendde_kernel
+          import torch, opendde_kernel
           from opendde_kernel.ops.cuda_library import load_cuda_library
-
-          root = Path(opendde_kernel.__file__).parent
-          abi = json.loads((root / "native_abi.json").read_text())
-          assert abi["python"] == "any"
-          assert abi["cuda_runtime"] == "13.0"
-          assert set(abi["gpu_arches"]) >= {"8.0", "9.0", "10.0", "12.0"}
-          assert set(abi["ptx_arches"]) >= {"8.0", "12.0"}
-          loaded = load_cuda_library()
-          assert loaded == (root / "lib" / "lifernel_cuda.so").resolve()
+          core = Path(opendde_kernel.__file__).parent / "lib/lifernel_cuda.so"
+          assert load_cuda_library() == core.resolve()
           assert hasattr(torch.ops.lifernel, "channel_major_layer_norm_forward")
-          print("Verified manylinux wheel dlopen + op registration:", loaded)
           PY
-          rm -rf /tmp/build-venv /tmp/native-build /tmp/sdist-src /tmp/uv-cache "${HOME:-/root}/.cache/uv" /github/home/.cache/uv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.cpu }}
+          path: packages/*.whl
+          if-no-files-found: error
+          retention-days: 7
 
+  collect-release:
+    needs: [build-sdist, build-linux-wheel]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: base-dist-${{ github.ref_name }}
+          path: base-dist
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: release/packages
+          merge-multiple: true
+      - name: Require exactly the sdist and two matching platform wheels
+        run: |
+          set -euo pipefail
+          cp base-dist/RELEASE_NOTES.md release/
+          cp base-dist/opendde_kernel-*.tar.gz release/packages/
+          cd release/packages
+          archives=(opendde_kernel-*.tar.gz)
+          test "${#archives[@]}" = 1
+          prefix="${archives[0]%.tar.gz}"
+          test -s "$prefix-py3-none-manylinux_2_34_x86_64.whl"
+          test -s "$prefix-py3-none-manylinux_2_38_aarch64.whl"
+          test "$(find . -type f | wc -l)" -eq 3
+          sha256sum * > ../SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: release-${{ github.ref_name }}
@@ -193,7 +260,7 @@ jobs:
   publish-testpypi:
     name: Publish to TestPyPI
     if: github.event_name == 'workflow_dispatch' && inputs.dry_run_testpypi
-    needs: [build-sdist, build-linux-wheel]
+    needs: collect-release
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -214,7 +281,7 @@ jobs:
   publish-pypi:
     name: Publish immutable PyPI files
     if: github.event_name == 'push'
-    needs: [build-sdist, build-linux-wheel]
+    needs: collect-release
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -234,7 +301,7 @@ jobs:
   github-release:
     name: Create GitHub Release from the same build
     if: github.event_name == 'push'
-    needs: [build-linux-wheel, publish-pypi]
+    needs: [collect-release, publish-pypi]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

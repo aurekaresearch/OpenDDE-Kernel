@@ -75,6 +75,66 @@ def fixture_fingerprints():
 
 
 class CapacityLifetimeTests(unittest.TestCase):
+    def test_public_inference_loop_without_legacy_mode(self):
+        from contextlib import nullcontext
+        from opendde_kernel.integrations._capacity import (
+            v040_dead_trunk_features as dead,
+            v040_pair_cache_rows_candidate as rows,
+            v040_residue_trunk_offload as offload,
+        )
+
+        class PublicLoop(FakeModel):
+            def main_inference_loop(self, input_feature_dict):
+                import time
+                step_st = time.time()
+                pred_dict = {"start": step_st}
+                pair_input_feature_dict = input_feature_dict
+                s_inputs = s = z = pair_z = object()
+                structural_chunk_size = 2
+                input_feature_dict, s_inputs, s, z = self.expand_to_structural_tokens(
+                    input_feature_dict=input_feature_dict,
+                    s_inputs=s_inputs,
+                    s=s,
+                    z=z,
+                    chunk_size=structural_chunk_size,
+                )
+                cache = self.prepare_diffusion_cache(
+                    input_feature_dict=input_feature_dict,
+                    z=z,
+                )
+                self.run_sample_diffusion_stage(
+                    pred_dict=pred_dict,
+                    cache=cache,
+                )
+                return pred_dict
+
+            def expand_to_structural_tokens(self, **kwargs):
+                return tuple(kwargs[k] for k in ("input_feature_dict", "s_inputs", "s", "z"))
+
+            def prepare_diffusion_cache(self, **kwargs):
+                return {"pair_z": None}
+
+            def run_sample_diffusion_stage(self, pred_dict, cache):
+                pred_dict["done"] = True
+
+        old = PublicLoop.main_inference_loop
+        digest = hashlib.sha256(textwrap.dedent(inspect.getsource(old)).encode()).hexdigest()
+        with self.assertRaises(ValueError):
+            trunk.install(PublicLoop, fake_framework(), self.fail)
+        with patch.object(trunk, "PUBLIC_V2_EXPECTED_MAIN", digest):
+            restore = trunk.install(PublicLoop, fake_framework(), self.fail)
+        try:
+            with patch.object(offload, "stage", return_value=None) as stage, \
+                    patch.object(dead, "release") as release, \
+                    patch.object(rows, "consume_structural_pair", return_value=nullcontext()) as consume:
+                self.assertTrue(PublicLoop().main_inference_loop({})["done"])
+                for hook in (stage, release, consume):
+                    hook.assert_called_once()
+                    self.assertEqual(hook.call_args.args[1], "inference")
+        finally:
+            restore()
+        self.assertIs(PublicLoop.main_inference_loop, old)
+
     def install_fixture(self):
         expected = dict(features.EXPECTED)
         # This accepts only this fake class; real-consumer guards are restored

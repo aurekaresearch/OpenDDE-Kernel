@@ -19,6 +19,7 @@ from opendde_kernel.fingerprint import (
     callable_semantic_fingerprint,
 )
 from opendde_kernel.integrations.base import AdapterMetadata
+from .cp_owned_pair_cache import padded_cp_has_empty_rank as _padded_cp_has_empty_rank
 from opendde_kernel.parallel import (
     ExecutionContext,
     PairShardSpec,
@@ -104,15 +105,6 @@ def _active_cp_coordinates(topology: Any) -> tuple[Any, int, int]:
     if active is None:
         return topology.group_cp, topology.cp_rank, topology.cp_size
     return active.process_group, active.cp_rank, active.cp_size
-
-
-def _padded_cp_has_empty_rank(n_token: int, cp_size: int) -> bool:
-    """Return whether equal-width ceil sharding gives a rank no real rows."""
-
-    if cp_size <= 1:
-        return False
-    tile = (int(n_token) + int(cp_size) - 1) // int(cp_size)
-    return (int(cp_size) - 1) * tile >= int(n_token)
 
 
 def _should_bypass_inference_cp(

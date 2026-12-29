@@ -1,10 +1,27 @@
 # Changelog
 
-User-facing changes to OpenDDE-Kernel are documented here.
+## [1.1.0]
 
-## [Unreleased]
+### Added
 
-No changes yet.
+- Run a standard protein prediction with `opendde-kernel --devices 0 -- pred`. The new launcher selects a bundled worker by host architecture, GPU and input size. The original `opendde pred` integration and standalone PyTorch operators remain available.
+- On one GPU, pass `--attn-compression`, `--early-stop` or both before `-- pred`. Both options default to off. Check `run.json` for the actual cycles and attention heads used.
+- Run local context parallelism with `--devices 0,1 --cp 2`. The launcher manages the ranks. Leave both single-GPU options off.
+- Compare cold, resident and overall latency and sampled peak GPU memory against ColabFold-CUDA in the [benchmark report](docs/PERFORMANCE.md).
+
+### Changed
+
+- Compared with 1.0.0, the 1.1.0 release candidates delivered **1.41×–1.95× speedups in steady-state inference** and **64%–68% lower peak GPU memory usage**. These ranges reflect per-task medians across [six OpenBench tasks](README.md#single-gpu-inference-vs-opendde-kernel-100) on a single NVIDIA A800 (80 GB).
+- The native single-GPU worker processes the structural refiner in bounded tiles for expanded lengths above 4,096. It preserves explicit allocator settings. Actual capacity depends on the input and available memory.
+- PyPI now provides separate Linux wheels for x86_64 and aarch64. Both include the CUDA operator library and native prediction workers for SM80, SM90, SM100 and SM120.
+- The [native runtime sources](src/runtime/README.md) are grouped under `src/runtime/` and included in the source distribution.
+- BioIR 0.2.1 is an optional dependency on x86_64.
+
+### Compatibility
+
+Install from PyPI with `uv pip install opendde-kernel==1.1.0` or `python -m pip install --only-binary=opendde-kernel opendde-kernel==1.1.0`. Native workers require glibc 2.34 or newer on x86_64 and 2.38 or newer on aarch64. See the [installation requirements](docs/INSTALLATION.md) and [ARM64 guide](docs/ARM64.md).
+
+GPU measurements cover x86_64 hosts with A800, H200 and RTX PRO 5000. SM100 and aarch64 GPU execution have not been verified on physical hardware.
 
 ## [1.0.0] - 2026-12-01
 

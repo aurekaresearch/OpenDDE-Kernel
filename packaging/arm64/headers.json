@@ -1,0 +1,22 @@
+{
+  "libcublas-dev-13.1.1.3-h69c441a_0.conda": [
+    "https://conda.anaconda.org/nvidia/linux-aarch64/libcublas-dev-13.1.1.3-h69c441a_0.conda",
+    "17270b71e9a5f1eb484ba821749fe9a763ff3b8f44497be7789985379c687a6d",
+    75836
+  ],
+  "libcurand-dev-10.4.0.35-h384c9aa_0.conda": [
+    "https://conda.anaconda.org/nvidia/linux-aarch64/libcurand-dev-10.4.0.35-h384c9aa_0.conda",
+    "eef2549735c1b7f023b23cc2a4bce7af35781db7642a677cd47989e09cc0182e",
+    246655
+  ],
+  "libcusolver-dev-12.0.4.66-h34abbe7_0.conda": [
+    "https://conda.anaconda.org/nvidia/linux-aarch64/libcusolver-dev-12.0.4.66-h34abbe7_0.conda",
+    "86a1d5ee74cf929d11c7be9bd3f66ae9dee3571832395bd02a4e5ff8b0c3cf43",
+    57646
+  ],
+  "libcusparse-dev-12.6.3.3-hd4f7d49_0.conda": [
+    "https://conda.anaconda.org/nvidia/linux-aarch64/libcusparse-dev-12.6.3.3-hd4f7d49_0.conda",
+    "4c3b71d0f700ae3899086a99a47dd229ba6529dc03494c39d36e7bd5e6c09ca7",
+    42799
+  ]
+}

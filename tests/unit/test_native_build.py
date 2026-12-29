@@ -116,7 +116,7 @@ def test_assemble_release_wheel_injects_core_and_enforces_elf_guards(tmp_path):
         archive.writestr("opendde_kernel-1.0.0.dist-info/RECORD", "")
 
     core = tmp_path / "lifernel_cuda.so"
-    core_bytes = b"\x7fELF...GLIBC_2.34...libcudart.so.13..."
+    core_bytes = b"\x7fELF...GLIBC_2.28...libcudart.so.13..."
     core.write_bytes(core_bytes)
     abi = tmp_path / "native_abi.json"
     abi.write_text(
@@ -132,22 +132,22 @@ def test_assemble_release_wheel_injects_core_and_enforces_elf_guards(tmp_path):
         )
     )
     out = mod["assemble_release_wheel"](py_wheel, core, abi, tmp_path / "out")
-    assert out.name == "opendde_kernel-1.0.0-py3-none-manylinux_2_34_x86_64.whl"
+    assert out.name == "opendde_kernel-1.0.0-py3-none-manylinux_2_28_x86_64.whl"
     with zipfile.ZipFile(out) as archive:
         assert archive.read("opendde_kernel/lib/lifernel_cuda.so") == core_bytes
         assert json.loads(archive.read("opendde_kernel/native_abi.json"))["ptx_arches"] == ["8.0", "12.0"]
         wheel_meta = archive.read("opendde_kernel-1.0.0.dist-info/WHEEL").decode()
-        assert "Tag: py3-none-manylinux_2_34_x86_64" in wheel_meta
+        assert "Tag: py3-none-manylinux_2_28_x86_64" in wheel_meta
         assert "Root-Is-Purelib: false" in wheel_meta
 
     with pytest.raises(ValueError, match="libpython"):
-        mod["verify_elf_for_manylinux"](b"\x7fELF...libpython3.12.so...", "manylinux_2_34_x86_64")
-    with pytest.raises(ValueError, match="GLIBC_2.38"):
-        mod["verify_elf_for_manylinux"](b"\x7fELF...GLIBC_2.38...", "manylinux_2_34_x86_64")
+        mod["verify_elf_for_manylinux"](b"\x7fELF...libpython3.12.so...", "manylinux_2_28_x86_64")
+    with pytest.raises(ValueError, match="GLIBC_2.32"):
+        mod["verify_elf_for_manylinux"](b"\x7fELF...GLIBC_2.32...", "manylinux_2_28_x86_64")
     with pytest.raises(ValueError, match="GLIBCXX_3.4.30"):
-        mod["verify_elf_for_manylinux"](b"\x7fELF...GLIBCXX_3.4.30...", "manylinux_2_34_x86_64")
+        mod["verify_elf_for_manylinux"](b"\x7fELF...GLIBCXX_3.4.30...", "manylinux_2_28_x86_64")
     with pytest.raises(ValueError, match="ELF"):
-        mod["verify_elf_for_manylinux"](b"not-an-elf", "manylinux_2_34_x86_64")
+        mod["verify_elf_for_manylinux"](b"not-an-elf", "manylinux_2_28_x86_64")
     with pytest.raises(ValueError, match="PyPI safety limit"):
         mod["assemble_release_wheel"](py_wheel, core, abi, tmp_path / "small", max_wheel_bytes=10)
 
@@ -200,5 +200,42 @@ def test_render_release_notes_extracts_current_changelog_version():
     assert "### Added" in notes
     assert "### Compatibility" in notes
     assert "uv pip install opendde-kernel" in notes
+    assert "opendde-kernel --devices 0 -- pred" in notes
+    assert "aarch64" in notes and "x86_64" in notes
     with pytest.raises(ValueError, match="exactly one section"):
         mod["render_release_notes"]((root / "CHANGELOG.md").read_text(), "9.9.9")
+
+
+@pytest.mark.parametrize("cpu,machine,minor", [("x86_64", 62, 34), ("aarch64", 183, 38)])
+def test_pypi_wheel_checks_all_host_executables_and_extensions(cpu, machine, minor):
+    import runpy
+
+    root = Path(__file__).resolve().parents[2]
+    check = runpy.run_path(str(root / "scripts/assemble_release_wheel.py"))["validate_runtime_members"]
+    platform = f"manylinux_2_{minor}_{cpu}"
+
+    def elf(arch, glibc):
+        header = b"\x7fELF\x02\x01" + bytes(12) + arch.to_bytes(2, "little")
+        return header + f"GLIBC_2.{glibc}".encode()
+
+    files = {"worker": elf(machine, minor), "mm_small.so": elf(machine, minor),
+             "opendde-kernel": b"#!/usr/bin/env python3", "asset.cubin": elf(190, 0)}
+    programs = {"worker", "opendde-kernel"}
+    check(files, programs, platform)
+    with pytest.raises(ValueError, match="architecture"):
+        check({**files, "worker": elf(190, minor)}, programs, platform)
+    with pytest.raises(ValueError, match="GLIBC_"):
+        check({**files, "mm_small.so": elf(machine, minor + 1)}, programs, platform)
+
+
+def test_candidate_build_notes_are_isolated():
+    import runpy
+
+    root = Path(__file__).resolve().parents[2]
+    render = runpy.run_path(str(root / "scripts/render_release_notes.py"))["render_release_notes"]
+    notes = "## [1.2.0rc1]\nfinal\n## [1.2.0rc1.dev2]\npreview\n## [1.2.0rc1.dev1]\nolder"
+    assert render(notes, "v1.2.0rc1.dev2").strip() == "preview"
+    assert render(notes, "1.2.0rc1").strip() == "final"
+    for invalid in ("1.2.0rc1.dev", "1.2.0rc1xdev2", "1.2.0rc1.dev2-extra"):
+        with pytest.raises(ValueError, match="Unsupported release version format"):
+            render(notes, invalid)

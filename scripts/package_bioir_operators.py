@@ -5,14 +5,14 @@ Source/resource payloads and upstream license files are preserved byte for byte;
 only distribution metadata, entry points and RECORD change.
 """
 import argparse
-import base64
-import csv
 import email.parser
 import hashlib
-import io
 import json
 import zipfile
+import runpy
 from pathlib import Path
+
+wheel_record = runpy.run_path(str(Path(__file__).with_name("wheel_record.py")))["wheel_record"]
 
 VERSION = "0.2.1+opendde1"
 DEPENDENCIES = [
@@ -75,13 +75,7 @@ def repack(source, output, profile=None):
                    changes="Dependency metadata and entry points only; all source/resources unchanged",
                    payload_sha256=payload_hashes)
     result[new + "/OPENDDE_RUNTIME.json"] = (json.dumps(receipt, indent=2, sort_keys=True)+"\n").encode()
-    record = io.StringIO(newline="")
-    writer = csv.writer(record)
-    for n, p in sorted(result.items()):
-        digest = base64.urlsafe_b64encode(hashlib.sha256(p).digest()).decode().rstrip("=")
-        writer.writerow([n, "sha256=" + digest, len(p)])
-    writer.writerow([new + "/RECORD", "", ""])
-    result[new + "/RECORD"] = record.getvalue().encode()
+    result[new + "/RECORD"] = wheel_record(result, new + "/RECORD", lineterminator="\r\n")
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for n, p in sorted(result.items()):
             info = zipfile.ZipInfo(n, (1980, 1, 1, 0, 0, 0))

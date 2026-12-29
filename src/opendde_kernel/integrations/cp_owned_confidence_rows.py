@@ -9,7 +9,7 @@ import hashlib
 import inspect
 import os
 import textwrap
-from .cp_owned_pair_cache import ownership,mark
+from .cp_owned_pair_cache import padded_cp_has_empty_rank, ownership,mark
 
 CONTEXT=ContextVar('cp_residue_confidence_rows',default=None)
 FORWARD='e3383ed8381865f6ba5ffa496840d9a8dd9cdd68e102c06d02c80ba0d4238a49'
@@ -87,7 +87,9 @@ def project(module,value,symmetric,spec):
 
 def compile_rows(original,*,memory):
     source=textwrap.dedent(inspect.getsource(original))
-    if hashlib.sha256(source.encode()).hexdigest()!=(MEMORY if memory else FORWARD):
+    from ._capacity.v040_confidence_distance_lifetime import PUBLIC_V2_EXPECTED
+    allowed = (MEMORY, PUBLIC_V2_EXPECTED) if memory else (FORWARD,)
+    if hashlib.sha256(source.encode()).hexdigest() not in allowed:
         raise ValueError('unreviewed confidence row consumer')
     tree=ast.parse(source);changes=[]
     def call(name,args):return ast.Call(func=ast.Name(id=name,ctx=ast.Load()),args=args,keywords=[])
@@ -189,7 +191,8 @@ def install_model(adapter,model):
         with torch.amp.autocast('cuda',enabled=False):
             logits=mark(self.distogram_head.linear(pair_z.float()),spec)
             logits=logits+transpose_rows(logits)
-            configs=self.configs.loss.distogram if self.training_capable else self.configs.confidence.distogram
+            configs = (self.configs.loss.distogram if getattr(self, 'training_capable', False)
+                       else self.configs.confidence.distogram)
             params=consumer.sample_confidence.get_bin_params(configs)
             local=consumer.sample_confidence.compute_contact_prob(distogram_logits=logits,**params)
             result=gather_output(local,spec)
@@ -208,7 +211,8 @@ def copy_template_inputs(features,device,ordinary,torch,*,non_blocking=False):
             or torch.device(device).type!='cuda' or torch.is_grad_enabled()):
         return ordinary(features,device,non_blocking=non_blocking)
     n=features['token_index'].shape[-1]
-    if n<size:return ordinary(features,device,non_blocking=non_blocking)
+    if padded_cp_has_empty_rank(n, size):
+        return ordinary(features,device,non_blocking=non_blocking)
     for key in fields:
         value=features.get(key)
         if value is not None and (not isinstance(value,torch.Tensor)

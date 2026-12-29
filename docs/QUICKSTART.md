@@ -1,5 +1,7 @@
 # Quick start
 
+For the native prediction command, see the [PyPI installation guide](INSTALLATION.md) and [native inference guide](../src/runtime/portable/README.md).
+
 This guide walks through installing OpenDDE with OpenDDE-Kernel on Linux `x86_64` with an NVIDIA GPU (`cc >= 8.0`) and running your first prediction.
 
 ## 1. Install
@@ -9,7 +11,7 @@ Create a Python 3.12–3.14 virtual environment and install OpenDDE with GPU acc
 ```bash
 uv venv --python 3.12 .venv
 source .venv/bin/activate
-uv pip install "opendde[gpu]"
+uv pip install --only-binary opendde-kernel "opendde-kernel==1.1.0" "opendde[gpu]==2.0.0"
 ```
 
 Or with `pip`:
@@ -17,7 +19,7 @@ Or with `pip`:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install "opendde[gpu]"
+python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.0" "opendde[gpu]==2.0.0"
 ```
 
 Verify the installation:

@@ -40,7 +40,15 @@ def work_sharing_context(model):
 
     source_trunk = cp_source_main_pair.requested(trunk=True)
     source_pair = cp_source_main_pair.requested() or source_trunk
-    transition = CPOwnedTransitionControl(torch)
+    flag = os.environ.get("OPENDDE_KERNEL_CP_INT8_TRANSITION", "0")
+    if flag not in ("0", "1"):
+        raise ValueError("OPENDDE_KERNEL_CP_INT8_TRANSITION must be 0 or 1")
+    modules = ()
+    if flag == "1":
+        if source_trunk or os.environ.get("OPENDDE_KERNEL_NUMERIC_MODE", "fast").strip().lower() != "fast":
+            raise ValueError("CP INT8 transition requires fast mode")
+        modules = tuple(b.pair_transition for b in model.pairformer_stack.blocks)
+    transition = CPOwnedTransitionControl(torch, int8_modules=modules)
     msa = CPMSALocalControl(torch)
     with ExitStack() as stack:
         source_ids = ()

@@ -9,7 +9,7 @@ import os
 import textwrap
 from types import MethodType
 
-from .cp_owned_pair_cache import ATTRIBUTE, PairRows, mark, ownership
+from .cp_owned_pair_cache import padded_cp_has_empty_rank, ATTRIBUTE, PairRows, mark, ownership
 
 
 def expand_owned(module, features, s_inputs, s, z, spec, *, rows=32):
@@ -105,7 +105,7 @@ def install(adapter,model,topology,coordinates):
         if spec is None and owned_boundary():
             group,rank,size=coordinates(topology)
             n=features['token_index'].shape[-1];tile=(n+size-1)//size
-            if (size-1)*tile<n:
+            if not padded_cp_has_empty_rank(n, size):
                 spec=PairRows(n,rank*tile,min(tile,n-rank*tile),rank,size,group)
         return ordinary(features) if spec is None else relative_owned(features,relative,spec)
     relative.generate_relp=generate

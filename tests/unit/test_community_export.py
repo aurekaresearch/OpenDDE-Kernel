@@ -36,8 +36,16 @@ def test_real_export_includes_every_runtime_python_module_and_cp_usage(tmp_path)
     # A green source-tree/import test cannot detect a new module omitted from
     # the explicit community allowlist. Exercise the real export payload.
     names = set(json.loads((ROOT / "packaging/community-source-files.json").read_text())["files"])
-    runtime = {p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*.py")
+    runtime = {p.relative_to(ROOT).as_posix() for p in (ROOT / "src/opendde_kernel").rglob("*.py")
                if "__pycache__" not in p.parts}
+    # The host wheels import the prediction launcher separately from src/.
+    # Also require the C++ headers used by the worker materializer.
+    for subdir in ("portable/ode_portable", "portable/native", "a800/native/runtime"):
+        runtime.update(p.relative_to(ROOT).as_posix() for p in (ROOT / "src/runtime" / subdir).rglob("*")
+                       if p.is_file() and p.suffix in {".py", ".hpp", ".inc", ".cpp"})
+    assert {"docs/assets/cf-memory.png", "docs/assets/cf-memory.svg",
+            "docs/performance/cf-single-gpu.csv", "src/runtime/README.md"} <= names
+    assert not any(n.startswith(("a800/", "portable/", "arm-actions/", "src/runtime/a800/binaries/")) for n in names)
     assert runtime <= names, sorted(runtime - names)
     assert "docs/CP_INFERENCE.md" in names
     assert "tests/unit/test_cp_trimul_norm_layout.py" in names

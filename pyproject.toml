@@ -27,8 +27,8 @@ requires-python = ">=3.12,<3.15"
 keywords = ["bioinformatics", "cuda", "pytorch", "structure-prediction", "opendde"]
 dependencies = [
   "lru-dict>=1.4.1",
-  "torch>=2.12.0,<2.13.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
-  "bionemo-ir==0.2.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
+  "numpy>=1.26",
+  "torch==2.12.1; sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
   "cuequivariance>=0.13.0,<0.14; sys_platform == 'linux' and platform_machine == 'x86_64'",
   "cuequivariance-torch>=0.13.0,<0.14; sys_platform == 'linux' and platform_machine == 'x86_64'",
   "cuequivariance-ops-cu13>=0.13.0,<0.14; sys_platform == 'linux' and platform_machine == 'x86_64'",
@@ -48,7 +48,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-# Compatibility aliases; Linux x86_64 installs include the full CUDA 13.0 stack by default.
+bioir = ["bionemo-ir==0.2.1; sys_platform == 'linux' and platform_machine == 'x86_64'"]
 cuda13 = []
 gpu = []
 demo = ["torch>=2.11,<2.16", "numpy>=1.26"]

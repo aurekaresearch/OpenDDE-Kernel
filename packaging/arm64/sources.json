@@ -1,0 +1,23 @@
+{
+  "CORE_SOURCES": [
+    "csrc/fusion/pair_gate.cpp",
+    "csrc/fusion/projection_cast.cpp",
+    "csrc/fusion/inplace_projection.cu",
+    "csrc/fusion/pair_gate.cu",
+    "csrc/fusion/channel_major_layer_norm.cu",
+    "csrc/fusion/sigmoid_multiply.cu",
+    "csrc/fusion/bias_softmax.cu",
+    "csrc/fusion/softmax_backward.cu",
+    "csrc/fusion/softmax_pv.cu",
+    "csrc/trimul/packed_dual_projection.cu",
+    "csrc/triatt/bioir_backward.cu",
+    "csrc/triatt/native_forward.cu",
+    "csrc/triatt/dual_mainloop.cu"
+  ],
+  "CORE_HEADERS": [
+    "csrc/common/cutlass_ldmatrix.cuh",
+    "csrc/fusion/bf16_divide_guard.cuh",
+    "csrc/fusion/bf16_divide_interval.cuh"
+  ],
+  "source_sha256": "b8547570c10ac81447012f26bb557a59a00ace40235c85e226fe0578acd2615b"
+}

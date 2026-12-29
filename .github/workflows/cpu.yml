@@ -10,11 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Check out the exact SHA-256 revision
+      - name: Check out the exact revision
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git init --object-format=sha256 .
+          case "${#GITHUB_SHA}" in
+            40) git init --object-format=sha1 . ;;
+            64) git init --object-format=sha256 . ;;
+            *) exit 1 ;;
+          esac
           git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
           git -c credential.helper='!gh auth git-credential' fetch --no-tags --depth=1 origin "$GITHUB_REF"
           test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
@@ -35,6 +39,12 @@ jobs:
       - name: Verify and export the committed public source
         run: |
           python scripts/export_community_source.py --output "${RUNNER_TEMP}/public-source"
+      - name: Check the exported CLI outside the checkout
+        run: |
+          cd "${RUNNER_TEMP}/public-source"
+          python -B src/runtime/portable/check_host.py
+          test -z "$(find . -name '*.whl' -print -quit)"
+          (cd src/runtime && PYTHONPATH="$PWD/portable:$PWD" python -B -m pytest -q -p no:cacheprovider portable/tests --ignore=portable/tests/test_stock.py)
       - name: Build the wheel from an extracted public sdist
         run: |
           python -m build --sdist --outdir "${RUNNER_TEMP}/sdist" "${RUNNER_TEMP}/public-source"

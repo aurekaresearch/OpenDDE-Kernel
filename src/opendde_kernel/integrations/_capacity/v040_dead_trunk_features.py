@@ -14,6 +14,13 @@ from pathlib import Path
 _OWNED = ContextVar('lifernel_owned_prediction_features', default=False)
 _RUNNER_SHA = '4d3d3b00cba6eb14670d51763fdc73386f2155446e9ea961be96658a095b1ed2'
 _DEVICE_SHA = 'caa4848d417802903465eb958fcf49c3a66d62592a6c0cca19fc968f8dd3a966'
+# Match reviewed pairs only. Both versions construct a fresh feature tree.
+_DEVICE_FOR_RUNNER = {
+    _RUNNER_SHA: _DEVICE_SHA,
+    # Public OpenDDE 2.0.0 runner/inference.py and opendde/utils/torch_utils.py
+    '5f61b47ac2da035607bcdc0aba415aab3d45e15a154b26edf9f7f6f17f017492':
+        'e8598d860ad64d47dc2af5b133ff15ee8703b4c9f79f0951a4836646ad9e96f3',
+}
 _DEAD = frozenset(('msa', 'has_deletion', 'deletion_value', 'profile', 'deletion_mean'))
 
 
@@ -34,13 +41,15 @@ def _validate_runner(runner_class, original):
             or function.__code__.co_name != 'predict'):
         raise ValueError('Unrecognized fresh-input prediction callable')
     path = Path(function.__code__.co_filename)
-    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != _RUNNER_SHA:
+    expected = None if path.is_symlink() else _DEVICE_FOR_RUNNER.get(
+        hashlib.sha256(path.read_bytes()).hexdigest())
+    if expected is None:
         raise ValueError('Not the frozen fresh-input runner')
     copier = function.__globals__.get('to_device')
-    if not inspect.isfunction(copier):
+    if not inspect.isfunction(copier) or copier.__code__.co_name != 'to_device':
         raise ValueError('Unrecognized fresh-input device copier')
     path = Path(copier.__code__.co_filename)
-    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != _DEVICE_SHA:
+    if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
         raise ValueError('Not the frozen nonmutating device copier')
 
 

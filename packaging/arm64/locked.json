@@ -1,0 +1,122 @@
+{
+  "cuda-cccl-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-cccl-13-0_13.0.85-1_amd64.deb",
+    "daf5010080632222a57bc8b81fed96f4f23ba78d3aab1adf2db706911c9073c9",
+    1033692
+  ],
+  "cuda-crt-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-crt-13-0_13.0.88-1_amd64.deb",
+    "88e7a068c08e5ff55dfa227ee271c33268e035c49e1df5fb588afbbce4bfbd94",
+    82654
+  ],
+  "cuda-cudart-dev-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-cudart-dev-13-0_13.0.96-1_amd64.deb",
+    "fb74ece01ea01e6c44335967fae3d47ff60524a5e061037b6be446dcc9ef1ee3",
+    1392632
+  ],
+  "cuda-cuobjdump-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-cuobjdump-13-0_13.0.85-1_amd64.deb",
+    "c175036d8f87d624ebf073e2957bef640c968a05d8bd296eddd05818643e2d95",
+    246846
+  ],
+  "cuda-driver-dev-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-driver-dev-13-0_13.0.96-1_amd64.deb",
+    "a9726490d4797965b56a2e1dedb2c4cffd3f3463e11435fa4c500b3d147af08a",
+    30324
+  ],
+  "cuda-nvcc-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-nvcc-13-0_13.0.88-1_amd64.deb",
+    "394e9c9101dfe18c96e50452bcbb31841bbdca5c946fc7698105228ba9af1d08",
+    26672700
+  ],
+  "libnvvm-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/libnvvm-13-0_13.0.88-1_amd64.deb",
+    "2539ff7ba030f4fbe1093644bff608d1b91256ca34076fc5be7aa579c3b657ff",
+    43650740
+  ],
+  "cuda-cccl-cross-sbsa-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/cross-linux-sbsa/cuda-cccl-cross-sbsa-13-0_13.0.85-1_all.deb",
+    "22602de63a7ff9db9cec6fd959493975f3e062653b6f6de7fa2f9d9c48054432",
+    1032720
+  ],
+  "cuda-crt-cross-sbsa-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/cross-linux-sbsa/cuda-crt-cross-sbsa-13-0_13.0.88-1_all.deb",
+    "e16c3b91fa8997da00d061779dbf49589ef738552cc00f3608345f3f08f8f043",
+    82630
+  ],
+  "cuda-cudart-cross-sbsa-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/cross-linux-sbsa/cuda-cudart-cross-sbsa-13-0_13.0.96-1_all.deb",
+    "d7a24f1899f94f87b7152abc3cedb3288594332568bcf654d6e2a1caac9c313c",
+    1481312
+  ],
+  "cuda-culibos-cross-sbsa-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/cross-linux-sbsa/cuda-culibos-cross-sbsa-13-0_13.0.85-1_all.deb",
+    "74c4d5c5579e1f9c5817fbc21b8f0ab45593d69b7845419e43b84bc61f15d009",
+    23836
+  ],
+  "cuda-driver-cross-sbsa-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/cross-linux-sbsa/cuda-driver-cross-sbsa-13-0_13.0.96-1_all.deb",
+    "4e507f5b16a004ec5ff7c01fa914a52d0deb51ec02d88032a6d353544751c31a",
+    31540
+  ],
+  "cuda-nvcc-cross-sbsa-13-0": [
+    "https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/cross-linux-sbsa/cuda-nvcc-cross-sbsa-13-0_13.0.88-1_all.deb",
+    "bde84af328de67132b2f4144be65cca2bb45ab2c7408a719cfc306cbfbf67c8d",
+    17980
+  ],
+  "binutils-aarch64-linux-gnu": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/b/binutils/binutils-aarch64-linux-gnu_2.38-4ubuntu2.14_amd64.deb",
+    "6820c41c9e43076efbed55c0eb44d1fa734033eb6d5a56f2c8b3347128bc8435",
+    3627718
+  ],
+  "cpp-11-aarch64-linux-gnu": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/g/gcc-11-cross/cpp-11-aarch64-linux-gnu_11.4.0-1ubuntu1~22.04.4cross1_amd64.deb",
+    "3047a4df3a5bcaf662448a42ae4be85e2fddb14ea87c03749a386c2837d202bb",
+    9420578
+  ],
+  "gcc-11-aarch64-linux-gnu": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/g/gcc-11-cross/gcc-11-aarch64-linux-gnu_11.4.0-1ubuntu1~22.04.4cross1_amd64.deb",
+    "36d6c993a9bf0adae6cfd913a7fe85e97fe5dfd7cc52da35a38a61c2c4d9ba60",
+    18796634
+  ],
+  "g++-11-aarch64-linux-gnu": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/g/gcc-11-cross/g++-11-aarch64-linux-gnu_11.4.0-1ubuntu1~22.04.4cross1_amd64.deb",
+    "f30ba72f580bbc57589a41bb9578e43caa7c82e9b73024c0a59a2bc3d8d4fe61",
+    10705324
+  ],
+  "libgcc-11-dev-arm64-cross": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/g/gcc-11-cross/libgcc-11-dev-arm64-cross_11.4.0-1ubuntu1~22.04.4cross1_all.deb",
+    "11b22b70480eca2dbcfbf66a3464ba9343f1addc2dd66176141944c24cd66a00",
+    1143430
+  ],
+  "libstdc++-11-dev-arm64-cross": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/g/gcc-11-cross/libstdc++-11-dev-arm64-cross_11.4.0-1ubuntu1~22.04.4cross1_all.deb",
+    "4d2d3aa6550b3d9686c3ad87bf0ace814ad092dcb2ed7cadded2a38f6898a338",
+    2091012
+  ],
+  "libc6-arm64-cross": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/c/cross-toolchain-base/libc6-arm64-cross_2.35-0ubuntu1cross3_all.deb",
+    "32b6264502998dd170d21eff60b6686be8c682012df18e6cc9fdffcf42c5faae",
+    1146646
+  ],
+  "libc6-dev-arm64-cross": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/c/cross-toolchain-base/libc6-dev-arm64-cross_2.35-0ubuntu1cross3_all.deb",
+    "1c552b83243bc5ac6b1ac01078f2396d0f483e849ec0b577bce28e067f6bd65d",
+    1546300
+  ],
+  "linux-libc-dev-arm64-cross": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/c/cross-toolchain-base/linux-libc-dev-arm64-cross_5.15.0-22.22cross3_all.deb",
+    "5f62ce5bee284a4c02ecb68bddcd96334ed71eda7e87c1638fac47e4f58f098d",
+    1215842
+  ],
+  "libgcc-s1-arm64-cross": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/g/gcc-12-cross/libgcc-s1-arm64-cross_12.3.0-1ubuntu1~22.04.4cross1_all.deb",
+    "5b8c38023418371cb0a8a4dbf1efa979b88dde0459165ce5baa18f2f318de15a",
+    39806
+  ],
+  "libstdc++6-arm64-cross": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/g/gcc-12-cross/libstdc++6-arm64-cross_12.3.0-1ubuntu1~22.04.4cross1_all.deb",
+    "531b5603464b2a020c841382b974b722ff50e478f3d029dcc153b2aaf13ef511",
+    616524
+  ]
+}

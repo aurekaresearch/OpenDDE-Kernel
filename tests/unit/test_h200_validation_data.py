@@ -1,17 +1,56 @@
 """Published supplementary observations remain internally scoped and reproducible."""
+import csv
 import json
+import statistics
 import math
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
 
 def test_readme_uses_25_step_commands_and_preserves_200_step_results():
-    readme=(ROOT/'README.md').read_text()
-    assert '--step 25' in readme and '--step 200' not in readme
-    assert 'docs/assets/speed.png' in readme
-    assert 'docs/assets/memory.png' in readme
-    assert '200 diffusion steps' in readme
-    assert '200 diffusion' in (ROOT/'docs/PERFORMANCE.md').read_text()
+    readme = (ROOT / "README.md").read_text()
+    assert "--step 25" in readme and "--step 200" not in readme
+    assert "ColabFold-CUDA" in readme
+    assert "docs/assets/cf-memory.png" in readme
+    historical = (ROOT / "docs/PERFORMANCE.md").read_text()
+    assert "200 diffusion steps" in historical
+    for name in ("speed.png", "memory.png"):
+        assert "assets/" + name in historical
+        assert (ROOT / "docs/assets" / name).is_file()
+
+
+def test_readme_speed_savings_use_the_length_matched_inputs():
+    readme = (ROOT / "README.md").read_text()
+    with (ROOT / "docs/performance/cf-single-gpu.csv").open() as source:
+        records = list(csv.DictReader(source))
+    assert len({(row["gpu"], row["input"]) for row in records}) == len(records)
+    assert {row["in_readme"] for row in records} == {"0", "1"}
+    for row in records:
+        for engine in ("cf", "kernel"):
+            first, second, total, peak = (
+                float(row[f"{engine}_{field}"])
+                for field in ("first_s", "second_s", "total_s", "peak_MiB")
+            )
+            assert all(math.isfinite(x) and x > 0 for x in (first, second, total, peak))
+            assert first + second <= total + 1e-6
+
+    targets = {}
+    for gpu, label in (("PRO5000", "RTX PRO 5000"), ("A800", "A800"), ("H200", "H200")):
+        rows = [r for r in records if r["gpu"] == gpu and r["in_readme"] == "1"]
+        targets[gpu] = sorted((int(r["tokens"]), r["input"]) for r in rows)
+        lengths = [n for n, _ in targets[gpu]]
+        cells = [label, f"{min(lengths)}–{max(lengths)}"]
+        for field in ("first_s", "second_s", "total_s"):
+            savings = statistics.median(
+                100 * (1 - float(r[f"kernel_{field}"]) / float(r[f"cf_{field}"]))
+                for r in rows
+            )
+            cells.append(f"{savings:.1f}%")
+        assert "| " + " | ".join(cells) + " |" in readme.replace("**", "")
+    assert targets["A800"] == targets["H200"]
+    assert len(targets["A800"]) == len(targets["PRO5000"]) == 11
+    assert max(abs(a[0] - b[0]) for a, b in zip(targets["A800"], targets["PRO5000"])) <= 35
+
 
 def test_h200_observations_keep_protocol_and_pair_boundaries():
     data=json.loads((ROOT/'docs/performance/h200-backends.json').read_text())

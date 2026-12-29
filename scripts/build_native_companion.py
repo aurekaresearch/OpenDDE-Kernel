@@ -1,12 +1,12 @@
 """Build CUDA-family companion wheels for the six explicit inference ABIs."""
 import argparse
-import base64
-import csv
 import hashlib
-import io
 import json
 import zipfile
+import runpy
 from pathlib import Path
+
+wheel_record = runpy.run_path(str(Path(__file__).with_name("wheel_record.py")))["wheel_record"]
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,13 +36,7 @@ def make_wheel(core, output, cell, version):
     for path in (ROOT/"licenses").glob("*"):
         if path.is_file():
             files[info + "/licenses/" + path.name] = path.read_bytes()
-    record = io.StringIO(newline="")
-    writer = csv.writer(record)
-    for name, content in sorted(files.items()):
-        digest = base64.urlsafe_b64encode(hashlib.sha256(content).digest()).decode().rstrip("=")
-        writer.writerow([name, "sha256=" + digest, len(content)])
-    writer.writerow([info + "/RECORD", "", ""])
-    files[info + "/RECORD"] = record.getvalue().encode()
+    files[info + "/RECORD"] = wheel_record(files, info + "/RECORD", lineterminator="\r\n")
     target = output / (distribution + "-" + version + "-" + tag + ".whl")
     if target.exists():
         raise ValueError("Output already exists: " + str(target))

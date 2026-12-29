@@ -1,0 +1,233 @@
+--- a/integrations/opendde_diffusion_fusion.py
++++ b/integrations/opendde_diffusion_fusion.py
+@@ -849,15 +849,35 @@
+         norm_cache: dict[str, Any] = {}
+         stores.append(norm_cache)
+ 
+-        def norm_forward(norm_self: Any, z: Any, *, _original=original_norm, _epoch=epoch, _cache=norm_cache, _status=status):
++        def norm_forward(norm_self: Any, z: Any, *, _tile_fp32=False, _original=original_norm, _epoch=epoch, _cache=norm_cache, _status=status):
++            bounded = (_tile_fp32 and not torch.is_grad_enabled() and z.dim() == 3
++                       and z.is_cuda and z.dtype in (torch.bfloat16, torch.float32)
++                       and z.numel() > 1 << 30
++                       and getattr(model, '_opendde_kernel_refiner_capacity', None) is not None
++                       and _bias_dtype(z) == torch.bfloat16
++                       and not torch.cuda.is_current_stream_capturing()
++                       and not norm_self.training)
++            if _tile_fp32 and not bounded:
++                z = z.to(dtype=torch.float32)
+             if torch.is_grad_enabled() or z.dim() != 3:
+                 return _original(z)
+             normalization = _normalization_cache_signature(_original.__self__)
+             _epoch.observe_normalization(normalization)
+             key = (_epoch.epoch, tuple(z.shape), z.dtype, str(z.device),
+                    normalization)
++            if bounded:
++                key += ('projection_bf16',)
+             if _cache.get("key") == key:
+                 return _cache["view"]
++            if bounded:
++                from opendde_kernel.ops.refiner_capacity import norm_for_projection
++                _cache.clear()
++                view = norm_for_projection(_original, z, torch.bfloat16)
++                if _cache_allowed(view.numel() * view.element_size(), view.device):
++                    _cache.update(key=key, view=view,
++                                  source_parameters=tuple(norm_self.parameters()))
++                print("OPENDDE_BOUNDED_DIFFUSION_NORM", tuple(z.shape), view.dtype, flush=True)
++                return view
+             out = _original(z)                                               # [N, N, C] fp32
+             if _cache_allowed(out.numel() * out.element_size(), out.device):
+                 channels_first = out.permute(2, 0, 1).contiguous()           # what f_forward builds next
+@@ -868,6 +888,7 @@
+                 return _cache["view"]
+             return out
+ 
++        norm_forward._can_tile_cast = True
+         set_forward(norm, norm_forward)
+         status.normalize_hooks += 1
+ 
+--- a/integrations/opendde_runner.py
++++ b/integrations/opendde_runner.py
+@@ -212,7 +212,7 @@
+         return
+ 
+ 
+-def _install_inference_diffusion_conditioning_rows(model: Any, printer=print) -> None:
++def _install_inference_diffusion_conditioning_rows(model: Any, printer=print, *, single=False) -> None:
+     """Bound large-N DiffusionConditioning temporaries without changing math.
+ 
+     The stock no-CP inference path constructs the complete relative-position
+@@ -225,6 +225,9 @@
+ 
+     import torch
+ 
++    if hasattr(model, '_opendde_kernel_inference_diffusion_conditioning_original'):
++        raise RuntimeError('inference conditioning rows already have an owner')
++
+     candidates = [
+         module
+         for name, module in model.named_modules()
+@@ -250,6 +253,11 @@
+             str(512 * 2**20),
+         )
+     )
++    if single:
++        # Under the native BF16 policy the two stock precision=FP32 linears
++        # materialize temporary upcasts. Budget their dense input per slice.
++        threshold_bytes = 1 << 30
++        tile_bytes = 256 << 20
+     if threshold_bytes < 0 or tile_bytes <= 0:
+         raise ValueError("inference diffusion byte budgets must be non-negative/positive")
+     reported = False
+@@ -276,6 +284,14 @@
+                 z_trunk,
+                 inplace_safe=inplace_safe,
+             )
++        if single and (
++                torch.is_grad_enabled() or self.training or not self.compress_pair_z
++                or z_trunk.ndim != 3 or not z_trunk.is_cuda or z_trunk.dtype != torch.bfloat16
++                or not torch.is_autocast_enabled("cuda") or torch.get_autocast_dtype("cuda") != torch.bfloat16
++                or not isinstance(relp_feature, torch.Tensor) or relp_feature.ndim != 3
++                or relp_feature.shape[:2] != z_trunk.shape[:2] or relp_feature.device != z_trunk.device
++                or torch.cuda.is_current_stream_capturing()):
++            return call_original(relp_feature, z_trunk, inplace_safe=inplace_safe)
+         rows = int(z_trunk.shape[-3])
+         cols = int(z_trunk.shape[-2])
+         output_channels = int(self.c_z_pair_diffusion)
+@@ -340,11 +356,35 @@
+                 output_shape[-3] = rows
+                 pair_z = projected.new_empty(output_shape)
+             pair_z[..., start:stop, :, :].copy_(projected)
++            if single:
++                del projected, pair_slab, z_pair_trunk, relp_slab, z_slab
+         assert pair_z is not None
+         return self._apply_pair_z_transitions(pair_z)
+ 
+-    module.prepare_cache = types.MethodType(row_tiled, module)
+-    model._lifernel_inference_diffusion_conditioning_original = (module, original)
++    if not single:
++        module.prepare_cache = types.MethodType(row_tiled, module)
++        model._lifernel_inference_diffusion_conditioning_original = (module, original)
++        return
++    previous = vars(module).get('prepare_cache')
++    had_previous = 'prepare_cache' in vars(module)
++    installed = types.MethodType(row_tiled, module)
++    module.prepare_cache = installed
++    model._opendde_kernel_inference_diffusion_conditioning_original = (
++        module, installed, had_previous, previous)
++
++
++def uninstall_inference_diffusion_conditioning_rows(model: Any) -> None:
++    record = getattr(model, '_opendde_kernel_inference_diffusion_conditioning_original', None)
++    if record is None:
++        return
++    module, installed, had_previous, previous = record
++    if vars(module).get('prepare_cache') is not installed:
++        raise RuntimeError('inference conditioning rows restore ownership changed')
++    if had_previous:
++        module.prepare_cache = previous
++    else:
++        delattr(module, 'prepare_cache')
++    delattr(model, '_opendde_kernel_inference_diffusion_conditioning_original')
+ 
+ 
+ def freeze_inference_model(model: Any) -> None:
+@@ -981,6 +1021,44 @@
+         f"fallback={component_fallback or 'torch'}",
+     )
+ 
++    if not cp_enabled and dp_size == 1:
++        _install_arm_capacity(runner, selected_backend)
++
++
++def _install_arm_capacity(runner, selected_backend):
++    installed_refiner = installed_rows = False
++    try:
++        config = getattr(runner, 'configs', None)
++        if (selected_backend == 'opendde_kernel'
++                and os.environ.get('OPENDDE_KERNEL_P1_REFINER_TILES', '1') == '1'
++                and os.environ.get('WORLD_SIZE', '1') == '1'
++                and getattr(config, 'model_name', None) == 'opendde_v2'
++                and getattr(config, 'dtype', None) == 'bf16'
++                and getattr(getattr(runner, 'device', None), 'type', None) == 'cuda'
++                and getattr(runner.model, 'enable_structural_token_expansion', False)
++                and getattr(runner.model, 'structural_token_refiner', None) is not None
++                and _uses_nocp_opendde()):
++            from opendde_kernel.ops import refiner_capacity
++            installed_refiner = refiner_capacity.install(runner.model)
++            if (installed_refiner and os.environ.get('OPENDDE_KERNEL_P1_CACHE_ROWS') != '0'
++                    and not hasattr(runner.model, '_opendde_kernel_inference_diffusion_conditioning_original')):
++                _install_inference_diffusion_conditioning_rows(
++                    runner.model, lambda message: _runner_report(runner, message), single=True)
++                installed_rows = True
++            _runner_report(runner, 'OPENDDE_KERNEL_P1_REFINER_TILES=' + str(installed_refiner))
++    except BaseException as primary:
++        if installed_rows:
++            try:
++                uninstall_inference_diffusion_conditioning_rows(runner.model)
++            except BaseException as secondary:
++                primary.add_note('Conditioning rollback failed: ' + repr(secondary))
++        if installed_refiner:
++            try:
++                refiner_capacity.uninstall(runner.model)
++            except BaseException as secondary:
++                primary.add_note('Refiner rollback failed: ' + repr(secondary))
++
++        raise
+ 
+ def install_runner_hook() -> bool:
+     """Prepare Runner-owned models across both supported OpenDDE lifecycles."""
+--- a/model_api.py
++++ b/model_api.py
+@@ -247,6 +247,12 @@
+ 
+         if not uninstall_template_trimul_affine_compat(model):
+             raise RuntimeError("template TriMul precision ownership changed; restore later wrappers first")
++    if hasattr(model, '_opendde_kernel_refiner_capacity'):
++        from opendde_kernel.integrations.opendde_runner import uninstall_inference_diffusion_conditioning_rows
++        from opendde_kernel.ops.refiner_capacity import uninstall
++
++        uninstall_inference_diffusion_conditioning_rows(model)
++        uninstall(model)
+     restore()
+     delattr(model, _STATE_ATTRIBUTE)
+     return model
+--- a/doctor.py
++++ b/doctor.py
+@@ -216,15 +216,15 @@
+         ),
+         Check(
+             "operating system",
+-            sys.platform == "linux" and platform.machine() == "x86_64",
+-            f"found {sys.platform}/{platform.machine()}, required linux/x86_64",
++            sys.platform == "linux" and platform.machine() == "aarch64",
++            f"found {sys.platform}/{platform.machine()}, required linux/aarch64",
+         ),
+     ]
+     libc_name, libc_version = platform.libc_ver()
+     try:
+         libc_ok = libc_name == "glibc" and tuple(map(int, libc_version.split("."))) >= (
+             2,
+-            28,
++            34,
+         )
+     except ValueError:
+         libc_ok = False
+@@ -232,6 +232,6 @@
+         Check(
+             "glibc",
+             libc_ok,
+-            f"found {libc_name or 'unknown'} {libc_version or 'unknown'}, required glibc >=2.28",
++            f"found {libc_name or 'unknown'} {libc_version or 'unknown'}, required glibc >=2.34",
+         )
+     )
+--- a/install_backend.py
++++ b/install_backend.py
+@@ -264,6 +264,8 @@
+ 
+     if not args.dry_run and args.wheelhouse is None and not args.base_url:
+         parser.error("Provide --wheelhouse or an explicit --base-url; no public binary download is configured")
++    if args.legacy_v040:
++        parser.error("The legacy BioIR binaries are x86_64 only")
+ 
+     try:
+         import torch

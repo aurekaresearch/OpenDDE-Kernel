@@ -43,3 +43,10 @@ def test_out_of_range_query_is_not_silently_dropped():
     mark(local,PairRows(4,0,2,0,2,None))
     with torch.no_grad(),pytest.raises(RuntimeError,match='outside global pair'):
         gather_atom_window(local,torch.tensor([[4]]),torch.tensor([[0]]))
+
+
+@pytest.mark.parametrize("n, empty", [(4, False), (5, True), (6, True), (7, False), (8, False), (9, True)])
+def test_ceil_cp4_tail(n, empty):
+    from opendde_kernel.integrations.cp_owned_pair_cache import padded_cp_has_empty_rank
+    assert padded_cp_has_empty_rank(n, 4) is empty
+    assert not padded_cp_has_empty_rank(n, 1)

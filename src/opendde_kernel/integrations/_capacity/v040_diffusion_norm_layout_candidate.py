@@ -4,6 +4,8 @@ import inspect
 import textwrap
 
 EXPECTED = '685afdc4ce586c740138878e0e3c2c47a17d4a186c0c2b02efb5b9bc4bd846a5'
+# OpenDDE 2.0.0 retains the same ownership and rewrite sites.
+PUBLIC_V2_EXPECTED = '9d3c8eeb486f562643ea87e9dbdb2d89c4d2ff920273bc1f5b472dd44cf42b5d'
 
 
 def normalize_rows(normalize, value, torch, rows=32):
@@ -22,7 +24,7 @@ def normalize_rows(normalize, value, torch, rows=32):
 def install(module_class, torch, event, threshold_bytes=8 * 1024**3):
     original = module_class.f_forward
     source = textwrap.dedent(inspect.getsource(original))
-    if hashlib.sha256(source.encode()).hexdigest() != EXPECTED:
+    if hashlib.sha256(source.encode()).hexdigest() not in (EXPECTED, PUBLIC_V2_EXPECTED):
         raise ValueError('Not the frozen diffusion f_forward')
     old = '''        z = self.normalize(z_pair.to(dtype=torch.float32))
         z = permute_final_dims(z, [2, 0, 1]).contiguous()'''

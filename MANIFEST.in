@@ -17,9 +17,18 @@ recursive-include requirements *.txt
 recursive-include examples *.py *.json
 include docs/*.md
 include .github/workflows/cpu.yml
-recursive-include .github *.yml *.md
+include .github/workflows/release.yml
+include .github/wheel-ci/build-native.sh .github/wheel-ci/native-x86_64.lock
+include requirements/arm64-cu130.lock
+include packaging/arm64/capacity.patch packaging/arm64/refiner_capacity.py
+include experiments/mixed-worker/build-direct.sh experiments/mixed-worker/core.txt
+recursive-include experiments/mixed-worker *.cpp *.hpp
 recursive-include tests *.py
 prune runtime
+prune src/runtime
+graft src/runtime/a800/native
+graft src/runtime/portable
+prune src/runtime/a800/native/fallback
 prune docs/assets
 prune docs/performance
 prune benchmarks

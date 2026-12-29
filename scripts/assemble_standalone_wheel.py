@@ -1,13 +1,13 @@
 """Package an existing qualified native core without changing its binary ABI."""
 import argparse
-import base64
-import csv
 import hashlib
-import io
 import json
 from email.parser import BytesParser
+import runpy
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
+
+wheel_record = runpy.run_path(str(Path(__file__).with_name("wheel_record.py")))["wheel_record"]
 
 # This member path is part of the existing native ABI, not the public project name.
 NATIVE_CORE_MEMBER = "opendde_kernel/lib/lifernel_cuda.so"
@@ -37,13 +37,7 @@ def assemble(python_wheel, native_wheel, output):
     ).encode()
     record_path = f"{dist_info}/RECORD"
     members.pop(record_path, None)
-    record = io.StringIO()
-    writer = csv.writer(record, lineterminator="\n")
-    for path, content in sorted(members.items()):
-        digest = base64.urlsafe_b64encode(hashlib.sha256(content).digest()).rstrip(b"=").decode()
-        writer.writerow((path, "sha256=" + digest, str(len(content))))
-    writer.writerow((record_path, "", ""))
-    members[record_path] = record.getvalue().encode()
+    members[record_path] = wheel_record(members, record_path, lineterminator="\n")
     with ZipFile(output, "x", ZIP_DEFLATED) as archive:
         for path, content in sorted(members.items()):
             archive.writestr(path, content)

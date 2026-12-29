@@ -224,7 +224,7 @@ def collect_checks(*, load_libraries: bool = True) -> list[Check]:
     try:
         libc_ok = libc_name == "glibc" and tuple(map(int, libc_version.split("."))) >= (
             2,
-            34,
+            28,
         )
     except ValueError:
         libc_ok = False
@@ -232,7 +232,7 @@ def collect_checks(*, load_libraries: bool = True) -> list[Check]:
         Check(
             "glibc",
             libc_ok,
-            f"found {libc_name or 'unknown'} {libc_version or 'unknown'}, required glibc >=2.34",
+            f"found {libc_name or 'unknown'} {libc_version or 'unknown'}, required glibc >=2.28",
         )
     )
 
