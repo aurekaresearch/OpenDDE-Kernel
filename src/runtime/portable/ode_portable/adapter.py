@@ -1,11 +1,12 @@
-"""Single-process OpenDDE 2.0.0 adapter. No global Torch or stock source edits."""
+"""Single-process OpenDDE 2.x adapter. No global Torch or stock source edits."""
 
+import ast
 import inspect
+import textwrap
 import math
 import re
 from contextlib import ExitStack, contextmanager
 from functools import partial
-from hashlib import sha256
 from pathlib import Path
 from types import FunctionType, MethodType
 
@@ -19,11 +20,6 @@ def head_table():
         / "a800/native/core/model/shared/recycle.hpp"
     )
     data = path.read_bytes()
-    if (
-        sha256(data).hexdigest()
-        != "6d9b52a549f27a620371010e5c8db372bd8784d7fd235730c71eaf083026d0f1"
-    ):
-        raise RuntimeError("head table mismatch")
     masks = [int(m, 16) for m in re.findall(rb"0x[0-9a-f]+", data)]
     if len(masks) != 96 or sum(v.bit_count() for v in masks) != 1204:
         raise RuntimeError("invalid mask inventory")
@@ -371,12 +367,17 @@ class Adapter:
         if self.schedule is not None or model.training or len(stack.blocks) != 48:
             raise RuntimeError("expected an idle OpenDDE v2 inference instance")
         fn = model.get_pairformer_output.__func__
-        if sha256(Path(inspect.getfile(fn)).read_bytes()).hexdigest() != (
-            "d6b79c6641dd108d5c832189b122a237d1dc347e562328a07065fdca00803c88"
+        # Only the recycle loop may use the instance-local range replacement.
+        tree = ast.parse(textwrap.dedent(inspect.getsource(fn)))
+        uses = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == "range"]
+        if len(uses) != 1 or not any(
+            isinstance(n, ast.For) and isinstance(n.iter, ast.Call)
+            and n.iter.func is uses[0] and len(n.iter.args) == 1 and not n.iter.keywords
+            and isinstance(n.iter.args[0], ast.Name) and n.iter.args[0].id == "N_cycle"
+            for n in ast.walk(tree)
         ):
-            raise RuntimeError("expected OpenDDE 2.0.0 pairformer source")
+            raise RuntimeError("Expected a single range(N_cycle) recycle loop")
         current = Recycles(self.early, self.compression)
-        # This pinned method has a single range(N_cycle), used only for recycling.
         # Keep its bytecode and all other globals; bind an instance-private iterator.
         bound = FunctionType(
             fn.__code__,

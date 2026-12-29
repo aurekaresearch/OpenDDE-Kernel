@@ -1,5 +1,38 @@
 # Changelog
 
+## [1.1.1]
+
+### Changed
+
+- Kernel selects OpenDDE integrations by the interfaces they use. Editing a
+  comment or an unrelated method no longer disables an optimization.
+- Removed the public `SemanticFingerprint`, `callable_semantic_fingerprint`
+  and `require_semantic_fingerprint` APIs. Callers should check the specific
+  methods and arguments they use. `SemanticContractError` remains available.
+
+### Fixed
+
+- Pairformer and triangle multiplication now preserve positional and keyword
+  arguments across OpenDDE versions, including the chunk size, attention bias
+  and backend selection. Restoring a stack allows it to be prepared again.
+- Confidence calculations keep the original input and any retained intermediate
+  tensors intact. Fused blocks now release temporary residuals even on errors.
+- The `opendde-kernel --devices 0 -- pred` command now accepts compatible
+  stable OpenDDE 2.x releases, including 2.0.1. Mixed inputs, `--portable`,
+  `--cp-low-memory` and the reference path previously required exactly 2.0.0.
+- The ARM64 installer now selects a compatible OpenDDE 2.x release.
+- Mixed-input jobs can reuse alignment features across seeds with both
+  OpenDDE 2.0.0 and 2.0.1. If the MSA interface is incompatible, Kernel
+  delegates to the original OpenDDE featurizer.
+- In automatic mode, OpenDDE can validate inputs before a device is selected.
+  Kernel no longer raises an `AttributeError` that masks input errors.
+
+### Compatibility
+
+Use `uv pip install opendde-kernel==1.1.1 "opendde>=2.0.0,<3"` for prediction
+on Linux x86_64 or aarch64. The OpenDDE and Kernel patch versions can advance
+independently. Checkpoint, interface and GPU runtime checks still apply.
+
 ## [1.1.0]
 
 ### Added
@@ -46,5 +79,7 @@ GPU measurements cover x86_64 hosts with A800, H200 and RTX PRO 5000. SM100 and 
 
 Start with the [Quick start guide](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/QUICKSTART.md) or [Installation guide](https://github.com/aurekaresearch/OpenDDE-Kernel/blob/main/docs/INSTALLATION.md).
 
-[Unreleased]: https://github.com/aurekaresearch/OpenDDE-Kernel/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/aurekaresearch/OpenDDE-Kernel/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/aurekaresearch/OpenDDE-Kernel/releases/tag/v1.1.1
+[1.1.0]: https://github.com/aurekaresearch/OpenDDE-Kernel/releases/tag/v1.1.0
 [1.0.0]: https://github.com/aurekaresearch/OpenDDE-Kernel/releases/tag/v1.0.0

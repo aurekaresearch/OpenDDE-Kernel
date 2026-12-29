@@ -1,13 +1,8 @@
 """Dependency-free tests of the installed capacity convolution dispatch code.
 
-These test the actual production module, without rewriting its source. Only
-the synthetic model's expected fingerprint is patched within fixture setup.
 No Torch, CUDA, model checkout, or machine-specific path is required.
 """
 
-import hashlib
-import inspect
-import textwrap
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -49,16 +44,7 @@ def fake_values():
 
 class CapacityConvAutocastTests(unittest.TestCase):
     def install_fixture(self, framework):
-        source = textwrap.dedent(
-            inspect.getsource(FakeAttention.standard_multihead_attention)
-        )
-        expected = conv.EXPECTED
-        with patch.object(conv, "EXPECTED", hashlib.sha256(source.encode()).hexdigest()):
-            restore = conv.install(
-                FakeAttention, framework, lambda event: None, threshold_bytes=0
-            )
-        self.assertEqual(conv.EXPECTED, expected)
-        return restore
+        return conv.install(FakeAttention, framework, lambda event: None, threshold_bytes=0)
 
     def test_cuda_autocast_uses_original_without_chunk_allocation(self):
         with patch.object(
@@ -85,14 +71,16 @@ class CapacityConvAutocastTests(unittest.TestCase):
             finally:
                 restore()
 
-    def test_unknown_source_is_rejected_and_restore_is_exact(self):
+    def test_missing_convolution_is_rejected_and_restore_is_exact(self):
+        class NoConv:
+            def standard_multihead_attention(self, z, weight):
+                return z
+
+        original = NoConv.standard_multihead_attention
+        with self.assertRaisesRegex(ValueError, "convolution"):
+            conv.install(NoConv, fake_framework(False), self.fail)
+        self.assertIs(NoConv.standard_multihead_attention, original)
         original = FakeAttention.standard_multihead_attention
-        with self.assertRaises(ValueError):
-            conv.install(
-                FakeAttention, fake_framework(False), lambda event: None,
-                threshold_bytes=0,
-            )
-        self.assertIs(FakeAttention.standard_multihead_attention, original)
         restore = self.install_fixture(fake_framework(False))
         self.assertIsNot(FakeAttention.standard_multihead_attention, original)
         restore()

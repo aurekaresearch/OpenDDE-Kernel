@@ -1,4 +1,3 @@
-import hashlib,inspect
 import pytest
 torch=pytest.importorskip('torch')
 from opendde_kernel.integrations import cp_bioir_ordered_mean as member
@@ -16,7 +15,6 @@ def bound(monkeypatch):
     class Mean:
         def __call__(self,x,ids,n):return x.clone()
     monkeypatch.setattr(source_ordered_mean,'SourceOrderedMean',Mean)
-    monkeypatch.setattr(member,'EXPECTED',hashlib.sha256(inspect.getsource(Encoder._run_coords).encode()).hexdigest())
     encoder=Encoder().eval();other=Encoder().eval();stats=member.install(encoder)
     return encoder,other,stats
 
@@ -43,8 +41,14 @@ def test_grad_or_training_rejected(bound):
     encoder.train()
     with torch.no_grad(),pytest.raises(ValueError,match='inference'):encoder._run_coords(x,ids,1)
 
-def test_unknown_source_refused():
-    with pytest.raises(ValueError,match='unreviewed'):member.install(Encoder().eval())
+def test_unknown_aggregation_refused():
+    class Unsupported(Encoder):
+        def _run_coords(self, x, index, n, reduction=None):
+            return x
+
+    with pytest.raises(ValueError, match="aggregation"):
+        member.install(Unsupported().eval())
+
 
 def test_duplicate_binding_rejected(bound):
     with pytest.raises(ValueError,match='unbound'):member.install(bound[0])

@@ -26,19 +26,6 @@ from opendde_kernel.integrations.converged_policy import PRO_LONG_SHA, choose_pl
 _PLAN = ContextVar("lifernel_converged_p1_plan", default=None)
 _RUN_LOCK = Lock()
 _CONFORMER_LOCK = Lock()
-_A800_SOURCES = {
-    "opendde/model/triangular/layers.py": "b9e307d700b72f657f48f33000ad22e676b23d85f43d89c9f7173a9fbb4e908a",
-    "opendde/model/modules/primitives.py": "fc59550ca9954dd926b21e28544d8f1f45b5f6bf724da93a59e82ece7d219f16",
-}
-# trainer-split-h200 already skips temporary initialisation before its strict
-# checkpoint load. Do not layer the old consumer's RNG-consuming shortcut on
-# top, or present its uninstalled thread policy as active on this consumer.
-_NATIVE_STARTUP_SOURCES = {
-    "runner/inference.py": "bf2085ad2082e12b9a852fadf12c8b537611e8b911e9695b28a1dce60983c15a",
-    "opendde/model/triangular/layers.py": "d3afa8895267deac2cb47f4fedd4b2823578d18cbe0ae07bb998d86af98a3e05",
-    "opendde/model/modules/primitives.py": "fc59550ca9954dd926b21e28544d8f1f45b5f6bf724da93a59e82ece7d219f16",
-}
-_PARSER_SHA = "8e51d63a9d84a5408490a5344a0da693ca0f302df2e580e9459a79b43b187319"
 _CONFORMER_FIXTURES = {
     ((12, 0), PRO_LONG_SHA): "2025.09.6",
     ((9, 0), "454e7653876ee235e85b3565ce58c8e97834b333da7949bcd49d1f45a92137cd"): "2025.09.6",
@@ -113,7 +100,7 @@ def resolve(argv, environ, torch, consumer):
         from opendde_kernel.integrations.converged_sm90 import verify_consumer
 
         try:
-            valid = metadata.version("bionemo-ir") == "0.2.1" and verify_consumer(consumer)
+            valid = metadata.version("bionemo-ir") == "0.2.1" and verify_consumer()
         except metadata.PackageNotFoundError:
             valid = False
         if not valid:
@@ -149,16 +136,11 @@ def _restore_attributes(owner, names):
                 setattr(owner, name, previous)
 
 
-def _install_startup(runner_class, consumer):
+def _install_startup(runner_class):
     from opendde_kernel.integrations.checkpoint_initialization import (
         StartupThreadPolicyError, install_strict_checkpoint_runner,
     )
 
-    try:
-        if any(_sha(consumer / name) != expected for name, expected in _A800_SOURCES.items()):
-            return False
-    except OSError:
-        return False
     if hasattr(runner_class, "init_model") or getattr(runner_class, "_opendde_strict_init_installed", False):
         return False
     try:
@@ -169,13 +151,13 @@ def _install_startup(runner_class, consumer):
     return True
 
 
-def _has_native_startup(consumer):
-    """Recognize the reviewed consumer; leave its init/load behaviour intact."""
-    try:
-        return all(_sha(consumer / name) == expected
-                   for name, expected in _NATIVE_STARTUP_SOURCES.items())
-    except OSError:
-        return False
+def _has_native_startup(runner_class):
+    """Avoid wrapping a runner that already skips initialization on strict load."""
+    initialize = runner_class.__init__
+    code = getattr(initialize, "__code__", None)
+    return (code is not None and "skip_weight_init" in code.co_names
+            and "load_strict" in code.co_names and "load_checkpoint" in code.co_names
+            and callable(initialize.__globals__.get("skip_weight_init")))
 
 
 def _install_sm90_predict(runner_class):
@@ -241,8 +223,8 @@ def _install_conformer(runner_class, requested_seed, rdkit_version):
     from opendde.data.inference import json_parser
     from rdkit import rdBase
 
-    if rdBase.rdkitVersion != rdkit_version or _sha(json_parser.__file__) != _PARSER_SHA:
-        raise RuntimeError("7ait conformer control requires the reviewed RDKit and consumer")
+    if rdBase.rdkitVersion != rdkit_version:
+        raise RuntimeError("7ait conformer control requires the selected RDKit version")
     original_parse = json_parser.smiles_to_atom_info
     original_job = runner_class.predict_job
     if original_parse.__closure__ is not None or "AllChem" not in original_parse.__code__.co_names:
@@ -308,9 +290,9 @@ def run():
         with ExitStack() as scope:
             scope.enter_context(_restore_attributes(runner_class, (*_STARTUP_ATTRS, "predict", "predict_job")))
             if plan.route == "sm80-startup":
-                if _has_native_startup(consumer):
+                if _has_native_startup(runner_class):
                     plan = replace(plan, route="sm80-native-startup")
-                elif not _install_startup(runner_class, consumer):
+                elif not _install_startup(runner_class):
                     plan = replace(plan, route="sm80-startup-declined")
             if plan.route == "sm90-medium":
                 _install_sm90_predict(runner_class)

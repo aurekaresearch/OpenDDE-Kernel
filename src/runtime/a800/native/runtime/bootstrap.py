@@ -22,11 +22,11 @@ def child_command(cp, arguments, spec_path, bootstrap):
     require(type(cp) is int and cp == 1, 'adapter160 is single-device only')
     return [sys.executable, '-S', '-s', '-B', str(bootstrap), str(spec_path), 'worker', *arguments]
 
-def validate_runtime(versions, system, machine, implementation, py):
+def validate_runtime(versions, system, machine, implementation, py, opendde_version):
     require(system.startswith('linux') and machine == 'x86_64'
             and implementation == 'CPython' and tuple(py) == (3, 13),
             'pinned adapter requires qualified Linux x86_64 CPython 3.13')
-    for name, expected in {'opendde':'2.0.0', 'torch':'2.12.1+cu130', 'triton':'3.7.1'}.items():
+    for name, expected in {'opendde':opendde_version, 'torch':'2.12.1+cu130', 'triton':'3.7.1'}.items():
         require(versions.get(name) == expected, 'pinned adapter dependency mismatch: ' + name)
 
 def main():
@@ -88,7 +88,8 @@ def main():
                         pins[t.id]=ast.literal_eval(a.value)
         require(pins=={'__version__':'2.12.1+cu130','cuda':'13.0'},'Torch CUDA build mismatch')
         versions['torch']=pins['__version__']
-    validate_runtime(versions, sys.platform, platform.machine(), platform.python_implementation(), sys.version_info[:2])
+    validate_runtime(versions, sys.platform, platform.machine(), platform.python_implementation(),
+                     sys.version_info[:2], spec['opendde_version'])
     require(mode in ('launcher', 'worker'), 'unknown bootstrap mode')
     if mode == 'worker':
         sys.argv = ['opendde_kernel.runtime.owned_worker', *sys.argv[3:]]

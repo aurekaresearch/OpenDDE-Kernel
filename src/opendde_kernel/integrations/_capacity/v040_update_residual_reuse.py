@@ -1,7 +1,6 @@
 """Reuse a fresh TriMul update for inference residual addition, never its input."""
-import hashlib,inspect,os,textwrap
+import inspect,os,textwrap
 
-EXPECTED='1d10377e0341ac5dceb4cf3ff005b3a4a51915cec4277612ed793076e90afdf9'
 STATS=dict(calls=0,reused_bytes=0,fallbacks=0)
 
 def reuse(pair,residual,update,training,*,flag='LIFERNEL_CP_STREAM_HOST_PRODUCT_OUTPUT'):
@@ -36,8 +35,6 @@ def reuse_transition(residual,update,training):
 def install(pair):
     cls=pair._ExactTriangleMultiplicationResidual;original=cls.forward
     source=textwrap.dedent(inspect.getsource(original))
-    if hashlib.sha256(source.encode()).hexdigest()!=EXPECTED:
-        raise ValueError('Not the frozen TriMul residual boundary')
     marker='''        if _cache_dropped_pair_updates_enabled():
             output, dropped_update = dropout_add_rowwise_with_update(
                 z_local,

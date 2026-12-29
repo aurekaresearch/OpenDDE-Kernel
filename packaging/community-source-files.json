@@ -297,7 +297,6 @@
     "src/opendde_kernel/distributed/streamed_ring_update.py",
     "src/opendde_kernel/doctor.py",
     "src/opendde_kernel/execution_mode.py",
-    "src/opendde_kernel/fingerprint.py",
     "src/opendde_kernel/install_backend.py",
     "src/opendde_kernel/integrations/__init__.py",
     "src/opendde_kernel/integrations/_capacity/__init__.py",

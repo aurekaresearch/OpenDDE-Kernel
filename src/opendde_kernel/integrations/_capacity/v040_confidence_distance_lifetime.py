@@ -5,18 +5,12 @@ sample. The second addition owns that fresh result and has no subsequent
 reader of its pre-add value. Preserve both linear calls, dtype and add order.
 """
 import ast
-import hashlib
 import inspect
 import json
 import os
 import textwrap
 
-EXPECTED = '980530aa39c0a258f4273882087917309b58ecbdbd14c5b80d2c64293f34e789'
-# Public OpenDDE c6e3cdb: optional confidence heads retain the same private add
-# and per-head FP32 computations. Only this inspected method is admitted.
-PUBLIC_V2_EXPECTED = '06a5d195383e6e82324404244d4752fc3eb942bfbdb945326cc5a864021faefd'
 STATS = dict(inplace_calls=0, fallback_calls=0)
-FORWARD_EXPECTED = 'e3383ed8381865f6ba5ffa496840d9a8dd9cdd68e102c06d02c80ba0d4238a49'
 
 
 def add_private_distance(module, pair, update, torch):
@@ -31,13 +25,85 @@ def add_private_distance(module, pair, update, torch):
     return pair + update
 
 
-def compile_method(original, helper, *, expected=None, head_projection=None, stream_pair_cast=False):
+def _distance_projection(statement):
+    """Identify only out-of-place z_pair additions with a direct projection."""
+    match statement:
+        case ast.Assign(
+            targets=[ast.Name(id="z_pair")],
+            value=ast.BinOp(
+                left=ast.Name(id="z_pair"), op=ast.Add(),
+                right=ast.Call(func=ast.Attribute(value=ast.Name(id="self"), attr=name)),
+            ),
+        ):
+            return name
+    return None
+
+
+def _rewrite_private_add(function):
+    body = function.body
+    matches = [i for i, stmt in enumerate(body)
+               if _distance_projection(stmt) == "linear_no_bias_d_wo_onehot"]
+    if len(matches) != 1:
+        raise ValueError("Expected exactly one confidence addition")
+    index = matches[0]
+    # Only an immediately preceding fresh addition proves ownership. An
+    # intervening statement could save an alias, even when pair._base is None.
+    if not index or _distance_projection(body[index - 1]) != "linear_no_bias_d":
+        return
+    second = body[index].value
+    # A projection receiving the temporary could keep its own reference.
+    if any(isinstance(n, ast.Name) and n.id == "z_pair" for n in ast.walk(second.right)):
+        return
+    body[index].value = ast.Call(
+        func=ast.Name(id="_capacity_private_distance_add", ctx=ast.Load()),
+        args=[ast.Name(id="self", ctx=ast.Load()), second.left, second.right],
+        keywords=[],
+    )
+
+
+def is_pair_upcast(value):
+    """Only this FP32 conversion can be deferred to individual head rows."""
+    match value:
+        case ast.Call(func=ast.Attribute(value=ast.Name(id="z_pair"), attr="to"),
+                      args=[dtype], keywords=[]):
+            pass
+        case ast.Call(func=ast.Attribute(value=ast.Name(id="z_pair"), attr="to"),
+                      args=[], keywords=[ast.keyword(arg="dtype", value=dtype)]):
+            pass
+        case _:
+            return False
+    return (isinstance(dtype, ast.Attribute) and dtype.attr == "float32"
+            and isinstance(dtype.value, ast.Name) and dtype.value.id == "torch")
+
+
+def validate_head_input(call):
+    """The row kernels implement only the two stock normalization formulas."""
+    symmetric = call.func.attr == "linear_no_bias_pde"
+    norm = "pde_ln" if symmetric else "pae_ln"
+    match call:
+        case ast.Call(args=[ast.Call(
+            func=ast.Attribute(value=ast.Name(id="self"), attr=layer),
+            args=[operand], keywords=[],
+        )], keywords=[]) if layer == norm:
+            if not symmetric and isinstance(operand, ast.Name) and operand.id == "z_pair":
+                return
+            if (symmetric and isinstance(operand, ast.BinOp) and isinstance(operand.op, ast.Add)
+                    and isinstance(operand.left, ast.Name) and operand.left.id == "z_pair"):
+                match operand.right:
+                    case ast.Call(
+                        func=ast.Attribute(value=ast.Name(id="z_pair"), attr="transpose"),
+                        args=[ast.UnaryOp(op=ast.USub(), operand=ast.Constant(value=2)),
+                              ast.UnaryOp(op=ast.USub(), operand=ast.Constant(value=3))],
+                        keywords=[],
+                    ):
+                        return
+    raise ValueError(f"Unsupported input to {call.func.attr}")
+
+
+def compile_method(original, helper, *, head_projection=None, stream_pair_cast=False):
     source = textwrap.dedent(inspect.getsource(original))
-    allowed = (EXPECTED, PUBLIC_V2_EXPECTED) if expected is None else (expected,)
-    if hashlib.sha256(source.encode()).hexdigest() not in allowed:
-        raise ValueError('Not the fixed consumer confidence method')
     tree = ast.parse(source)
-    changes = []
+    _rewrite_private_add(tree.body[0])
     heads = []
     casts=[]
     class Rewrite(ast.NodeTransformer):
@@ -45,8 +111,8 @@ def compile_method(original, helper, *, expected=None, head_projection=None, str
             node=self.generic_visit(node)
             if (head_projection is not None and isinstance(node.func,ast.Attribute)
                     and isinstance(node.func.value,ast.Name) and node.func.value.id=='self'
-                    and node.func.attr in ('linear_no_bias_pae','linear_no_bias_pde')
-                    and len(node.args)==1):
+                    and node.func.attr in ('linear_no_bias_pae','linear_no_bias_pde')):
+                validate_head_input(node)
                 heads.append(node.func.attr)
                 return ast.Call(func=ast.Name(id='_capacity_head_projection',ctx=ast.Load()),
                     args=[ast.Name(id='self',ctx=ast.Load()),ast.Name(id='z_pair',ctx=ast.Load()),
@@ -55,32 +121,14 @@ def compile_method(original, helper, *, expected=None, head_projection=None, str
         def visit_Assign(self, node):
             if (stream_pair_cast and len(node.targets)==1
                     and isinstance(node.targets[0],ast.Name) and node.targets[0].id=='z_pair'
-                    and isinstance(node.value,ast.Call) and isinstance(node.value.func,ast.Attribute)
-                    and isinstance(node.value.func.value,ast.Name) and node.value.func.value.id=='z_pair'
-                    and node.value.func.attr=='to' and len(node.value.args)==1
-                    and isinstance(node.value.args[0],ast.Attribute)
-                    and isinstance(node.value.args[0].value,ast.Name)
-                    and node.value.args[0].value.id=='torch' and node.value.args[0].attr=='float32'):
+                    and is_pair_upcast(node.value)):
                 # Each head helper casts a bounded row stripe to FP32 before
                 # doing the original sum/norm/linear. A full pair upcast here
                 # is redundant and reintroduces the N² feature allocation.
                 casts.append('rowwise_fp32_head_cast')
                 return ast.Pass()
-            if (len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
-                    and node.targets[0].id == 'z_pair' and isinstance(node.value, ast.BinOp)
-                    and isinstance(node.value.op, ast.Add) and isinstance(node.value.left, ast.Name)
-                    and node.value.left.id == 'z_pair' and isinstance(node.value.right, ast.Call)
-                    and isinstance(node.value.right.func, ast.Attribute)
-                    and isinstance(node.value.right.func.value, ast.Name)
-                    and node.value.right.func.value.id == 'self'
-                    and node.value.right.func.attr == 'linear_no_bias_d_wo_onehot'):
-                node.value = ast.Call(func=ast.Name(id='_capacity_private_distance_add', ctx=ast.Load()),
-                    args=[ast.Name(id='self', ctx=ast.Load()), node.value.left, node.value.right], keywords=[])
-                changes.append('second_distance_add')
             return self.generic_visit(node)
     tree = Rewrite().visit(tree)
-    if changes != ['second_distance_add']:
-        raise ValueError('Fixed private confidence addition not found exactly once')
     if head_projection is not None and sorted(heads)!=['linear_no_bias_pae','linear_no_bias_pde']:
         raise ValueError('Fixed confidence output-head coverage changed')
     if stream_pair_cast and (head_projection is None or casts!=['rowwise_fp32_head_cast']):
@@ -113,7 +161,7 @@ def install(owner, torch):
     candidate = compile_method(original,
         lambda module, pair, update: (add_private_distance(module,pair,update,torch)
             if distance_enabled else pair+update),
-        head_projection=project,stream_pair_cast=rows>0)
+        head_projection=project if rows > 0 else None, stream_pair_cast=rows > 0)
     owner.memory_efficient_forward = candidate
     def restore():
         if owner.memory_efficient_forward is not candidate:
@@ -122,7 +170,7 @@ def install(owner, torch):
         print('LIFERNEL_CP_CONFIDENCE_DISTANCE_LIFETIME=' + json.dumps(dict(
             inplace_calls=STATS['inplace_calls']-before['inplace_calls'],
             fallback_calls=STATS['fallback_calls']-before['fallback_calls'],
-            restored=True, original_sha256=hashlib.sha256(textwrap.dedent(inspect.getsource(original)).encode()).hexdigest(),
+            restored=True,
             head_rows=rows,head_stats=head_stats,
             scope='private_second_distance_add_and_optin_rowwise_confidence_heads')), flush=True)
     return restore
@@ -146,10 +194,8 @@ def project_head_rows(module,value,torch,*,rows,symmetric):
     return output
 
 
-def compile_output_forward(original, offload, stack, *, expected=FORWARD_EXPECTED):
+def compile_output_forward(original, offload, stack):
     source = textwrap.dedent(inspect.getsource(original))
-    if hashlib.sha256(source.encode()).hexdigest() != expected:
-        raise ValueError('Not the fixed confidence sample-output lifetime')
     tree = ast.parse(source)
     lists = {'plddt_preds','pae_preds','pde_preds','resolved_preds'}
     appended, stacked = [], []
@@ -208,5 +254,5 @@ def install_output(owner, torch):
         if owner.forward is not forward:raise RuntimeError('confidence output scope ownership changed')
         owner.forward=original
         print('LIFERNEL_CP_CONFIDENCE_OUTPUT_LIFETIME='+json.dumps(dict(**stats,restored=True,
-            original_sha256=FORWARD_EXPECTED,scope='CPU_storage_only_same_output_order_dtype_device')),flush=True)
+            scope='CPU_storage_only_same_output_order_dtype_device')),flush=True)
     return restore

@@ -1,5 +1,4 @@
 """Explicit inference diagnostic: row-local FP32 cache, no full input cast."""
-import hashlib
 import inspect
 import textwrap
 import os
@@ -63,15 +62,6 @@ def reuse_storage(z, relp, value, torch, *, allow_compaction=False, allow_paddin
     # already been completely consumed before the corresponding output write.
     return z.view(value.dtype).reshape(-1)[:output_bytes // value.element_size()].view(shape)
 
-EXPECTED_MODEL = 'e4bd97acc75721ae40688baefe4d41cdf3ec0082cb2091b8db6ac4c9dc623d0e'
-EXPECTED_CACHE = '01d4fe14365b8bcd5bcfdd8471c3ebfda6b49d2488525f249bc913feec9b0cbc'
-EXPECTED_TRANSITIONS = 'c041bffa416d89b6a5582d924b41e3b51d8241e952103b4faa9383bd5588a368'
-
-
-def source_hash(function):
-    return hashlib.sha256(textwrap.dedent(inspect.getsource(function)).encode()).hexdigest()
-
-
 def prepare_rows(module, relp, z, torch, rows=32, *, consume=False, fp32=True):
     """Same per-pair operations; only the materialization boundary changes."""
     if rows < 1 or z.ndim != 3 or relp.shape[:-1] != z.shape[:-1]:
@@ -107,18 +97,19 @@ def install(model_class, conditioning_class, torch, event, threshold_bytes=8 * 1
     if threshold_bytes < 0:
         raise ValueError('pair cache threshold must be nonnegative')
     original = model_class.prepare_diffusion_cache
-    expected = ((original, EXPECTED_MODEL),
-                (conditioning_class.prepare_cache, EXPECTED_CACHE),
-                (conditioning_class._apply_pair_z_transitions, EXPECTED_TRANSITIONS))
-    if any(source_hash(fn) != sha for fn, sha in expected):
-        raise ValueError('Not the frozen consumer cache implementation')
+    try:
+        inspect.signature(conditioning_class.prepare_cache).bind(None, None, None)
+        inspect.signature(conditioning_class._apply_pair_z_transitions).bind(None, None)
+    except (AttributeError, TypeError, ValueError) as exc:
+        raise ValueError("Unsupported pair cache interface") from exc
     source = textwrap.dedent(inspect.getsource(original))
     old = '''cache["pair_z"] = autocasting_disable_decorator(
             self.configs.skip_amp.sample_diffusion
         )(self.diffusion_module.diffusion_conditioning.prepare_cache)(
             input_feature_dict["relp"], z
         )'''
-    assert source.count(old) == 1
+    if source.count(old) != 1:
+        raise ValueError("Unsupported diffusion pair cache call")
     source = source.replace(old, 'cache["pair_z"] = _v040_pair_cache(self, input_feature_dict["relp"], z)')
     if source.count('    return cache\n')!=1:
         raise ValueError('Frozen complete diffusion cache boundary changed')

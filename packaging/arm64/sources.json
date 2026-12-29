@@ -18,6 +18,5 @@
     "csrc/common/cutlass_ldmatrix.cuh",
     "csrc/fusion/bf16_divide_guard.cuh",
     "csrc/fusion/bf16_divide_interval.cuh"
-  ],
-  "source_sha256": "b8547570c10ac81447012f26bb557a59a00ace40235c85e226fe0578acd2615b"
+  ]
 }

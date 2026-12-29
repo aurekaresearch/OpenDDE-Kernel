@@ -13,7 +13,7 @@ from . import parallel
 from .native_dispatch import choose, host_compatible
 from a800.native.runtime import device
 from a800.native.runtime.cli import CHECKPOINT, check_files, command375
-from a800.native.runtime.request import Request, require, sha
+from a800.native.runtime.request import Request, require, require_opendde, sha
 
 TARGETS = (80, 90, 100, 120)
 
@@ -97,9 +97,7 @@ def predict(req, ck, dest, args, sm):
             "OpenDDE Kernel portable ignores OPEN_DDE_KERNEL_CACHE_DIR", file=sys.stderr
         )
     os.environ["OPENDDE_KERNEL"] = "0"
-    from importlib.metadata import version
-
-    require(version("opendde") == "2.0.0", "OpenDDE 2.0.0 required")
+    require_opendde()
     import torch
 
     require(

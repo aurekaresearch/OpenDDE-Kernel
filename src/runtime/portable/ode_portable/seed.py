@@ -4,7 +4,6 @@ import os
 import sys
 import threading
 from contextlib import contextmanager
-from hashlib import sha256
 from pathlib import Path
 from types import FunctionType, SimpleNamespace
 
@@ -43,27 +42,9 @@ def _check(runner, seed, torch):
             )
             and seed.torch is torch
             and torch.__path__ == [str(root)]
-            and all(
-                sha256(path.read_bytes()).hexdigest() == digest
-                for path, digest in (
-                    (
-                        Path(runner.__file__),
-                        "5f61b47ac2da035607bcdc0aba415aab3d45e15a154b26edf9f7f6f17f017492",
-                    ),
-                    (
-                        Path(seed.__file__),
-                        "bf0f7e43977b281ce727ebd4967fc0c6782f3a0733fabe6b9811dd0d451d1703",
-                    ),
-                    (
-                        root / "__init__.py",
-                        "d9dfff4b75d46e4c75572200a3466b70231d05b0318e38ac1bd121789165fb49",
-                    ),
-                    (
-                        root / "_inductor" / "config.py",
-                        "1334d3ff79a793b93da405f9ea63a9eeaa14eeafdb8455bd2e3f63c1c4e5dc1c",
-                    ),
-                )
-            )
+            and "use_deterministic_algorithms" in seed.seed_everything.__code__.co_names
+            and callable(getattr(torch._C, "_get_deterministic_algorithms", None))
+            and callable(getattr(torch._C, "_get_deterministic_algorithms_warn_only", None))
         )
     except (AttributeError, OSError, TypeError):
         return False

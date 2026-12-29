@@ -12,7 +12,7 @@ def _expand_consuming(original,model,values):
 
 
 def install(model_class,torch):
-    """Wrap semantic entry points after source-pinned capacity installation."""
+    """Wrap semantic entry points after capacity hook installation."""
     import torch.distributed as dist
     rank=dist.get_rank() if dist.is_initialized() else 0
     def emit(stage,event,**extra):

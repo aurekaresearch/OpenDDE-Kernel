@@ -1,7 +1,5 @@
 """Drop consumed structural RelP only after cached inference sampling returns."""
-import hashlib
 import inspect
-import textwrap
 import os
 
 
@@ -25,11 +23,14 @@ def release_sampling_caches(model, torch, event):
                allocated_after=after))
     print(f"LIFERNEL_CP_SAMPLING_CACHE_RELEASE before={before} after={after}", flush=True)
 
-EXPECTED = {
-    'run_sample_diffusion_stage': '83ead98703fc60eeb11af4c40a67322688eca6d28ce5e24c43b46b18c754ae0f',
-    'select_pair_output_branch': '179e171af5018c9440d6ee0e367d7b3d524fdd1eecc82bcb0c5f6f56ced33c64',
-    'finish_predictions': 'd8a42637b187948d59022a45f813c979c524f2d848d2090108d621ffb06641d0',
-}
+def validate_sampling(model_class):
+    for name in ("run_sample_diffusion_stage", "select_pair_output_branch", "finish_predictions"):
+        if not callable(getattr(model_class, name, None)):
+            raise ValueError(f"Missing inference stage: {name}")
+    parameters = inspect.signature(model_class.run_sample_diffusion_stage).parameters
+    if not any(p.kind == p.VAR_KEYWORD for p in parameters.values()):
+        if not {"input_feature_dict", "cache"} <= parameters.keys():
+            raise ValueError("Sampling requires input_feature_dict and cache")
 
 
 def release_features(model, features, cache, torch, event, threshold_bytes):
@@ -49,10 +50,7 @@ def release_features(model, features, cache, torch, event, threshold_bytes):
 
 
 def install(model_class, torch, event, threshold_bytes=4 * 1024**3):
-    for name, expected in EXPECTED.items():
-        source = textwrap.dedent(inspect.getsource(getattr(model_class, name)))
-        if hashlib.sha256(source.encode()).hexdigest() != expected:
-            raise ValueError('Not the frozen consumer sampling/confidence boundary')
+    validate_sampling(model_class)
     original = model_class.run_sample_diffusion_stage
 
     def sample(self, **kwargs):

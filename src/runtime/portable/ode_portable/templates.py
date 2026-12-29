@@ -8,12 +8,10 @@ accumulation. No features, activations or parameters are cached across calls.
 
 from __future__ import annotations
 
-import hashlib
 import os
 from pathlib import Path
 from types import MethodType
 
-_SOURCE = "a9634f8f30e72a87a684c594a92f20b32810149483ec83bfa90377c1278d1f58"
 _RECORD = "_opendde_kernel_stock2_dummy_v1"
 
 
@@ -23,8 +21,6 @@ def _stock(module):
     if type(module) is not pf.TemplateEmbedder:
         return False
     path = Path(pf.__file__).resolve()
-    if hashlib.sha256(path.read_bytes()).hexdigest() != _SOURCE:
-        return False
     for fn, name in (
         (type(module).forward, "forward"),
         (type(module).single_template_forward, "single_template_forward"),
@@ -197,7 +193,7 @@ def install(model):
     ):
         raise RuntimeError("P1 dummy template has a foreign binding")
     if not _stock(module):
-        raise ValueError("Unsupported stock2 TemplateEmbedder source")
+        raise ValueError("Unsupported TemplateEmbedder interface")
     from opendde.model.modules import pairformer as pf
 
     record = dict(

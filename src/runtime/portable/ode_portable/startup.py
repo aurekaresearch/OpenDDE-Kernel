@@ -1,4 +1,4 @@
-"""Private, single-job initialization for the strict OpenDDE 2.0 consumer."""
+"""Private, single-job initialization for the OpenDDE 2.x consumer."""
 
 import hashlib
 import io
@@ -7,11 +7,6 @@ import threading
 from contextlib import ExitStack, contextmanager
 from collections.abc import Mapping
 from pathlib import Path
-
-
-
-def pinned(module, digest):
-    return hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest() == digest
 
 
 @contextmanager
@@ -28,17 +23,9 @@ def linear_init(strict):
     if not (
         strict
         and owner is threading.main_thread()
-        and pinned(
-            inference,
-            "5f61b47ac2da035607bcdc0aba415aab3d45e15a154b26edf9f7f6f17f017492",
-        )
-        and pinned(
-            layers, "c95ca89a3afdebd4ff85d14dc440c23ecc3803bb57810149d59444a012b68899"
-        )
-        and pinned(
-            primitives,
-            "0b8da2e65f78389f57cd818a7deb5474fe64816822434d929a01798cb179bd63",
-        )
+        and callable(getattr(layers, "skip_weight_init", None))
+        and getattr(inference, "skip_weight_init", None) is layers.skip_weight_init
+        and hasattr(layers, "_SKIP_TRUNC_NORMAL_INIT")
         and all(
             "reset_parameters" not in vars(cls) and cls.reset_parameters is reset
             for cls in classes
@@ -340,12 +327,11 @@ def catalog_scope(loader):
     from opendde.data import utils
     from opendde.data.core import ccd
 
-    load = ccd.biotite_load_ccd_cif
+    load = getattr(ccd, "biotite_load_ccd_cif", None)
     if (
-        not pinned(
-            ccd, "776dd3b331af03d9fcbc7e89a3b3395f567cdf7ebb7e29cdd8eaf3bc836003dc"
-        )
-        or utils.biotite_load_ccd_cif is not load
+        not callable(getattr(load, "cache_info", None))
+        or not hasattr(ccd, "_ccd_rdkit_mols")
+        or getattr(utils, "biotite_load_ccd_cif", None) is not load
         or ccd._ccd_rdkit_mols
         or load.cache_info().currsize
     ):

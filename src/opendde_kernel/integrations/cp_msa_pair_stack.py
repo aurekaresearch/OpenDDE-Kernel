@@ -1,11 +1,9 @@
 """Opt-in persistent row ownership for the fixed consumer's MSA pair blocks."""
-import hashlib
 import inspect
 import os
-from pathlib import Path
+from functools import wraps
 from types import MethodType
 
-EXPECTED_CONSUMER='a9634f8f30e72a87a684c594a92f20b32810149483ec83bfa90377c1278d1f58'
 STATS=dict(installed=0,calls=0,fallbacks=0,shapes={})
 
 def requested():
@@ -16,15 +14,18 @@ def requested():
 
 def install(adapter,model,topology,coordinates):
     if not requested():return 0
+    from .opendde_stage2_pairformer import _forward_contract
+    from .consumer_contract import SemanticContractError
     found=[];seen=set()
     for parent in model.modules():
         if type(parent).__name__!='MSABlock':continue
         block=getattr(parent,'pair_stack',None)
         if block is None or type(block).__name__!='PairformerBlock' or block.c_s!=0:
             raise RuntimeError('MSA pair-stack contract differs from fixed consumer')
-        path=inspect.getsourcefile(type(block))
-        if path is None or hashlib.sha256(Path(path).read_bytes()).hexdigest()!=EXPECTED_CONSUMER:
-            raise RuntimeError('MSA pair-stack consumer source differs')
+        try:
+            _forward_contract(type(block).forward)
+        except (AttributeError, SemanticContractError) as exc:
+            raise RuntimeError("Unsupported MSA pair-stack interface") from exc
         if id(block) not in seen:seen.add(id(block));found.append(block)
     if not found:raise RuntimeError('requested MSA CP rows but no fixed MSABlock found')
     from .cp_owned_pair_cache import selected
@@ -37,24 +38,29 @@ def install(adapter,model,topology,coordinates):
 
 def _patch_one(adapter,block,topology,coordinates):
     original=block.forward
-    def forward(module,s,z,pair_mask,triangle_multiplicative='torch',
-                triangle_attention='torch',chunk_size=None,extra_attn_bias=None):
+    signature = inspect.signature(original)
+
+    @wraps(type(block).forward)
+    def forward(module, *args, **kwargs):
         import torch
         from opendde_kernel._vendor.opendde_foldcp.training_pair_sharding import shard_pair_rows,gather_replicated_pair_rows
         from opendde_kernel._vendor.opendde_foldcp.pairformer import prime_trivial_mask_cache
         group,rank,world=coordinates(topology)
         from .cp_owned_pair_cache import ownership,mark
+        call = signature.bind(*args, **kwargs)
+        call.apply_defaults()
+        params = call.arguments
+        s, z, pair_mask = params["s"], params["z"], params["pair_mask"]
         owned=ownership(z)
         n=(int(z.shape[-3]) if z.ndim>=3 else 0) if owned is None else owned.n
         local=(n+world-1)//world
         eligible=(world>1 and n>0 and (world-1)*local<n and s is None
             and z.ndim==3 and (z.shape[0]==z.shape[1] or owned is not None) and z.is_cuda
             and not module.training and not torch.is_grad_enabled()
-            and not z.requires_grad and extra_attn_bias is None)
+            and not z.requires_grad and params["extra_attn_bias"] is None)
         if not eligible:
             STATS['fallbacks']+=1
-            return original(s,z,pair_mask,triangle_multiplicative=triangle_multiplicative,
-                triangle_attention=triangle_attention,chunk_size=chunk_size,extra_attn_bias=extra_attn_bias)
+            return original(*args, **kwargs)
         if owned is None:
             rows,spec=shard_pair_rows(z,row_dim=-3,group=group)
         else:
@@ -66,8 +72,9 @@ def _patch_one(adapter,block,topology,coordinates):
         prime_trivial_mask_cache(mask,mask_rows)
         single,updated=adapter._block_forward(module,s,rows,pair_mask_local=mask_rows,
             pair_mask_full=mask,pair_spec=spec,cp_group=group,
-            triangle_multiplicative=triangle_multiplicative,triangle_attention=triangle_attention,
-            chunk_size=chunk_size,extra_attn_bias=None)
+            triangle_multiplicative=params["triangle_multiplicative"],
+            triangle_attention=params["triangle_attention"],
+            chunk_size=params["chunk_size"],extra_attn_bias=None)
         result=(mark(updated[:owned.length].contiguous(),owned) if owned is not None else
                 gather_replicated_pair_rows(updated,spec,row_dim=-3,group=group))
         STATS['calls']+=1;key=f'N{n}:C{z.shape[-1]}:P{world}'
@@ -97,7 +104,6 @@ def weighted_average_rows(module,m,z,spec):
 
 
 def outer_product_rows(module,m,spec,rows=32):
-    import torch
     normalized=module.layer_norm(m)
     a=module.linear_1(normalized).transpose(-2,-3)
     b=module.linear_2(normalized).transpose(-2,-3)

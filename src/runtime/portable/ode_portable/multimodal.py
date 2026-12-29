@@ -1,10 +1,10 @@
 """Full-modality (protein, RNA, DNA, ligand, PTM) hybrid native inference runtime.
 
-Eligible single jobs run from input through output in C++. Other jobs use stock OpenDDE 2.0.0 InferenceFeaturizer for chemistry/CCD/RDKit/nucleic-acid
+Eligible single jobs run from input through output in C++. Other jobs use stock OpenDDE 2.x InferenceFeaturizer for chemistry/CCD/RDKit/nucleic-acid
 feature construction, execute the compiled C++/CUDA native engine extensions
 (mm_small.so, mm_medium.so, mm_large.so via Python-ABI-independent TORCH_LIBRARY)
 inside an isolated single-GPU child process with resident weights, and return
-raw prediction tensors to stock OpenDDE 2.0.0 finish_predictions + DataDumper.
+raw prediction tensors to stock OpenDDE 2.x finish_predictions + DataDumper.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from typing import Any
 
 from a800.native.runtime import device as cuda_device
 from a800.native.runtime.cli import CHECKPOINT
-from a800.native.runtime.request import msa_digest, require, sha, unique
+from a800.native.runtime.request import msa_digest, require, require_opendde, sha, unique
 
 MM_EXTENSIONS = ("mm_small.so", "mm_medium.so", "mm_large.so")
 
@@ -479,14 +479,20 @@ def _job_featurize(featurizer):
     from copy import deepcopy
     from opendde.data.inference import featurizer as stock
     from opendde.data.msa import msa_featurizer as msa
-    from .startup import pinned
+    import inspect
 
     original = stock.InferenceFeaturizer.featurize
     if (type(featurizer) is not stock.InferenceFeaturizer or not featurizer.use_msa
+            or "featurize" in vars(featurizer)
             or not isinstance(original, FunctionType) or original.__globals__ is not vars(stock)
-            or stock.InferenceMSAFeaturizer is not msa.InferenceMSAFeaturizer
-            or not pinned(stock, "b8c416fb03803a455dc51dcf53c74286717e5e0a208497aeb774029174917a4c")
-            or not pinned(msa, "75387ee28756458a66419e1270cdb72ac0a56c0a82acafe44bc854ef07b80660")):
+            or original.__closure__ or "InferenceMSAFeaturizer" not in original.__code__.co_names
+            or getattr(stock, "InferenceMSAFeaturizer", None) is not msa.InferenceMSAFeaturizer):
+        return featurizer.featurize
+    try:
+        inspect.signature(original).bind(featurizer, None)
+        inspect.signature(msa.InferenceMSAFeaturizer.make_msa_feature).bind(
+            bioassembly=None, atom_array=None, msa_pair_as_unpair=False, use_rna_msa=False)
+    except (AttributeError, TypeError, ValueError):
         return featurizer.featurize
     cached = None
 
@@ -509,7 +515,9 @@ def _job_featurize(featurizer):
         return result
 
     local = FunctionType(original.__code__, dict(vars(stock),
-        InferenceMSAFeaturizer=SimpleNamespace(make_msa_feature=assemble)), original.__name__)
+        InferenceMSAFeaturizer=SimpleNamespace(make_msa_feature=assemble)),
+        original.__name__, original.__defaults__)
+    local.__kwdefaults__ = original.__kwdefaults__
     return MethodType(local, featurizer)
 
 
@@ -912,9 +920,8 @@ def _worker_main(spec_path: Path) -> None:
             pending = pool.submit(startup.prefetch_assets, os.environ.get("OPENDDE_ROOT_DIR"))
             verified = pool.submit(_checkpoint_digest, ck)
             import torch
-            from importlib.metadata import version
 
-            require(version("opendde") == "2.0.0", "OpenDDE 2.0.0 required for multimodal native inference")
+            require_opendde()
             require(torch.cuda.is_available() and torch.cuda.device_count() == 1, "expected one CUDA device")
             major, minor = torch.cuda.get_device_capability()
             require(major * 10 + minor == expected_sm, "CUDA device changed")
@@ -1073,11 +1080,11 @@ def _run_cpp(base, native_dir, req, state, out, ck, uuid):
         return False
     worker, catalog = payload
     job = req.jobs[0]
-    from importlib.metadata import distribution, version
+    from importlib.metadata import distribution
     from concurrent.futures import ThreadPoolExecutor
     from threading import Event
 
-    require(version("opendde") == "2.0.0", "OpenDDE 2.0.0 required for multimodal native inference")
+    require_opendde()
     _verify_input_hashes(req.input_hashes)
     require(_checkpoint_digest(ck) == CHECKPOINT, "expected public v2 checkpoint")
     site = Path(distribution("torch").locate_file("torch")).resolve().parent

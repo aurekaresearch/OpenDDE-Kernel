@@ -1,5 +1,4 @@
 """CPU-only contracts for the shared P1 candidate; no hardware inferred."""
-from hashlib import sha256
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -190,25 +189,16 @@ class ConvergedPlanTests(unittest.TestCase):
                 raise RuntimeError("sentinel")
         self.assertEqual(vars(owner), {"original": 1})
 
-    def test_native_consumer_startup_requires_all_reviewed_files(self):
-        with TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            expected = {}
-            for name in converged_runner._NATIVE_STARTUP_SOURCES:
-                path = root / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(name)
-                expected[name] = sha256(path.read_bytes()).hexdigest()
-            with patch.object(converged_runner, '_NATIVE_STARTUP_SOURCES', expected):
-                self.assertTrue(converged_runner._has_native_startup(root))
-                for name in expected:
-                    path = root / name
-                    original = path.read_bytes()
-                    path.write_bytes(original + b'changed')
-                    self.assertFalse(converged_runner._has_native_startup(root))
-                    path.write_bytes(original)
-                (root / 'runner/inference.py').unlink()
-                self.assertFalse(converged_runner._has_native_startup(root))
+    def test_native_startup_recognizes_the_runner_hook(self):
+        namespace = {"skip_weight_init": lambda: None}
+        exec("def init(self, configs):\n"
+             "    if configs.load_strict: skip_weight_init()\n"
+             "    self.load_checkpoint()\n", namespace)
+        runner = type("Runner", (), {"__init__": namespace["init"]})
+        self.assertTrue(converged_runner._has_native_startup(runner))
+        namespace.pop("skip_weight_init")
+        self.assertFalse(converged_runner._has_native_startup(runner))
+        self.assertFalse(converged_runner._has_native_startup(object))
 
     def test_native_startup_does_not_install_legacy_initializer(self):
         with TemporaryDirectory() as temporary:

@@ -1,10 +1,6 @@
 """Opt-in owned-row transition using the existing single-GPU member."""
 from contextlib import contextmanager
-import hashlib
 import os
-from pathlib import Path
-
-EXPECTED_SOURCE="312bfa91a2d23e69adbafa0242e9bed8738fab7f9dd6543350b0b65703d45093"
 
 
 def guard(*,cp,n,training,grad,cuda,bf16,autocast,ndim,channels,hidden,fp8):
@@ -20,8 +16,8 @@ class CPOwnedTransitionControl:
     def __init__(self,torch,owner=None,*,int8_modules=()):
         if owner is None:
             from opendde_kernel._vendor.opendde_foldcp import pairformer as owner
-            if hashlib.sha256(Path(owner.__file__).read_bytes()).hexdigest()!=EXPECTED_SOURCE:
-                raise RuntimeError("owned transition CP source differs")
+            if not callable(getattr(owner, "distributed_pair_transition", None)):
+                raise RuntimeError("Missing distributed_pair_transition")
         self.torch,self.owner=torch,owner
         self.calls=self.scopes=self.restored_scopes=0
         self.valid_rows=self.parent_global_rows=0

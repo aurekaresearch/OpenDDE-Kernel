@@ -5,12 +5,10 @@ none of that commit's floating-point aggregation or alias-reuse changes apply.
 """
 from __future__ import annotations
 
-import hashlib
 import inspect
 import weakref
 
 
-_SOURCE_SHA256 = "441cc82e1dcd2d150d356f758bddc517ce907c0584dfdf6afc68991f1ad25921"
 _PATCHED = weakref.WeakSet()
 
 
@@ -50,9 +48,8 @@ def generate_relative_position_rows(features, *, r_max: int, s_max: int, rows: i
     return features
 
 
-def install_relative_position_rows(model, *, threshold_bytes=8 * 2**30, rows=64,
-                                   expected_source_sha256=_SOURCE_SHA256):
-    """Patch only the verified generator; modified consumer methods stay intact."""
+def install_relative_position_rows(model, *, threshold_bytes=8 * 2**30, rows=64):
+    """Patch compatible class methods and preserve instance overrides."""
     if threshold_bytes < 0 or rows <= 0:
         raise ValueError("Expected a nonnegative threshold and positive row tile")
     if not callable(getattr(model, "modules", None)):
@@ -64,11 +61,11 @@ def install_relative_position_rows(model, *, threshold_bytes=8 * 2**30, rows=64,
                 or hasattr(module, "_opendde_original_generate_relp")):
             continue
         original = module.generate_relp
-        try:
-            source = inspect.getsource(original).strip()
-        except (OSError, TypeError):
+        if "generate_relp" in vars(module):
             continue
-        if hashlib.sha256(source.encode()).hexdigest() != expected_source_sha256:
+        try:
+            inspect.signature(original).bind(None)
+        except (TypeError, ValueError):
             continue
         r_max, s_max = module.r_max, module.s_max
 

@@ -1,8 +1,5 @@
 """Diagnostic-only compact storage for exact 0/1 relative-position features."""
-import hashlib
 import inspect
-
-EXPECTED = 'b90bc9b93fa14ea0fa87cc37836169f2e8c3cf2ed80d6cb634ae6de3a0d46f0b'
 
 
 def rewrite(source):
@@ -22,8 +19,6 @@ def rewrite(source):
 def install(module, event):
     original = module.generate_relative_position_rows
     source = inspect.getsource(original)
-    if hashlib.sha256(source.encode()).hexdigest() != EXPECTED:
-        raise ValueError('Not the frozen D relative-position generator')
     changed = rewrite(source)
     namespace = dict(original.__globals__)
     exec(compile(changed, '<v040-compact-relp-candidate>', 'exec'), namespace)
@@ -40,5 +35,4 @@ def install(module, event):
         assert module.generate_relative_position_rows is generate
         module.generate_relative_position_rows = original
 
-    return restore, dict(original_sha256=hashlib.sha256(source.encode()).hexdigest(),
-                         candidate_sha256=hashlib.sha256(changed.encode()).hexdigest())
+    return restore, dict(compact_storage=True)

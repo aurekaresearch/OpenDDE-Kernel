@@ -4,9 +4,7 @@ No import of Torch, OpenDDE or opendde_kernel in this module. No error retries.
 from __future__ import annotations
 import hashlib
 import json
-import os
 from pathlib import Path, PurePosixPath
-import shutil
 import stat
 import subprocess
 import sys
@@ -172,7 +170,9 @@ class Prepared:
                     '--trimul_kernel', 'torch', '--triatt_kernel', 'torch',
                     '--load_checkpoint_path', str(ck)]
             self.spec = root/'spec.json'
+            from .request import require_opendde
             body = dict(overlay=str(self.overlay), members=members,
+                        opendde_version=require_opendde(),
                         dependency_paths=dependency_paths(paths), executable=sys.executable,
                         prefix=sys.prefix, exec_prefix=sys.exec_prefix, arguments=args,
                         wheel_sha256=WHEEL_SHA256,

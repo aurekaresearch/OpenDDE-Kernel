@@ -5,8 +5,6 @@ admits only the frozen consumer's structural-refiner call chain, whose input
 is replaced by its return value. Training and unknown callers retain the
 ordinary allocating gather. No parameter or reduction arithmetic changes.
 """
-import ast
-import hashlib
 import inspect
 import os
 import sys
@@ -15,10 +13,6 @@ from types import MethodType
 from contextvars import ContextVar
 from functools import wraps
 
-EXPECTED = {
-    'run_structural_token_refiner': 'd25e364e1ef351b26ba4b3191b67eb6840babc8602733519fdf5833eda9361fa',
-    'expand_to_structural_tokens': 'ac29c42198f362d4150829598ba4953eab4fb4a6ab4ac05caf9a42c958ad2682',
-}
 STATS = dict(calls=0,reused_output_bytes=0,max_tile_bytes=0)
 _CONSUMED_REFINER = ContextVar('lifernel_consumed_refiner',default=None)
 _DIRECT_CONSUMED_STACK = ContextVar('lifernel_direct_consumed_stack',default=None)
@@ -113,16 +107,13 @@ def consumer_owns_refiner_input(model, stack):
         return False
     if stack is not getattr(model,'structural_token_refiner',None):
         return False
-    for name, expected in EXPECTED.items():
-        method=getattr(model,name,None)
-        if method is None: return False
-        try:
-            tree=ast.parse(textwrap.dedent(inspect.getsource(method)))
-            node=tree.body[0]
-            actual=hashlib.sha256(ast.dump(node,include_attributes=False).encode()).hexdigest()
-        except (OSError,TypeError,IndentationError,SyntaxError):
-            return False
-        if actual!=expected:return False
+    try:
+        inspect.signature(model.run_structural_token_refiner).bind(
+            s=None, z=None, extra_attn_bias=None, chunk_size=None)
+        inspect.signature(model.expand_to_structural_tokens).bind(
+            input_feature_dict=None, s_inputs=None, s=None, z=None, chunk_size=None)
+    except (AttributeError, ValueError, TypeError):
+        return False
     return True
 
 def gather_into_consumed_input(original, local, spec, *, group, owned):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
 import io
 import json
 import runpy
@@ -19,7 +20,45 @@ for p in (str(RUNTIME), str(PORTABLE)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from ode_portable import entry, multimodal
+from a800.native.runtime import bootstrap, request
+from ode_portable import entry, multimodal, rows
+
+
+@pytest.mark.parametrize("release", ["2.0.0", "2.0.1", "2.0.1+local", "2.0.1.post1", "2.1.0"])
+def test_supported_opendde_versions(monkeypatch, release):
+    def installed(name):
+        assert name == "opendde"
+        return release
+
+    monkeypatch.setattr(importlib.metadata, "version", installed)
+    assert request.require_opendde() == release
+    for module in (entry, multimodal, rows):
+        assert module.require_opendde is request.require_opendde
+
+
+@pytest.mark.parametrize("release", ["1.9.9", "2.0.1rc1", "2.1.0.dev1", "3.0.0", "invalid"])
+def test_incompatible_opendde_versions(monkeypatch, release):
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: release)
+    with pytest.raises(ValueError, match="OpenDDE >=2.0.0,<3 required"):
+        request.require_opendde()
+
+
+def test_missing_opendde_is_reported_only_on_demand(monkeypatch):
+    def missing(name):
+        raise importlib.metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr(importlib.metadata, "version", missing)
+    with pytest.raises(ValueError, match="Install opendde"):
+        request.require_opendde()
+
+
+def test_isolated_worker_keeps_parent_version_and_abi_checks():
+    versions = {"opendde": "2.0.1", "torch": "2.12.1+cu130", "triton": "3.7.1"}
+    host = ("linux", "x86_64", "CPython", (3, 13))
+    bootstrap.validate_runtime(versions, *host, "2.0.1")
+    for name in versions:
+        with pytest.raises(RuntimeError, match="dependency mismatch: " + name):
+            bootstrap.validate_runtime({**versions, name: "0.0.0"}, *host, "2.0.1")
 
 
 def _write_a3m(path: Path, seq: str) -> Path:

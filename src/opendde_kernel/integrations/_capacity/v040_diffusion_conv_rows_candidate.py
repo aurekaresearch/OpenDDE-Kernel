@@ -1,9 +1,7 @@
 """Inference-only spatial chunks of the original 1x1 convolution, no core change."""
-import hashlib
 import inspect
 import textwrap
 
-EXPECTED='fe52b9e8d0917d802f3f47dded7066822a928a9ebef7766053e59029bc9cdf4a'
 
 def conv_rows(functional, value, weight, torch, rows=32):
     if value.ndim!=3 or weight.ndim!=4 or tuple(weight.shape[-2:])!=(1,1) or rows<1:
@@ -22,8 +20,9 @@ def conv_rows(functional, value, weight, torch, rows=32):
 def install(module_class,torch,event,threshold_bytes=8*1024**3):
     original=module_class.standard_multihead_attention
     source=textwrap.dedent(inspect.getsource(original))
-    if hashlib.sha256(source.encode()).hexdigest()!=EXPECTED:raise ValueError('Not frozen AttentionPairBias source')
-    old='        bias = F.conv2d(z, weight)';assert source.count(old)==1
+    old = '        bias = F.conv2d(z, weight)'
+    if source.count(old) != 1:
+        raise ValueError("Expected one pair-bias convolution")
     source=source.replace(old,'        bias = _v040_conv_rows(self, z, weight)')
     functional=original.__globals__['F']
     def project(self,value,weight):

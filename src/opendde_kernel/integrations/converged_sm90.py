@@ -5,31 +5,26 @@ from __future__ import annotations
 from collections import Counter
 from contextlib import ExitStack, contextmanager
 from functools import partial
-from hashlib import sha256
 import inspect
 import json
-from pathlib import Path
 
 from opendde_kernel.integrations.scoped_method_global import scoped_method_global
 
 
-CONSUMER_FILES = {
-    "runner/inference.py": "bf2085ad2082e12b9a852fadf12c8b537611e8b911e9695b28a1dce60983c15a",
-    "opendde/model/opendde.py": "75d5457879236f222f0829852b1da0def44df624a6c68e37c67a858a530001bb",
-    "opendde/model/modules/diffusion.py": "b018278a16aac3f88126fa6786fb162963cd30ee0bfd620c91e7fcba41c6fa2f",
-    "opendde/model/modules/transformer.py": "62c87b4095797fc4a4eb5de3021a104a1b036fd33d167aa31e229a0fab18454b",
-    "opendde/model/utils.py": "4754c4e2d48441f06352ba6221078231ce150f901b6ee8fa3f835558ace3f98d",
-}
-_BIOIR_TRIMUL_SHA = "10aa965f168e803b7134461e657541ae994cd78e307920cb2d05569c245f5551"
 _TRIANGLE_KEYS = ("triangle_attention", "triangle_multiplicative")
 
 
-def verify_consumer(root: Path) -> bool:
+def verify_consumer() -> bool:
+    from .opendde_native import _supported
     try:
-        return all(sha256((root / name).read_bytes()).hexdigest() == expected
-                   for name, expected in CONSUMER_FILES.items())
-    except OSError:
+        from runner.inference import InferenceRunner
+        from opendde.model.opendde import OpenDDE
+    except ImportError:
         return False
+    return _supported(InferenceRunner) and all(
+        callable(getattr(OpenDDE, name, None))
+        for name in ("get_pairformer_output", "sample_diffusion")
+    )
 
 
 def _check(condition, message):
@@ -117,8 +112,9 @@ class H20Medium:
                 self.params[id(weight)] = (weight, bias, original.eps)
                 self.nodes.append(node)
         implementation = self.nodes[0]._forward_impl.__func__
-        _check(sha256(Path(implementation.__code__.co_filename).read_bytes()).hexdigest() ==
-               _BIOIR_TRIMUL_SHA, "BioIR TriMul source")
+        _check("layer_norm_transpose" in implementation.__code__.co_names
+               and callable(implementation.__globals__.get("layer_norm_transpose")),
+               "BioIR TriMul input norm interface")
         self.norm_function = implementation.__globals__["layer_norm_transpose"]
         _check(self.norm_function.__module__ == "bionemo_ir.dsl_kernels.triton.fused_layer_norm_transpose",
                "BioIR input norm")

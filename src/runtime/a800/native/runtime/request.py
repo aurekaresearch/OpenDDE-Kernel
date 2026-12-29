@@ -21,6 +21,26 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def require_opendde() -> str:
+    """Validate the consumer only on paths that use the OpenDDE Python package."""
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        installed = version("opendde")
+    except PackageNotFoundError as exc:
+        raise ValueError("Install opendde>=2.0.0,<3 to use this prediction path") from exc
+
+    from packaging.specifiers import SpecifierSet
+    from packaging.version import InvalidVersion, Version
+
+    try:
+        compatible = SpecifierSet(">=2.0.0,<3").contains(Version(installed), prereleases=False)
+    except InvalidVersion:
+        compatible = False
+    require(compatible, f"OpenDDE >=2.0.0,<3 required, found {installed}")
+    return installed
+
+
 def unique(items):
     obj = dict(items)
     require(len(items) == len(obj), "duplicate JSON key")

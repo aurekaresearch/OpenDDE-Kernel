@@ -8,7 +8,6 @@ import hashlib
 import importlib.util
 import json
 import os
-import platform
 import re
 import shutil
 import subprocess
@@ -205,18 +204,6 @@ def core_source_paths(pkg_root: Path | None = None) -> list[Path]:
     return paths
 
 
-def source_fingerprint(pkg_root: Path | None = None) -> str:
-    root = package_root() if pkg_root is None else pkg_root
-    digest = hashlib.sha256()
-    for rel in (*CORE_SOURCES, *CORE_HEADERS):
-        path = root / rel
-        if path.is_file():
-            digest.update(rel.encode())
-            digest.update(b"\0")
-            digest.update(path.read_bytes())
-    return digest.hexdigest()
-
-
 def default_cache_root() -> Path:
     configured = os.environ.get("OPENDDE_KERNEL_CACHE_DIR")
     if configured:
@@ -235,7 +222,16 @@ def cache_entry_dir(
 ) -> Path:
     arch_slug = re.sub(r"[^A-Za-z0-9._-]+", "_", arches)
     torch_slug = re.sub(r"[^A-Za-z0-9._+-]+", "_", torch_version)
-    src_hash = source_fingerprint(pkg_root)[:12]
+    # Different CUDA inputs must select a fresh compilation cache. No source
+    # revision is required to use or compile the library.
+    root = package_root() if pkg_root is None else pkg_root
+    digest = hashlib.sha256()
+    for rel in (*CORE_SOURCES, *CORE_HEADERS):
+        path = root / rel
+        if path.is_file():
+            digest.update(rel.encode() + b"\0")
+            digest.update(path.read_bytes())
+    src_hash = digest.hexdigest()[:12]
     key = f"torch{torch_slug}-cu{cuda_runtime}-arch{arch_slug}-{src_hash}"
     return default_cache_root() / key
 

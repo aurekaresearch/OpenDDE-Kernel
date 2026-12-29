@@ -1,28 +1,21 @@
 """Explicit no-grad FP32 CP attention candidate; original MHA core retained."""
-import hashlib
 import inspect
 import textwrap
 
-EXPECTED = {
-    'distributed_triangle_attention_residual': '0da91a3cd43322b3800f572838e1f1809e144b39f1a056fc1e7fa11fdd1e6b40',
-    'distributed_triangle_attention_end_residual': 'f478f4386812c1c18d501a5220b7912143e29b34864564ecf1594c155f222d63',
-    '_triangle_attention_start_local_forward': '60111b3d5bc138e5ce87737f3c50809e3e159546daec52906962026c4713fe53',
-    'pair_rows_to_columns': 'cf3ad694f0c26cce497c029dcab90973b6b1a97f372141056680a2fbaad2167b',
-}
-
-
 def install(pairformer, torch, distributed, event, threshold_bytes=8 * 1024**3):
-    for name, expected in EXPECTED.items():
-        source = textwrap.dedent(inspect.getsource(getattr(pairformer, name)))
-        if hashlib.sha256(source.encode()).hexdigest() != expected:
-            raise ValueError('Not the frozen distributed attention implementation')
+    for name in ("distributed_triangle_attention_residual",
+                 "distributed_triangle_attention_end_residual", "pair_rows_to_columns"):
+        if not callable(getattr(pairformer, name, None)):
+            raise ValueError(f"Missing distributed attention operation: {name}")
     local = pairformer._triangle_attention_start_local_forward
     source = textwrap.dedent(inspect.getsource(local))
     old = 'if triangle_attention != "torch":'
-    assert source.count(old) == 1
+    if source.count(old) != 1:
+        raise ValueError("Unsupported triangle attention selector")
     source = source.replace(old, 'if triangle_attention not in {"torch", "cuequivariance"}:')
     marker = 'skip_trivial_mask = (\n        os.environ.get('
-    assert source.count(marker) == 1
+    if source.count(marker) != 1:
+        raise ValueError("Unsupported triangle attention mask policy")
     # OpenDDE's cuEq MHA reads biases[0] and biases[1] unconditionally.
     # Only the Torch core accepts the single-bias trivial-mask shortcut.
     source = source.replace(marker, 'skip_trivial_mask = (\n        triangle_attention == "torch"\n        and os.environ.get(')

@@ -11,7 +11,7 @@ Create a Python 3.12–3.14 virtual environment and install OpenDDE with GPU acc
 ```bash
 uv venv --python 3.12 .venv
 source .venv/bin/activate
-uv pip install --only-binary opendde-kernel "opendde-kernel==1.1.0" "opendde[gpu]==2.0.0"
+uv pip install --only-binary opendde-kernel "opendde-kernel==1.1.1" "opendde[gpu]>=2.0.0,<3"
 ```
 
 Or with `pip`:
@@ -19,7 +19,7 @@ Or with `pip`:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.0" "opendde[gpu]==2.0.0"
+python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.1" "opendde[gpu]>=2.0.0,<3"
 ```
 
 Verify the installation:

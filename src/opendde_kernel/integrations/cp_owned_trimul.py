@@ -1,11 +1,6 @@
 """Opt-in complete-K row/channel/row TriMul reusing the single-card family."""
 from contextlib import contextmanager
-import hashlib
 import os
-from pathlib import Path
-
-EXPECTED_SOURCE = "312bfa91a2d23e69adbafa0242e9bed8738fab7f9dd6543350b0b65703d45093"
-EXPECTED_LAYOUT = "899553fff2555d454a0fa1c9eebb7d9e660f6f90b16d91fbace3f3cc13490ae6"
 
 
 def guard(*, outgoing, training, grad, cp, ndim, bf16, channels, hidden, n, cuda, autocast, maximum_n=2048):
@@ -27,8 +22,8 @@ class CPOwnedTriMulControl:
                  source_actual_modules=()):
         if owner is None:
             from opendde_kernel._vendor.opendde_foldcp import pairformer as owner
-            if hashlib.sha256(Path(owner.__file__).read_bytes()).hexdigest() != EXPECTED_SOURCE:
-                raise RuntimeError("owned TriMul CP source differs")
+            if not callable(getattr(owner, "distributed_triangle_multiplication_residual", None)):
+                raise RuntimeError("Missing distributed_triangle_multiplication_residual")
         self.torch, self.owner = torch, owner
         self.compact, self.channel = compact or channel, channel
         self.source_actual_modules = frozenset(source_actual_modules)
@@ -116,8 +111,6 @@ class CPOwnedTriMulControl:
                 raise RuntimeError('row-owned large TriMul cannot gather a full input: '+reason)
             return original(module, z_local, mask_local, spec, **kwargs)
         from opendde_kernel.ops import layout_resident_trimul as layout
-        if hashlib.sha256(Path(layout.__file__).read_bytes()).hexdigest() != EXPECTED_LAYOUT:
-            raise RuntimeError("owned TriMul local source differs")
         kernels, trimul = layout._load_modules()
         if layout.STATS.provider != "bundled": raise RuntimeError("unqualified FPF override")
         member = layout.FAMILY.resolve(z_local.device)

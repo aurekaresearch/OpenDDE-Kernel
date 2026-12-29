@@ -9,7 +9,7 @@ if importlib.util.find_spec('opendde') is None:
     pytest.skip('requires the optional fixed OpenDDE consumer',allow_module_level=True)
 
 
-def test_actual_work_sharing_source_pins_accept_current_vendor():
+def test_work_sharing_accepts_current_vendor_interfaces():
     from opendde_kernel.integrations.cp_owned_transition import CPOwnedTransitionControl
     from opendde_kernel.integrations.cp_owned_trimul import CPOwnedTriMulControl
     assert CPOwnedTransitionControl(torch).owner is CPOwnedTriMulControl(torch).owner

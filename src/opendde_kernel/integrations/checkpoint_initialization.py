@@ -17,7 +17,6 @@ from functools import wraps
 _ACTIVE = ContextVar('opendde_strict_checkpoint_initialization', default=None)
 _LOCK = threading.RLock()
 _STARTUP_LOCK = threading.Lock()
-_RUNNER_SOURCE_SHA256 = '4d3d3b00cba6eb14670d51763fdc73386f2155446e9ea961be96658a095b1ed2'
 
 
 class StartupThreadPolicyError(RuntimeError):
@@ -26,10 +25,8 @@ class StartupThreadPolicyError(RuntimeError):
 
 def _validate_startup_runner(runner_class, original_init):
     """Bind the optional policy to the reviewed, unwrapped consumer API."""
-    import hashlib
     import inspect
     import sys
-    from pathlib import Path
 
     module = sys.modules.get('runner.inference')
     load = getattr(runner_class, 'load_checkpoint', None)
@@ -44,11 +41,13 @@ def _validate_startup_runner(runner_class, original_init):
                 or function.__code__.co_name != name
                 or function.__globals__ is not vars(module)):
             raise StartupThreadPolicyError('Unrecognized startup runner/load callable')
-        path = Path(function.__code__.co_filename)
-        if (path.is_symlink() or not path.is_file()
-                or path.resolve() != Path(module.__file__).resolve()
-                or hashlib.sha256(path.read_bytes()).hexdigest() != _RUNNER_SOURCE_SHA256):
-            raise StartupThreadPolicyError('Unrecognized startup consumer source')
+    try:
+        inspect.signature(original_init).bind(None, None)
+        inspect.signature(load).bind(None)
+    except TypeError as exc:
+        raise StartupThreadPolicyError("Unsupported startup interface") from exc
+    if "load_checkpoint" not in original_init.__code__.co_names:
+        raise StartupThreadPolicyError("Missing checkpoint load boundary")
 
 
 def _validate_startup_owner():

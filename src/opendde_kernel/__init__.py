@@ -21,12 +21,7 @@ from opendde_kernel.api import (
     triangle_multiplicative_update_capability,
 )
 from opendde_kernel.capability import Capability
-from opendde_kernel.fingerprint import (
-    SemanticContractError,
-    SemanticFingerprint,
-    callable_semantic_fingerprint,
-    require_semantic_fingerprint,
-)
+from opendde_kernel.integrations.consumer_contract import SemanticContractError
 from opendde_kernel.integrations.opendde_bioir_modules import (
     bioir_module_coverage,
     bioir_module_report,
@@ -89,7 +84,6 @@ __all__ = (
     "PreparedState",
     "ResourcePlan",
     "SemanticContractError",
-    "SemanticFingerprint",
     "ShapeAwareAssignment",
     "ShapeAwareGroupRegistry",
     "ShapeAwareWave",
@@ -104,7 +98,6 @@ __all__ = (
     "active_shape_aware_cp",
     "bioir_module_coverage",
     "bioir_module_report",
-    "callable_semantic_fingerprint",
     "disable",
     "enable",
     "execute_rank_inference_work",
@@ -118,7 +111,6 @@ __all__ = (
     "prepared_state",
     "read_external_launch",
     "recommended_cp_size",
-    "require_semantic_fingerprint",
     "triangle_attention_update",
     "triangle_attention_update_capability",
     "triangle_multiplicative_update",

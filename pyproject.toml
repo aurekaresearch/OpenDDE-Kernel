@@ -27,6 +27,7 @@ requires-python = ">=3.12,<3.15"
 keywords = ["bioinformatics", "cuda", "pytorch", "structure-prediction", "opendde"]
 dependencies = [
   "lru-dict>=1.4.1",
+  "packaging>=24.0",
   "numpy>=1.26",
   "torch==2.12.1; sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')",
   "cuequivariance>=0.13.0,<0.14; sys_platform == 'linux' and platform_machine == 'x86_64'",

@@ -35,10 +35,10 @@ def generate(source):
 
 # NVRTC 13.0, --gpu-architecture=sm_<target> --ptxas-options=-v
 IMAGES = {
-    80: ('80', '50f30fe0dbb85e1e28122adaa1f42dc41b19a32cfae51131a295b8580db90610', '0606e2b599a918f6568bb49113571ac2b514bec62c04991a9b582ca1ce5e30da'),
-    90: ('90a', 'a2aaaac86cab6c29460ffc02ad9917ad607454e7b27a3bbddbaf967a73f8cd5c', '49a06e0be0278af5a0a54cc1b65df266b9e3379050bc0499223d802af5630013'),
-    100: ('100', '50f30fe0dbb85e1e28122adaa1f42dc41b19a32cfae51131a295b8580db90610', 'b0cd56e9b1731ad0ddc0cef73620d21cd4fde1ee4408298c73ab93ec3b04f4f9'),
-    120: ('120', '50f30fe0dbb85e1e28122adaa1f42dc41b19a32cfae51131a295b8580db90610', '0e60404f5e0665903465283ebdba03cdb5185aa41155daf10c8483ce206cb1cf'),
+    80: ('80', '0606e2b599a918f6568bb49113571ac2b514bec62c04991a9b582ca1ce5e30da'),
+    90: ('90a', '49a06e0be0278af5a0a54cc1b65df266b9e3379050bc0499223d802af5630013'),
+    100: ('100', 'b0cd56e9b1731ad0ddc0cef73620d21cd4fde1ee4408298c73ab93ec3b04f4f9'),
+    120: ('120', '0e60404f5e0665903465283ebdba03cdb5185aa41155daf10c8483ce206cb1cf'),
 }
 
 
@@ -57,12 +57,12 @@ def apply(files, sm, parent, dump):
             raise ValueError(f"unexpected head selection input {key}: {before[:48]}")
         files[key] = text.replace(before, after).encode()
 
-    target, src_sha, image_sha = IMAGES[sm]
+    target, image_sha = IMAGES[sm]
     base = "hopper" if sm == 90 else "core"
     src = generate(files[f"kernels/attention/{base}.cu"])
     obj = Path(__file__).with_name(target + ".cubin").read_bytes()
-    if digest(src) != src_sha or digest(obj) != image_sha:
-        raise ValueError("unexpected selected head source or device image")
+    if digest(obj) != image_sha:
+        raise ValueError("unexpected selected head device image")
 
     path = "core/operators/large-medium/range_images.inc"
     meta = "kernels/attention/identity.json"
@@ -74,11 +74,12 @@ def apply(files, sm, parent, dump):
     code.extend(['};',f'inline static constexpr char selected_sha[]="{image_sha}";',''])
     files[path] += "\n".join(code).encode()
     files["kernels/attention/selected.cu"] = src
-    identity["kernels"]["selected"] = dict(source=src_sha,cubin=image_sha,bytes=len(obj),
+    identity["kernels"]["selected"] = dict(source=digest(src),cubin=image_sha,bytes=len(obj),
                                             target="sm_"+target,program="selected.cu")
     identity["header_sha256"] = digest(files[path])
     files[meta] = dump(identity)
-    bank = digest(dump(dict(parent=parent,attention=identity)))
+    images = {name: info["cubin"] for name, info in identity["kernels"].items()}
+    bank = digest(dump(dict(parent=parent, images=images)))
     for key in ("build_runtime.py","runtime/cli.py"):
         change(key,parent,bank)
     change("build_runtime.py",'for name in ("core","pack"', 'for name in ("selected","core","pack"')

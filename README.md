@@ -7,7 +7,7 @@ GPU kernels and model-level inference acceleration for [OpenDDE](https://github.
 - Single-GPU and multi-GPU context-parallel (CP) inference
 - Standalone PyTorch operator APIs and drop-in OpenDDE CLI acceleration
 
-[Changes in 1.1.0](CHANGELOG.md#110) · [Quick start](docs/QUICKSTART.md) · [Installation](docs/INSTALLATION.md) · [Operator API](docs/USAGE.md) · [Context parallelism](docs/CP_INFERENCE.md) · [Benchmarks](docs/PERFORMANCE.md) · [Contributing](CONTRIBUTING.md)
+[Changes in 1.1.1](CHANGELOG.md#111) · [Quick start](docs/QUICKSTART.md) · [Installation](docs/INSTALLATION.md) · [Operator API](docs/USAGE.md) · [Context parallelism](docs/CP_INFERENCE.md) · [Benchmarks](docs/PERFORMANCE.md) · [Contributing](CONTRIBUTING.md)
 
 ## Supported GPUs
 
@@ -28,12 +28,12 @@ Install OpenDDE-Kernel from [PyPI](https://pypi.org/project/opendde-kernel/). On
 
 ```bash
 # Standalone operators
-python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.0"
+python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.1"
 
 # Prediction with OpenDDE
-python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.0" "opendde[gpu]==2.0.0"
+python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.1" "opendde[gpu]>=2.0.0,<3"
 # Or use uv
-uv pip install --only-binary opendde-kernel "opendde-kernel==1.1.0" "opendde[gpu]==2.0.0"
+uv pip install --only-binary opendde-kernel "opendde-kernel==1.1.1" "opendde[gpu]>=2.0.0,<3"
 ```
 
 Use Python 3.12–3.14 and a CUDA 13 compatible NVIDIA driver. The native wheels require glibc 2.34 or newer on x86_64 and 2.38 or newer on aarch64. See [installation and wheel downloads](docs/INSTALLATION.md) and [ARM64 requirements](docs/ARM64.md).
@@ -79,7 +79,7 @@ opendde pred -i input.json -o outputs --model_name opendde_v2 \
 - **Samples**: `--seeds 101,102 --sample 5` generates 10 structures total.
 - **Toggle**: Set `OPENDDE_KERNEL=0` to disable kernel acceleration and run standard OpenDDE.
 
-Next, see [Changes in 1.1.0](CHANGELOG.md#110) · [Quick start](docs/QUICKSTART.md) for downloading common chemical data (CCD) and running the bundled sample input. An OpenDDE v2 checkpoint is required (v1 checkpoints are incompatible).
+Next, see [Changes in 1.1.1](CHANGELOG.md#111) · [Quick start](docs/QUICKSTART.md) for downloading common chemical data (CCD) and running the bundled sample input. An OpenDDE v2 checkpoint is required (v1 checkpoints are incompatible).
 
 ### Multi-GPU (context-parallel) inference
 

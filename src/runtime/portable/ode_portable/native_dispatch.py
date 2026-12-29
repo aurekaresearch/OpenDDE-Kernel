@@ -42,10 +42,10 @@ def choose(base, sm, *, props=None, n=None):
     spec = json.loads(data)
     if (spec["host"], spec["target_sm"], spec["schema"], spec["image_bank"]) != (
         host, sm, 1, {
-            80: "cfc14f4088a20587ab0824f6a6e9a3cc0d574575c3c4e2ec8cbc1bffddee41cb",
-            90: "a6b6b17850283f92d58937345b156846b6643862d1fee2528ee6b31fba1ee06d",
-            100: "e7387035191d7b9980c874cf82ca5063c41c12a0d10ea5aa0cbc9c548c1c6291",
-            120: "17a08afc450409ed3a325534ebaa80bd45aea52d9b90272ba14c02c5bf2f2dde",
+            80: "c404edccb601eeb7a325d7a92246f556688742003cafbae024337b2d4eaa8a00",
+            90: "5025a4309066f8018cb02fa4d2b90e8dbec865121ad0c2b39ca5ca9e3c335004",
+            100: "38e543d592653076b4ef45712d78be1f9bb3e994d26bff922667cb2fb0f492a6",
+            120: "8e4f66a2c7449e63edf401818d38d549c5c40a0cffd676dc8b2175259b1ff94c",
         }[sm]
     ):
         raise ValueError("unexpected build identity")

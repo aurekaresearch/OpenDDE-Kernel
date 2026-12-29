@@ -2,14 +2,20 @@
 
 ## Install from PyPI
 
-OpenDDE-Kernel 1.1.0 uses a single PyPI project with a source distribution and two prebuilt Linux wheels. Install in a Python 3.12–3.14 virtual environment. For native prediction, use the binary wheel and an NVIDIA driver compatible with CUDA 13.0.
+For prediction, pair Kernel 1.1.1 with a compatible stable OpenDDE 2.x
+release (`>=2.0.0,<3`). OpenDDE 2.0.0 and 2.0.1 both meet this requirement.
+Installing the standalone operators does not require OpenDDE. The launcher
+still verifies the model interface, checkpoint and CUDA runtime for the
+selected path.
+
+OpenDDE-Kernel 1.1.1 uses a single PyPI project with a source distribution and two prebuilt Linux wheels. Install in a Python 3.12–3.14 virtual environment. For native prediction, use the binary wheel and an NVIDIA driver compatible with CUDA 13.0.
 
 ```bash
 # Install the native runtime and OpenDDE together
-python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.0" "opendde[gpu]==2.0.0"
+python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.1" "opendde[gpu]>=2.0.0,<3"
 
 # To install just OpenDDE-Kernel with uv
-uv pip install --only-binary opendde-kernel "opendde-kernel==1.1.0"
+uv pip install --only-binary opendde-kernel "opendde-kernel==1.1.1"
 ```
 
 | Linux host | PyPI wheel tag | Native worker requirements |
@@ -22,8 +28,8 @@ Each wheel includes the CUDA operator library and prediction workers for SM80, S
 To download the matching wheel or the source distribution from PyPI without installing it, run the corresponding command on the target host.
 
 ```bash
-python -m pip download --only-binary=:all: --no-deps "opendde-kernel==1.1.0"
-python -m pip download --no-binary=:all: --no-deps "opendde-kernel==1.1.0"
+python -m pip download --only-binary=:all: --no-deps "opendde-kernel==1.1.1"
+python -m pip download --no-binary=:all: --no-deps "opendde-kernel==1.1.1"
 ```
 
 Building the Python package from source can compile the operator library locally. The prebuilt prediction workers are assembled separately during release. Use the platform wheel for `opendde-kernel --devices 0 -- pred`.

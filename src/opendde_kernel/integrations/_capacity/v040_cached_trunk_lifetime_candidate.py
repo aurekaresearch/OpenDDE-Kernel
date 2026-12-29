@@ -1,12 +1,6 @@
 """Release a dead structural trunk after complete diffusion caches exist."""
-import hashlib
 import inspect
 import textwrap
-
-EXPECTED_MAIN = '21cf47b5632e6920adac661ecdb7b07aa9e4a11391e675a3232d7a156962a7f2'
-# OpenDDE 2.0.0 retains the same ownership and rewrite sites.
-PUBLIC_V2_EXPECTED_MAIN = 'dd3f07decd2a35af8d938b05c221eda0f30bc60aa7339fd4549c49bf458f0ffb'
-
 
 def eligible(model, mode, cache, z, pair_z, torch, threshold_bytes):
     return (mode == 'inference' and not model.training and not torch.is_grad_enabled()
@@ -20,10 +14,7 @@ def eligible(model, mode, cache, z, pair_z, torch, threshold_bytes):
 def install(model_class, torch, event, threshold_bytes=8 * 1024**3):
     original = model_class.main_inference_loop
     source = textwrap.dedent(inspect.getsource(original))
-    digest = hashlib.sha256(source.encode()).hexdigest()
-    if digest not in (EXPECTED_MAIN, PUBLIC_V2_EXPECTED_MAIN):
-        raise ValueError('Not the frozen consumer inference loop')
-    if digest == PUBLIC_V2_EXPECTED_MAIN:
+    if "mode" not in inspect.signature(original).parameters:
         # The v2 public entry rejects non-inference modes in its caller.
         # Its loop no longer receives the legacy mode argument.
         marker = "    step_st = time.time()"
@@ -32,7 +23,10 @@ def install(model_class, torch, event, threshold_bytes=8 * 1024**3):
         source = source.replace(marker, "    mode = 'inference'\n" + marker)
     marker = '''    self.run_sample_diffusion_stage(
         pred_dict=pred_dict,'''
-    assert source.count(marker) == 1
+    if source.count(marker) != 1:
+        raise ValueError("Unsupported sampling stage call")
+    if not {"cache", "pair_z", "pair_input_feature_dict", "structural_chunk_size"} <= set(original.__code__.co_varnames):
+        raise ValueError("Missing inference loop inputs")
     replacement = '''    if _v040_release_eligible(self, mode, cache, z, pair_z):
         _v040_metadata = dict(shape=list(z.shape), dtype=str(z.dtype),
             bytes=z.numel() * z.element_size(),

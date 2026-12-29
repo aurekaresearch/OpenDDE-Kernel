@@ -7,6 +7,10 @@ silently discarded to make a new signature appear compatible.
 import inspect
 
 
+class SemanticContractError(RuntimeError):
+    """The consumer lacks an interface a selected optimization needs."""
+
+
 def create_compatible_opendde_adapter(policy, *, trimul_policy=None):
     """Resolve the consumer's executed API once, not its release label.
 

@@ -17,7 +17,7 @@ from pathlib import Path
 wheel_record = runpy.run_path(str(Path(__file__).with_name("wheel_record.py")))["wheel_record"]
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.1.0"
+VERSION = runpy.run_path(str(ROOT / "src/opendde_kernel/_version.py"))["__version__"]
 DIST = f"opendde_kernel-{VERSION}.dist-info/"
 _contract = runpy.run_path(str(Path(__file__).with_name("wheel_contract.py")))
 MM_EXTENSIONS = _contract["MM_EXTENSIONS"]
@@ -143,6 +143,8 @@ def _verify_and_update_entry_points(raw: bytes) -> bytes:
 def build(base, cpu, trees, dest, *, from_existing=False):
     tag = "py3-none-linux_" + cpu
     if from_existing:
+        # Archived ABI inputs have their own version, independent of this release.
+        base_dist = "opendde_kernel-1.1.0.dist-info/"
         with zipfile.ZipFile(base) as z:
             abi = json.loads(z.read("opendde_kernel/native_abi.json"))
             core = z.read("opendde_kernel/lib/lifernel_cuda.so")
@@ -158,11 +160,11 @@ def build(base, cpu, trees, dest, *, from_existing=False):
                     continue
                 if n.startswith("opendde_kernel/"):
                     files[n] = z.read(n)
-                elif n.startswith(DIST):
-                    rel = n[len(DIST):]
+                elif n.startswith(base_dist):
+                    rel = n[len(base_dist):]
                     require(rel in ALLOWED_DIST_FILES or rel.startswith("licenses/"),
                             f"unexpected dist-info member: {n}")
-                    files[n] = z.read(n)
+                    files[DIST + rel] = z.read(n)
                 else:
                     raise ValueError(f"unexpected inherited wheel member: {n}")
     else:
@@ -170,28 +172,22 @@ def build(base, cpu, trees, dest, *, from_existing=False):
         with zipfile.ZipFile(base) as z:
             files = {n.replace("opendde_kernel-1.0.0.dist-info/", DIST): z.read(n)
                      for n in z.namelist() if not n.endswith(".dist-info/RECORD")}
-    for name in ("_version.py", "integrations/opendde.py",
-                 "integrations/cp_owned_confidence_rows.py",
-                 "integrations/cp_owned_trunk_rows.py",
-                 "integrations/cp_owned_pair_cache.py",
-                 "integrations/cp_owned_structural_expansion.py",
-                 "integrations/opendde_stage2_pairformer.py",
-                 "integrations/cp_owned_transition.py", "integrations/cp_work_sharing.py",
-                 "integrations/_capacity/v040_dead_trunk_features.py",
-                 "integrations/_capacity/v040_diffusion_norm_layout_candidate.py",
-                 "integrations/_capacity/v040_cached_trunk_lifetime_candidate.py"):
-        key = "opendde_kernel/" + name
-        files[key] = (ROOT / "src" / key).read_bytes()
+    assembler = runpy.run_path(str(ROOT / "scripts/assemble_release_wheel.py"))
+    assembler["refresh_python_sources"](files)
+    if cpu == "aarch64":
+        assembler["apply_arm_overlay"](files)
     files[DIST + "WHEEL"] = (
         "Wheel-Version: 1.0\nGenerator: OpenDDE Kernel assembler\n"
         f"Root-Is-Purelib: false\nTag: {tag}\n"
     ).encode()
     meta = files[DIST + "METADATA"].split(b"\n\n", 1)[0]
-    if b"\nVersion: 1.0.0\n" in meta:
+    version_line = b"\nVersion: 1.1.0\n" if from_existing else b"\nVersion: 1.0.0\n"
+    require(version_line in meta, "base version")
+    if not from_existing:
         meta = meta.replace(b'Requires-Dist: numpy>=1.26; extra == "demo"', b'Requires-Dist: numpy>=1.26')
-        meta = meta.replace(b"\nVersion: 1.0.0\n", f"\nVersion: {VERSION}\n".encode())
-    else:
-        require(f"\nVersion: {VERSION}\n".encode() in meta, "base version")
+    meta = meta.replace(version_line, f"\nVersion: {VERSION}\n".encode())
+    if b"Requires-Dist: packaging" not in meta:
+        meta += b"\nRequires-Dist: packaging>=24.0"
     require(b"Requires-Dist: numpy>=1.26" in meta.splitlines(), "MSA ranking dependency")
     files[DIST + "METADATA"] = meta + b"\n\n" + (ROOT / "README.md").read_bytes()
     programs = add_runtime(files, cpu, trees, DIST)

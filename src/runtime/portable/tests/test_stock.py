@@ -151,10 +151,29 @@ def test_recycle_integration():
     assert adapter.schedule is None and model.get_pairformer_output == orig
 
 
+def test_featurizer_uses_the_msa_interface_without_reading_source(tmp_path, monkeypatch):
+    from ode_portable.multimodal import _job_featurize
+    from opendde.data.inference import featurizer as stock
+
+    featurizer = object.__new__(stock.InferenceFeaturizer)
+    featurizer.use_msa = True
+    local = _job_featurize(featurizer)
+    assert local.__func__ is not featurizer.featurize.__func__
+    assert local.__self__ is featurizer
+
+    unknown = tmp_path / "featurizer.py"
+    unknown.write_text("# unreviewed source")
+    monkeypatch.setattr(stock, "__file__", str(unknown))
+    assert _job_featurize(featurizer).__func__ is not featurizer.featurize.__func__
+    monkeypatch.setattr(stock.InferenceMSAFeaturizer, "make_msa_feature", lambda new_api: {})
+    assert _job_featurize(featurizer) == featurizer.featurize
+
+
 def test_click_integration(tmp_path, monkeypatch):
     """Run stock Click + job construction. Substitute only GPU and heavy worker."""
     import json
 
+    import ode_portable
     from ode_portable.entry import predict
     from runner import batch_inference as batch
 
@@ -200,7 +219,6 @@ def test_click_integration(tmp_path, monkeypatch):
                 and self.config.sample_diffusion.N_step == 25
             )
             assert self.config.sample_diffusion.N_sample == 5
-            self.port.ops = Math
             for seed in self.config.seeds:
                 self.predict_job(jobs[0], seed)
 
@@ -214,6 +232,8 @@ def test_click_integration(tmp_path, monkeypatch):
             }
             self.model.get_pairformer_output(inputs, N_cycle=10)
 
+    # Supply the CPU oracle before predict imports the Triton backend.
+    monkeypatch.setattr(ode_portable, "kernels", Math, raising=False)
     monkeypatch.setattr(batch, "InferenceRunner", Worker)
     monkeypatch.setenv("OPENDDE_KERNEL", "1")
     monkeypatch.setenv("OPEN_DDE_KERNEL_CACHE_DIR", "legacy")

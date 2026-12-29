@@ -1,9 +1,5 @@
-import hashlib
-import inspect
-import textwrap
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
 from opendde_kernel.integrations._capacity import v040_sample_sharding_candidate as candidate
 
 
@@ -30,18 +26,20 @@ class SamplePartitionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 candidate.sample_partition(*args)
 
-    def test_unknown_consumer_not_modified(self):
-        original = FakeModel.sample_diffusion
-        with self.assertRaisesRegex(ValueError, "frozen sampler"):
-            candidate.install(FakeModel, None, None)
-        self.assertIs(FakeModel.sample_diffusion, original)
+    def test_missing_denoiser_keyword_not_modified(self):
+        class NoDenoiser:
+            def sample_diffusion(self, inputs):
+                return inputs
+
+        original = NoDenoiser.sample_diffusion
+        with self.assertRaisesRegex(ValueError, "denoise_net"):
+            candidate.install(NoDenoiser, None, None)
+        self.assertIs(NoDenoiser.sample_diffusion, original)
 
     def test_autograd_uses_original_and_restores_exact_method(self):
         original = FakeModel.sample_diffusion
-        digest = hashlib.sha256(textwrap.dedent(inspect.getsource(original)).encode()).hexdigest()
         framework = SimpleNamespace(is_grad_enabled=lambda: True)
-        with patch.object(candidate, "EXPECTED", digest):
-            restore = candidate.install(FakeModel, framework, None)
+        restore = candidate.install(FakeModel, framework, None)
         try:
             self.assertEqual(FakeModel().sample_diffusion(value=17), dict(value=17))
         finally:

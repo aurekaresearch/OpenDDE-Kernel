@@ -17,7 +17,7 @@ def test_unknown_msa_block_is_not_rewritten():
     class PairformerBlock:c_s=0
     class MSABlock:pair_stack=PairformerBlock()
     model=SimpleNamespace(modules=lambda:[MSABlock()])
-    with patch.dict(os.environ,{'LIFERNEL_CP_MSA_PAIR_STACK_ROWS':'1'}),pytest.raises(RuntimeError,match='source differs'):
+    with patch.dict(os.environ,{'LIFERNEL_CP_MSA_PAIR_STACK_ROWS':'1'}),pytest.raises(RuntimeError,match='pair-stack interface'):
         member.install(None,model,None,None)
 
 def test_local_msa_scope_does_not_unwrap_owned_cp_block(monkeypatch):

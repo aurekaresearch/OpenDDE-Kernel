@@ -10,15 +10,13 @@ from __future__ import annotations
 
 import inspect
 import os
+from functools import wraps
 from importlib import import_module
 from types import MethodType
 from typing import Any
 
-from opendde_kernel.fingerprint import (
-    SemanticContractError,
-    callable_semantic_fingerprint,
-)
 from opendde_kernel.integrations.base import AdapterMetadata
+from opendde_kernel.integrations.consumer_contract import SemanticContractError
 from .cp_owned_pair_cache import padded_cp_has_empty_rank as _padded_cp_has_empty_rank
 from opendde_kernel.parallel import (
     ExecutionContext,
@@ -29,73 +27,26 @@ from opendde_kernel.parallel import (
 from opendde_kernel.policy import Backend, ExecutionPolicy
 from opendde_kernel.runtime.shape_aware import active_shape_aware_cp
 
-# OpenDDE beta/stage3-nocp@6ef386ac. The persistent CP stack reconstructs the
-# block schedule explicitly, so unlike P1 atomic wrappers it may only run when
-# these scheduling bodies retain the exact semantics that were validated.
-_STAGE3_NOCP_CONTRACTS = {
-    # OpenDDE beta/stage3-nocp@6ef386ac.
-    (
-        "self",
-        "s",
-        "z",
-        "pair_mask",
-        "triangle_multiplicative",
-        "triangle_attention",
-        "inplace_safe",
-        "chunk_size",
-        "extra_attn_bias",
-    ): (
-        "b7ba8ac7a384ddd0314c9d21d1276ca7374c7278bd63ab7b1c4b0e8b36163412",
-        "f35e578e19430034f1f2e5cdff35d4041e40bcd3747487d5347643a08090671a",
-    ),
-    # OpenDDE beta/stage3-nocp@dd23d031.  This refactor removed the
-    # inference-only inplace_safe plumbing while keeping the training
-    # Pairformer arithmetic and public tensor contract unchanged.
-    (
-        "self",
-        "s",
-        "z",
-        "pair_mask",
-        "triangle_multiplicative",
-        "triangle_attention",
-        "chunk_size",
-        "extra_attn_bias",
-    ): (
-        "d84dd3e227615363466e0634016526dc0630adeff68d091e776d1aac324043d8",
-        "c6e0d51a25270ad7fd4b5c5c74e2d2089a8d51c2d688514c3a577f5ad9475833",
-    ),
-}
+# Both public and older noCP runners exist with and without inplace_safe.
+_PAIRFORMER_ARGS = ("self", "s", "z", "pair_mask", "triangle_multiplicative", "triangle_attention")
+_PAIRFORMER_TAIL = ("chunk_size", "extra_attn_bias")
 
 
-def _require_supported_fingerprint(
-    function: Any,
-    *,
-    expected_digest: str,
-    label: str,
-) -> None:
-    # A whole-stack replacement owns Python control flow, not merely the list
-    # of executable tokens. Preserve block/statement boundaries; a reindent can
-    # change the schedule even if the legacy public token digest stays equal.
-    observed = callable_semantic_fingerprint(
-        function, algorithm="python-structured-token-sha256-v2"
-    )
-    if observed.digest != expected_digest:
-        raise SemanticContractError(
-            f"{label} changed: expected semantic fingerprint "
-            f"{expected_digest}, observed {observed.digest}. OpenDDE-Kernel did not "
-            "replace this structure; register and validate a matching adapter."
-        )
-
-
-def _contract_for_block_forward(function: Any) -> tuple[str, str]:
-    parameters = tuple(inspect.signature(function).parameters)
-    contract = _STAGE3_NOCP_CONTRACTS.get(parameters)
-    if contract is None:
-        raise SemanticContractError(
-            "unsupported OpenDDE noCP PairformerBlock.forward signature; "
-            f"supported {tuple(_STAGE3_NOCP_CONTRACTS)}, found {parameters}"
-        )
-    return contract
+def _forward_contract(function: Any) -> tuple[str, ...]:
+    try:
+        signature = inspect.signature(function)
+    except (ValueError, TypeError) as exc:
+        raise SemanticContractError("Missing Pairformer forward interface") from exc
+    names = tuple(signature.parameters)
+    if names not in (
+        _PAIRFORMER_ARGS + _PAIRFORMER_TAIL,
+        _PAIRFORMER_ARGS + ("inplace_safe",) + _PAIRFORMER_TAIL,
+    ):
+        raise SemanticContractError(f"Unsupported Pairformer forward signature: {signature}")
+    if any(p.kind not in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)
+           for p in list(signature.parameters.values())[1:]):
+        raise SemanticContractError("Pairformer forward must accept explicit named arguments")
+    return names
 
 
 def _active_cp_coordinates(topology: Any) -> tuple[Any, int, int]:
@@ -392,24 +343,8 @@ class OpenDDENoCPLocalAdapter:
         stack = getattr(pairformer, "PairformerStack", None)
         if block is None or stack is None:
             raise RuntimeError("OpenDDE noCP Pairformer classes are unavailable")
-        parameters = tuple(inspect.signature(block.forward).parameters)
-        contract = _STAGE3_NOCP_CONTRACTS.get(parameters)
-        if contract is None:
-            raise RuntimeError(
-                "unsupported OpenDDE noCP PairformerBlock.forward signature; "
-                f"supported {tuple(_STAGE3_NOCP_CONTRACTS)}, found {parameters}"
-            )
-        block_digest, stack_digest = contract
-        _require_supported_fingerprint(
-            block.forward,
-            expected_digest=block_digest,
-            label="OpenDDE Stage3-noCP PairformerBlock.forward",
-        )
-        _require_supported_fingerprint(
-            stack.forward,
-            expected_digest=stack_digest,
-            label="OpenDDE Stage3-noCP PairformerStack.forward",
-        )
+        if _forward_contract(block.forward) != _forward_contract(stack.forward):
+            raise SemanticContractError("Inconsistent Pairformer block and stack interfaces")
 
         from opendde_kernel.integrations.opendde_v1_1_1 import OpenDDEV111Adapter
 
@@ -417,10 +352,7 @@ class OpenDDENoCPLocalAdapter:
             policy=policy,
             trimul_policy=trimul_policy,
         )
-        # Version is not the compatibility contract for this private noCP
-        # branch; the exact Pairformer ABI and semantic fingerprints above
-        # are. Bind the exemption to this adapter instance so public v1.1.1
-        # adapters remain strict.
+        # Only this adapter instance uses the noCP interface contract.
         adapter._check_version = lambda: None
         return adapter
 
@@ -534,7 +466,7 @@ class OpenDDEStage2PairformerAdapter:
 
     @staticmethod
     def _validate_persistent_stack_contract(stack: Any) -> None:
-        """Fail before patching if an upstream stack/block schedule changed."""
+        """Validate every block interface before patching the stack."""
 
         if "forward" in getattr(stack, "__dict__", {}):
             raise RuntimeError(
@@ -544,30 +476,21 @@ class OpenDDEStage2PairformerAdapter:
         blocks = tuple(getattr(stack, "blocks", ()))
         if not blocks:
             raise RuntimeError("PairformerStack contains no blocks")
-        block_digest, stack_digest = _contract_for_block_forward(
-            type(blocks[0]).forward
-        )
-        _require_supported_fingerprint(
-            type(stack).forward,
-            expected_digest=stack_digest,
-            label="OpenDDE Stage3-noCP PairformerStack.forward",
-        )
+        contract = _forward_contract(type(stack).forward)
         for index, block in enumerate(blocks):
             if "forward" in getattr(block, "__dict__", {}):
                 raise RuntimeError(
                     f"Pairformer block {index} has an instance-local forward "
                     "override; persistent CP replacement was not installed"
                 )
-            observed_contract = _contract_for_block_forward(type(block).forward)
-            if observed_contract != (block_digest, stack_digest):
-                raise SemanticContractError(
-                    "one PairformerStack mixes unsupported OpenDDE contracts"
-                )
-            _require_supported_fingerprint(
-                type(block).forward,
-                expected_digest=block_digest,
-                label=f"OpenDDE Stage3-noCP PairformerBlock[{index}].forward",
-            )
+            if _forward_contract(type(block).forward) != contract:
+                raise SemanticContractError("A PairformerStack mixes incompatible forward interfaces")
+            required = ("tri_mul_out", "tri_mul_in", "tri_att_start", "tri_att_end", "pair_transition")
+            if getattr(block, "c_s", 0):
+                required += ("attention_pair_bias", "single_transition")
+            for name in required:
+                if not callable(getattr(block, name, None)):
+                    raise SemanticContractError(f"Pairformer block {index} lacks {name}")
 
     def _block_forward(
         self,
@@ -978,22 +901,21 @@ class OpenDDEStage2PairformerAdapter:
         )
 
         original = stack.forward
-        original_accepts_inplace_safe = (
-            "inplace_safe" in inspect.signature(original).parameters
-        )
+        signature = inspect.signature(original)
         adapter = self
 
-        def forward(
-            module_self: Any,
-            s: Any,
-            z: Any,
-            pair_mask: Any,
-            triangle_multiplicative: str = "torch",
-            triangle_attention: str = "torch",
-            inplace_safe: bool = False,
-            chunk_size: int | None = None,
-            extra_attn_bias: Any = None,
-        ):
+        @wraps(type(stack).forward)
+        def forward(module_self: Any, *args: Any, **kwargs: Any):
+            # Older stacks insert inplace_safe before chunk_size. Bind against
+            # the actual method once per stack call, before selecting any route.
+            call = signature.bind(*args, **kwargs)
+            call.apply_defaults()
+            params = call.arguments
+            s, z, pair_mask = params["s"], params["z"], params["pair_mask"]
+            triangle_multiplicative = params["triangle_multiplicative"]
+            triangle_attention = params["triangle_attention"]
+            chunk_size = params["chunk_size"]
+            extra_attn_bias = params["extra_attn_bias"]
             # OpenDDE marks inference as ``inplace_safe=True`` so its original
             # single-rank stack may reuse buffers.  OpenDDE-Kernel's persistent CP
             # stack is independently out-of-place and returns a reconstructed
@@ -1003,28 +925,13 @@ class OpenDDEStage2PairformerAdapter:
             from opendde_kernel.integrations import cp_owned_pair_cache as owned_pair
             incoming=owned_pair.ownership(z)
             if z.ndim != 3 or (incoming is None and z.shape[-3] != z.shape[-2]):
-                original_kwargs = {
-                    "triangle_multiplicative": triangle_multiplicative,
-                    "triangle_attention": triangle_attention,
-                    "chunk_size": chunk_size,
-                    "extra_attn_bias": extra_attn_bias,
-                }
-                if original_accepts_inplace_safe:
-                    original_kwargs["inplace_safe"] = inplace_safe
-                return original(s, z, pair_mask, **original_kwargs)
+                return original(*args, **kwargs)
             cp_group, _cp_rank, _cp_size = _active_cp_coordinates(topology)
             inference_only = not module_self.training
             if inference_only and adapter._inference_cp_bypass_active:
-                original_kwargs = {
-                    "triangle_multiplicative": "cuequivariance",
-                    "triangle_attention": "cuequivariance",
-                    "chunk_size": chunk_size,
-                    "extra_attn_bias": extra_attn_bias,
-                }
-                if original_accepts_inplace_safe:
-                    original_kwargs["inplace_safe"] = inplace_safe
                 adapter.inference_cp_bypass_calls += 1
-                return original(s, z, pair_mask, **original_kwargs)
+                params.update(triangle_multiplicative="cuequivariance", triangle_attention="cuequivariance")
+                return original(**params)
             # ``optimal`` is the production throughput policy, not an
             # implementation-identity promise.  On P1 the distributed wrapper
             # has no memory/communication benefit and measured ~2.6 s of E2E
@@ -1042,15 +949,8 @@ class OpenDDEStage2PairformerAdapter:
                 .lower()
                 == "cueq"
             ):
-                original_kwargs = {
-                    "triangle_multiplicative": "cuequivariance",
-                    "triangle_attention": "cuequivariance",
-                    "chunk_size": chunk_size,
-                    "extra_attn_bias": extra_attn_bias,
-                }
-                if original_accepts_inplace_safe:
-                    original_kwargs["inplace_safe"] = inplace_safe
-                return original(s, z, pair_mask, **original_kwargs)
+                params.update(triangle_multiplicative="cuequivariance", triangle_attention="cuequivariance")
+                return original(**params)
             # Inference/eval cannot skip the sample as the training loop does.
             # For an ultra-short complex, ceil row sharding can give the final
             # CP rank no real query row (N=5/P4 -> 2/2/1/0), after which ranks
@@ -1062,15 +962,11 @@ class OpenDDEStage2PairformerAdapter:
             if padded_n <= 2 * int(_cp_size):
                 valid_n = _valid_pair_token_count(pair_mask, padded_n)
             if _padded_cp_has_empty_rank(valid_n, int(_cp_size)):
-                original_kwargs = {
-                    "triangle_multiplicative": "torch",
-                    "triangle_attention": "torch",
-                    "chunk_size": chunk_size,
-                    "extra_attn_bias": extra_attn_bias,
-                }
-                if original_accepts_inplace_safe:
-                    original_kwargs["inplace_safe"] = inplace_safe
-                return original(s, z, pair_mask, **original_kwargs)
+                params.update(triangle_multiplicative="torch", triangle_attention="torch")
+                return original(**params)
+            # Do not retain a second reference to the full refiner input when
+            # the CP path releases z immediately after sharding.
+            del args, kwargs, call, params
             if incoming is None:
                 z_local, pair_spec = shard_pair_rows(z,row_dim=-3,group=cp_group)
             else:
@@ -1348,7 +1244,7 @@ class OpenDDEStage2PairformerAdapter:
         # ``n_blocks=0`` while the main Pairformer remains populated.  An empty
         # stack has no computation to replace and is not an incompatible model
         # edit; exclude it from both validation and patching.  The non-empty
-        # stacks still retain the strict semantic fingerprint gate below.
+        # stacks still need compatible forward interfaces and operators.
         stacks = [
             stack for stack in discovered_stacks if tuple(getattr(stack, "blocks", ()))
         ]
@@ -1452,7 +1348,13 @@ class OpenDDEStage2PairformerAdapter:
             self._local_adapter.restore()
             self._local_adapter = None
         for module, original in reversed(self._patched):
-            module.forward = original
+            # Restore descriptor lookup for class methods. Assigning a bound
+            # method would leave an instance override that blocks reinstallation.
+            if (isinstance(original, MethodType) and original.__self__ is module
+                    and original.__func__ is getattr(type(module), "forward", None)):
+                vars(module).pop("forward", None)
+            else:
+                module.forward = original
         self._patched.clear()
         for owner, attribute, original in reversed(self._attribute_patches):
             setattr(owner, attribute, original)

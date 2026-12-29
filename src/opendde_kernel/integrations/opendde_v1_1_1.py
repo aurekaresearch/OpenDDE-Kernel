@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import inspect
 import os
+from functools import wraps
 from importlib import import_module
 from types import MethodType
 from typing import Any
@@ -75,6 +76,28 @@ def _flashpairformer_row_chunk(x: Any, chunk_size: int | None) -> int | None:
     if rows >= n_rows:
         return None
     return max(rows, floor)
+
+
+def _with_residual(module, x, mask, **options):
+    """Add a residual exactly once and release the temporary binding on errors."""
+    module._lifernel_residual = x
+    module._lifernel_residual_consumed = False
+    try:
+        update = module(x, mask=mask, **options)
+        return update if getattr(module, "_lifernel_residual_consumed", False) else x + update
+    finally:
+        vars(module).pop("_lifernel_residual_consumed", None)
+        vars(module).pop("_lifernel_residual", None)
+
+
+def _current_trimul_forward(implementation):
+    """The public TriMul API takes the backend directly after the mask."""
+    def forward(self, z, mask=None, triangle_multiplicative="torch"):
+        return implementation(
+            self, z, mask, triangle_multiplicative=triangle_multiplicative
+        )
+
+    return forward
 
 
 def _call_versioned_opendde_method(
@@ -1413,6 +1436,11 @@ class OpenDDEV111Adapter:
                         policy=_policy,
                     )
 
+                if tuple(inspect.signature(original_forward).parameters) == (
+                    "z", "mask", "triangle_multiplicative"
+                ):
+                    forward = _current_trimul_forward(forward)
+
             else:
 
                 def forward(
@@ -1713,63 +1741,47 @@ class OpenDDEV111Adapter:
             previous_instance_forward = block.__dict__.get("forward", _MISSING)
             original_block_forward = block.forward
 
+            @wraps(type(block).forward)
             def block_forward(
                 module_self,
-                s,
-                z,
-                pair_mask,
-                triangle_multiplicative="torch",
-                triangle_attention="torch",
-                chunk_size=None,
-                extra_attn_bias=None,
-                *,
+                *args,
                 _original=original_block_forward,
+                _signature=inspect.signature(original_block_forward),
+                **kwargs,
             ):
                 import torch
 
                 if (
                     module_self.training
                     or torch.is_grad_enabled()
-                    or z.dim() != 3
                     or os.environ.get("LIFERNEL_PAIR_RESIDUAL_FUSION", "1") != "1"
                 ):
-                    return _original(
-                        s,
-                        z,
-                        pair_mask,
-                        triangle_multiplicative=triangle_multiplicative,
-                        triangle_attention=triangle_attention,
-                        chunk_size=chunk_size,
-                        extra_attn_bias=extra_attn_bias,
-                    )
+                    return _original(*args, **kwargs)
 
-                def attention_with_residual(module, x, mask):
-                    module._lifernel_residual = x
-                    module._lifernel_residual_consumed = False
-                    update = module(x, mask=mask, triangle_attention=triangle_attention, chunk_size=chunk_size)
-                    consumed = module.__dict__.pop("_lifernel_residual_consumed", False)
-                    module.__dict__.pop("_lifernel_residual", None)
-                    return update if consumed else x + update          # (dropout is the identity in eval)
+                call = _signature.bind(*args, **kwargs)
+                call.apply_defaults()
+                params = call.arguments
+                z = params["z"]
+                if z.dim() != 3 or params.get("inplace_safe", False):
+                    return _original(*args, **kwargs)
+                s, pair_mask = params["s"], params["pair_mask"]
+                triangle_multiplicative = params["triangle_multiplicative"]
+                triangle_attention = params["triangle_attention"]
+                chunk_size = params["chunk_size"]
+                extra_attn_bias = params["extra_attn_bias"]
+                del args, kwargs, call, params
 
-                def trimul_with_residual(module, x, mask):
-                    # the layout-resident kernel adds the residual in its C' epilogue (bitwise the stock ``x + update``);
-                    # any fallback (N <= 100, grad, non-square z, ...) returns the plain update and the add happens here
-                    module._lifernel_residual = x
-                    module._lifernel_residual_consumed = False
-                    update = module(x, mask=mask, triangle_multiplicative=triangle_multiplicative)
-                    consumed = module.__dict__.pop("_lifernel_residual_consumed", False)
-                    module.__dict__.pop("_lifernel_residual", None)
-                    return update if consumed else x + update
-
-                z = trimul_with_residual(module_self.tri_mul_out, z, pair_mask)
-                z = trimul_with_residual(module_self.tri_mul_in, z, pair_mask)
-                z = attention_with_residual(module_self.tri_att_start, z, pair_mask)
-                # ending node: the transposed view goes in (read in place by the LayerNorm kernel), the fused output GEMM writes
-                # ``z + update`` back in the row-major layout, so the transpose back is a free view
-                z_t = attention_with_residual(
+                z = _with_residual(module_self.tri_mul_out, z, pair_mask,
+                                   triangle_multiplicative=triangle_multiplicative)
+                z = _with_residual(module_self.tri_mul_in, z, pair_mask,
+                                   triangle_multiplicative=triangle_multiplicative)
+                z = _with_residual(module_self.tri_att_start, z, pair_mask,
+                                   triangle_attention=triangle_attention, chunk_size=chunk_size)
+                z_t = _with_residual(
                     module_self.tri_att_end,
                     z.transpose(-2, -3),
                     pair_mask.transpose(-1, -2) if pair_mask is not None else None,
+                    triangle_attention=triangle_attention, chunk_size=chunk_size,
                 )
                 z = z_t.transpose(-2, -3)
                 if not z.is_contiguous():

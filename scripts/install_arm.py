@@ -146,7 +146,7 @@ def main():
     pip = [py, "-I", "-m", "pip", "--isolated", "--disable-pip-version-check"]
     opts = ["install", "--no-cache-dir", "--retries", "5", "--timeout", "180"]
     if args.from_pypi:
-        subprocess.run(pip + opts + ["--only-binary=opendde-kernel", "opendde-kernel==1.1.0"], check=True)
+        subprocess.run(pip + opts + ["--only-binary=opendde-kernel", "opendde-kernel>=1.1.1,<2"], check=True)
     else:
         with tempfile.TemporaryDirectory() as tmp:
             req = Path(tmp) / "arm.txt"
@@ -155,7 +155,7 @@ def main():
     # Run the check in the new interpreter, never the caller's environment.
     check = "import runpy,sys; runpy.run_path(sys.argv[1])['validate_upstream']()"
     subprocess.run([py, "-I", "-c", check, str(Path(__file__).resolve())], check=True)
-    subprocess.run(pip + opts + ["opendde==2.0.0"], check=True)
+    subprocess.run(pip + opts + ["opendde>=2.0.0,<3"], check=True)
     subprocess.run(pip + ["check"], check=True)
     subprocess.run([py, "-I", "-c",
                     "import os, opendde, torch, opendde_kernel; from pathlib import Path; "

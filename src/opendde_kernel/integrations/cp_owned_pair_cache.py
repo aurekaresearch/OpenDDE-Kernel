@@ -5,10 +5,7 @@ full pair tensor. The Tensor is ordinary local storage, not a proxy that may
 silently materialize global data. Unsupported consumers fail closed.
 """
 from dataclasses import dataclass
-import hashlib
-import inspect
 import os
-import textwrap
 
 ATTRIBUTE = '_lifernel_owned_pair_rows_v1'
 
@@ -82,19 +79,20 @@ def gather_atom_window(pair, idx_q, idx_k):
 
 
 def install_atom_gather(encoder_class):
-    """Replace only the pinned inference method's gather, not global aliases."""
-    original=encoder_class._add_token_pair_context_to_atom_pair
-    source=textwrap.dedent(inspect.getsource(original))
-    expected='71a846dcf05eafe937d7877d8b226e5f276f2ebf3f7bf93ef09335e0618dd481'
-    if hashlib.sha256(source.encode()).hexdigest()!=expected:
-        raise ValueError('unreviewed atom pair context consumer')
-    ordinary=original.__globals__['gather_pair_embedding_in_dense_trunk']
+    """Rebind the gather helper only on the target method."""
+    from types import FunctionType
+    original = encoder_class._add_token_pair_context_to_atom_pair
+    name = "gather_pair_embedding_in_dense_trunk"
+    ordinary = original.__globals__.get(name)
+    if name not in original.__code__.co_names or not callable(ordinary):
+        raise ValueError("Unsupported atom pair gather interface")
     def gather(x,idx_q,idx_k):
         return (ordinary(x,idx_q,idx_k) if ownership(x) is None
                 else gather_atom_window(x,idx_q,idx_k))
-    namespace=dict(original.__globals__,gather_pair_embedding_in_dense_trunk=gather)
-    exec(compile(source,'<cp-owned-atom-window>','exec'),namespace)
-    candidate=namespace[original.__name__]
+    namespace = dict(original.__globals__, gather_pair_embedding_in_dense_trunk=gather)
+    candidate = FunctionType(original.__code__, namespace, original.__name__,
+                             original.__defaults__, original.__closure__)
+    candidate.__kwdefaults__ = original.__kwdefaults__
     encoder_class._add_token_pair_context_to_atom_pair=candidate
     def restore():
         if encoder_class._add_token_pair_context_to_atom_pair is not candidate:

@@ -65,6 +65,24 @@ def test_disabled_does_not_require_consumer_or_torch(monkeypatch):
         pass
 
 
+def test_partial_input_config_defers_to_opendde_only_in_auto_mode(monkeypatch):
+    import sys
+    from types import ModuleType
+
+    inference = ModuleType('runner.inference')
+    inference.InferenceRunner = type('Runner', (), {})
+    monkeypatch.setitem(sys.modules, 'runner.inference', inference)
+    monkeypatch.setattr(native, '_supported', lambda cls: True)
+    configs = SimpleNamespace(dump_dir='out')
+    monkeypatch.setenv('OPENDDE_KERNEL', 'auto')
+    with native.opendde_inference_context(configs):
+        assert not native._ACTIVE.get()
+    monkeypatch.setenv('OPENDDE_KERNEL', '1')
+    with pytest.raises(RuntimeError, match='device setting'):
+        with native.opendde_inference_context(configs):
+            pytest.fail('explicit activation requires a full configuration')
+
+
 def test_environment_restores_changes_and_exceptions(monkeypatch):
     monkeypatch.setenv('NATIVE_TEST_ORIGINAL', 'same')
     before = dict(os.environ)
@@ -184,7 +202,7 @@ def test_reference_bf16_rebinds_only_reviewed_method_globals():
     from opendde_kernel.integrations.opendde_native import _p1_predict_with_reference_amp
 
     def predict(self, data):
-        return update_inference_configs(self.configs, data)  # supplied by the pinned runner
+        return update_inference_configs(self.configs, data)  # noqa: F821 - supplied by the runner
 
     def stock(cfg, n):
         cfg.skip_amp.sample_diffusion = cfg.skip_amp.confidence_head = True

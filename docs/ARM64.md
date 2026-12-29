@@ -1,11 +1,11 @@
-# Linux ARM64 installation for OpenDDE-Kernel 1.1.0
+# Linux ARM64 installation for OpenDDE-Kernel 1.1.1
 
 ## Install from PyPI
 
 Use 64-bit Linux on aarch64 with glibc 2.38 or newer, GLIBCXX 3.4.32 or newer, OpenSSL 3 and a CUDA 13 compatible driver. Use a fresh Python 3.12–3.14 environment. Inference also requires the OpenDDE data and checkpoint.
 
 ```bash
-python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.0" "opendde==2.0.0"
+python -m pip install --only-binary=opendde-kernel "opendde-kernel==1.1.1" "opendde>=2.0.0,<3"
 python -m pip check
 opendde-kernel-doctor
 opendde-kernel --help
@@ -18,9 +18,9 @@ pip selects the `py3-none-manylinux_2_38_aarch64` wheel. It includes the ARM64 h
 Some Linux ARM64 installations report `nvidia-cusparselt-cu13 0.8.1 is not supported on this platform` during `pip check`. The upstream wheel can carry an SBSA tag inside an aarch64 archive. If this is the only error, use the optional helper from the PyPI source distribution with Python 3.13.
 
 ```bash
-python3.13 -m pip download --no-deps --no-binary=:all: opendde-kernel==1.1.0
-tar -xzf opendde_kernel-1.1.0.tar.gz
-python3.13 opendde_kernel-1.1.0/scripts/install_arm.py --from-pypi .venv-arm
+python3.13 -m pip download --no-deps --no-binary=:all: opendde-kernel==1.1.1
+tar -xzf opendde_kernel-1.1.1.tar.gz
+python3.13 opendde_kernel-1.1.1/scripts/install_arm.py --from-pypi .venv-arm
 source .venv-arm/bin/activate
 ```
 

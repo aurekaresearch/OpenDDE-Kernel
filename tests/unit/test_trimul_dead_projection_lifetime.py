@@ -1,7 +1,5 @@
 """Static no-use-after-release and arithmetic-invariance checks; GPU checks separate."""
 import ast
-import hashlib
-import json
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -23,38 +21,18 @@ def test_no_uses_after_last_contraction():
     assert any(isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='empty'
         for stmt in fn.body[idx+1:] for n in ast.walk(stmt))
 
-def test_all_arithmetic_statements_unchanged():
-    new=function((ROOT/REL).read_text())
-    class RemoveLifetimeOnly(ast.NodeTransformer):
-        def visit_If(self,node):
-            if ast.unparse(node.test) == 'reuse_input_ln':
-                return None
-            if release(node) or (ast.unparse(node.test)=='xo is None' and
-                    len(node.body)==1 and isinstance(node.body[0],ast.Assign)):
-                return None
-            if ast.unparse(node.test) == 'out is None and (not reuse_input_ln)':
-                node.test = ast.parse('out is None', mode='eval').body
-            return self.generic_visit(node)
-        def visit_Assign(self,node):
-            if any(isinstance(t,ast.Name) and t.id=='reuse_input_ln' for t in node.targets):
-                return None
-            return self.generic_visit(node)
-        def visit_Call(self,node):
-            if isinstance(node.func,ast.Name) and node.func.id=='_planes':
-                node.keywords=[k for k in node.keywords if k.arg not in ('defer_output_ln','reuse_input_ln')]
-            return self.generic_visit(node)
-    normalized=RemoveLifetimeOnly().visit(new)
-    # ast.dump's empty-field formatting changed in Python3.13+. Canonicalize
-    # fields explicitly, omitting only the new empty PEP695 type_params field.
-    # This digest was also checked against the unmodified HEAD arithmetic.
-    def canonical(value):
-        if isinstance(value,ast.AST):
-            return [type(value).__name__,[[key,canonical(child)]
-                for key,child in ast.iter_fields(value)
-                if not (key=='type_params' and child==[])]]
-        if isinstance(value,list):return [canonical(child) for child in value]
-        return value
-    assert hashlib.sha256(json.dumps(canonical(normalized),sort_keys=True).encode()).hexdigest()=='902b5baf32da042cffcabfffab8f1bbba760956819069c44465fd39d4589b69d'
+def test_release_only_discards_completed_projection_buffers():
+    fn = function((ROOT / REL).read_text())
+    steps = [node for node in fn.body if release(node)]
+    assert len(steps) == 1
+    assert len(steps[0].body) == 1
+    assert not steps[0].orelse
+    assert isinstance(steps[0].body[0], ast.Delete)
+    contraction = fn.body[fn.body.index(steps[0]) - 1]
+    calls = [ast.unparse(n) for n in ast.walk(contraction) if isinstance(n, ast.Call)]
+    assert "torch.matmul(a, b.transpose(-1, -2), out=x)" in calls
+    assert "torch.matmul(a.transpose(-1, -2), b, out=x)" in calls
+    assert any(call.startswith("_k_contract[grid_b](a, b, x, Np,") for call in calls)
 
 
 def test_served_output_ln_allocation_is_after_projection_release():

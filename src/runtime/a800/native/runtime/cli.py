@@ -14,7 +14,7 @@ import tempfile
 import time
 
 from . import device
-from .request import Request, require, sha
+from .request import Request, require, require_opendde, sha
 
 CHECKPOINT = "7befb64c6007abc3c76bad105e9bb9ab44130eab937e82b85d4f65d4662fe492"
 
@@ -191,11 +191,12 @@ def torch_reference(req, ck, dest, env, cpu):
     with tempfile.TemporaryDirectory(prefix="opendde-") as temp:
         job = Path(temp)/"input.json"
         job.write_text(json.dumps([req.stock],allow_nan=False))
+        # The reference subprocess must see the same validated distribution.
         command = [sys.executable,"-B","-c",
-                   "from importlib.metadata import version; "
-                   "version('opendde') == '2.0.0' or exit('OpenDDE 2.0.0 required'); "
+                   "import sys; from importlib.metadata import version; "
+                   "version('opendde') == sys.argv.pop(1) or sys.exit('OpenDDE version changed'); "
                    "from runner.cli import opendde_cli; opendde_cli()",
-                   "pred","-i",str(job),"-o",str(dest),"-n","opendde_v2",
+                   require_opendde(), "pred","-i",str(job),"-o",str(dest),"-n","opendde_v2",
                    "--device","cpu" if cpu else "cuda",
                    "--dtype","fp32" if cpu else "bf16","--step","25","--cycle","10","--sample","5",
                    "--seeds",req.seed_text,"--use_msa","true","--use_template","false",

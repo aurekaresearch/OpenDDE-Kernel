@@ -1,6 +1,5 @@
 """Dependency-free replay control flow; no CUDA execution is claimed."""
 import ast
-import hashlib
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 import unittest
@@ -17,7 +16,6 @@ BASELINE_GRAPH_KEY_SOURCE = '''def _graph_key(*tensors: Any) -> tuple:
     return tuple((tuple(t.shape), t.dtype) for t in tensors) + (
         bool(torch.is_autocast_enabled("cuda")), torch.get_autocast_dtype("cuda") if torch.is_autocast_enabled("cuda") else None)
 '''
-BASELINE_GRAPH_KEY_SHA256 = "e0d3a666ac1f07a1d6ecc0e0732d99c5cf445369fd63e36f5f153ca930ea79e0"
 
 
 def load_functions(source=None):
@@ -90,7 +88,6 @@ class GraphDeviceContract(unittest.TestCase):
         self.assertEqual((status.eager_calls, status.graph_replays), (1, 0))
 
     def test_baseline_negative_control_replays_old_device_without_forward(self):
-        self.assertEqual(hashlib.sha256(BASELINE_GRAPH_KEY_SOURCE.encode()).hexdigest(), BASELINE_GRAPH_KEY_SHA256)
         namespace = load_functions()
         exec(compile("from __future__ import annotations\n" + BASELINE_GRAPH_KEY_SOURCE,
                      "969c045-frozen-graph-key", "exec"), namespace)

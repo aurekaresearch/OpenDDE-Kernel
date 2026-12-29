@@ -1,6 +1,3 @@
-import hashlib
-import inspect
-import textwrap
 from types import SimpleNamespace
 
 import pytest
@@ -19,9 +16,8 @@ def source(self, z_pair):
 def test_only_private_second_result_is_mutated_and_all_samples_match(dtype):
     module = SimpleNamespace(training=False, linear_no_bias_d=lambda x: x*0.125,
                              linear_no_bias_d_wo_onehot=lambda x: x*0.25)
-    expected = hashlib.sha256(textwrap.dedent(inspect.getsource(source)).encode()).hexdigest()
     method = patch.compile_method(source, lambda owner, pair, update:
-        patch.add_private_distance(owner, pair, update, torch), expected=expected)
+        patch.add_private_distance(owner, pair, update, torch))
     original = torch.arange(3*7*5).reshape(3,7,5).to(dtype)/19
     saved = original.clone()
     with torch.no_grad():
@@ -46,9 +42,12 @@ def test_autograd_views_and_training_keep_functional_addition():
         assert torch.equal(result, original + 1)
 
 
-def test_unknown_consumer_source_is_not_rewritten():
-    with pytest.raises(ValueError, match='fixed consumer'):
-        patch.compile_method(source, lambda *a: None)
+def test_missing_distance_add_is_not_rewritten():
+    def no_add(self, z_pair):
+        return z_pair
+
+    with pytest.raises(ValueError, match="confidence addition"):
+        patch.compile_method(no_add, lambda *a: None)
 
 
 def test_fixed_consumer_head_streaming_installs_and_restores(monkeypatch):
@@ -103,9 +102,8 @@ def test_streaming_moves_pair_cast_into_each_head_without_lowering_precision():
     def head(owner,value,symmetric):
         observed.append(value.dtype)
         return patch.project_head_rows(owner,value,torch,rows=3,symmetric=symmetric)
-    expected=hashlib.sha256(textwrap.dedent(inspect.getsource(source_with_upcast)).encode()).hexdigest()
     changed=patch.compile_method(source_with_upcast,lambda owner,x,y:x+y,
-        expected=expected,head_projection=head,stream_pair_cast=True)
+        head_projection=head,stream_pair_cast=True)
     value=torch.randn(13,13,8).bfloat16()
     with torch.no_grad():
         actual=changed(module,value)
@@ -114,3 +112,27 @@ def test_streaming_moves_pair_cast_into_each_head_without_lowering_precision():
     for x,y in zip(actual,ref):
         assert x.dtype==torch.float32
         torch.testing.assert_close(x,y,rtol=1e-6,atol=1e-6)
+
+
+def test_distance_add_preserves_caller_input_and_saved_pair():
+    def input_pair(self, z_pair, distance):
+        z_pair = z_pair + self.linear_no_bias_d_wo_onehot(distance)
+        return z_pair
+
+    def saved_pair(self, z_pair, distance):
+        z_pair = z_pair + self.linear_no_bias_d(distance)
+        saved = z_pair
+        z_pair = z_pair + self.linear_no_bias_d_wo_onehot(distance)
+        return saved, z_pair
+
+    module = SimpleNamespace(training=False, linear_no_bias_d=lambda x: x,
+                             linear_no_bias_d_wo_onehot=lambda x: x * 2)
+    with torch.no_grad():
+        for method in (input_pair, saved_pair):
+            changed = patch.compile_method(method, lambda owner, pair, update:
+                                           patch.add_private_distance(owner, pair, update, torch))
+            z = torch.ones(2)
+            distance = torch.full_like(z, 3)
+            expected = method(module, z.clone(), distance)
+            torch.testing.assert_close(changed(module, z, distance), expected)
+            torch.testing.assert_close(z, torch.ones_like(z))

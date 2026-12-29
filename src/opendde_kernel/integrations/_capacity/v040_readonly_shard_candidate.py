@@ -1,8 +1,5 @@
 """Inference-only row view when the caller already retains the full input."""
-import hashlib
 import inspect
-
-EXPECTED='1569dd5519d1e58a8d8c8314d0aaa8ee362a38756873b2ae13ab11e28b3e5fae'
 
 
 def row_view(tensor,spec,row_dim):
@@ -13,8 +10,10 @@ def row_view(tensor,spec,row_dim):
 
 def install(sharding,torch,event,threshold_bytes=4*1024**3):
     original=sharding.shard_pair_rows
-    if hashlib.sha256(inspect.getsource(original).encode()).hexdigest()!=EXPECTED:
-        raise ValueError('Not the frozen row-shard function')
+    try:
+        inspect.signature(original).bind(None, row_dim=0, group=None, pad_value=0)
+    except TypeError as exc:
+        raise ValueError("Unsupported pair row sharding signature") from exc
 
     used=False
     def shard(tensor,*,row_dim,group=None,pad_value=0.0):

@@ -5,33 +5,21 @@ from __future__ import annotations
 from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import wraps
-import hashlib
 import inspect
-from pathlib import Path
 import sys
 from types import MethodType
 from typing import Any
 
-_DIFFUSION_SHA = "b018278a16aac3f88126fa6786fb162963cd30ee0bfd620c91e7fcba41c6fa2f"
-_SAMPLER_SHAS = {
-    "75d5457879236f222f0829852b1da0def44df624a6c68e37c67a858a530001bb",
-    "8bf5810b444832a6b8e7885fa1ecef3ffec34ff612c383e23c6cc17b62063a5c",
-}
 _NORMALIZE_LINE = "z = self.normalize(z_pair.to(dtype=torch.float32))"
 
 
-def _source_binding(method: Any, owner: Any, name: str, allowed: set[str]) -> bool:
+def _source_binding(method: Any, owner: Any, name: str) -> bool:
     if type(method) is not MethodType or method.__self__ is not owner:
         return False
     fn = method.__func__
     if fn.__name__ != name or fn.__code__.co_name != name or hasattr(fn, "__wrapped__"):
         return False
-    try:
-        path = Path(fn.__code__.co_filename).resolve(strict=True)
-        return (Path(fn.__globals__["__file__"]).resolve(strict=True) == path
-                and hashlib.sha256(path.read_bytes()).hexdigest() in allowed)
-    except (OSError, KeyError, TypeError):
-        return False
+    return getattr(type(owner), name, None) is fn
 
 
 def _signature(tensor: Any) -> tuple | None:
@@ -74,8 +62,8 @@ class P1PairViewMemo:
         normalizer = getattr(diffusion, "normalize", None)
         fwd = getattr(diffusion, "f_forward", None)
         sample = getattr(model, "sample_diffusion", None)
-        if (normalizer is None or not _source_binding(fwd, diffusion, "f_forward", {_DIFFUSION_SHA})
-                or not _source_binding(sample, model, "sample_diffusion", _SAMPLER_SHAS)):
+        if (normalizer is None or not _source_binding(fwd, diffusion, "f_forward")
+                or not _source_binding(sample, model, "sample_diffusion")):
             return None
         try:
             lines, start = inspect.getsourcelines(fwd.__func__)

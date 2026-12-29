@@ -4,13 +4,9 @@ The original sampler and its full-batch noise/RNG sequence remain untouched.
 Only denoiser calls partition the sample axis; each step gathers owned outputs
 back in generation order so every rank performs the same original sampler math.
 """
-import hashlib
 import inspect
 import json
 import os
-import textwrap
-
-EXPECTED = "636083028529572bc0d7fd39f26420f167543a32f992ba840dba958e4d62eef3"
 
 
 def broadcast_replica_output(value,torch,dist,group,receipt):
@@ -81,9 +77,9 @@ def denoise_sharded(denoiser, kwargs, torch, dist, group, rank, size, receipt,*,
 
 def install(model_class, torch, dist):
     original = model_class.sample_diffusion
-    source = textwrap.dedent(inspect.getsource(original))
-    if hashlib.sha256(source.encode()).hexdigest() != EXPECTED:
-        raise ValueError("Not the frozen sampler entry")
+    params = inspect.signature(original).parameters
+    if "denoise_net" not in params and not any(p.kind == p.VAR_KEYWORD for p in params.values()):
+        raise ValueError("Sampler must accept denoise_net")
 
     def sample(self, *args, **kwargs):
         if self.training or torch.is_grad_enabled():

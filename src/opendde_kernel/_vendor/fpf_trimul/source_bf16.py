@@ -28,7 +28,6 @@ def source_ln_cols(x, weight, bias, n, padded_n, eps):
                               eps=float(eps), num_warps=4, enable_fp_fusion=True)
     return output
 
-# Frozen own source SHA256: 6c4603f9281d7d2456d5265470f5ea2bc51d9a6a9feade4aa43fb20295506369
 
 @triton.jit(do_not_specialize=["XS", "PLANE"])
 def native_round_proj9(xin_ptr, wp_ptr, wg_ptr, mask_ptr, ab_ptr, N, XS, PLANE, NKT,

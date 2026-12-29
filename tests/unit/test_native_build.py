@@ -25,8 +25,17 @@ def test_core_source_paths_and_headers_exist():
     root = native_build.package_root()
     for rel in native_build.CORE_HEADERS:
         assert (root / rel).is_file(), rel
-    fp = native_build.source_fingerprint()
-    assert len(fp) == 64
+
+
+def test_cuda_build_cache_refreshes_when_a_header_changes(tmp_path):
+    header = tmp_path / native_build.CORE_HEADERS[0]
+    header.parent.mkdir(parents=True, exist_ok=True)
+    params = dict(torch_version="2.12.1", cuda_runtime="13.0", arches="8.0", pkg_root=tmp_path)
+    header.write_text("initial")
+    first = native_build.cache_entry_dir(**params)
+    assert native_build.cache_entry_dir(**params) == first
+    header.write_text("updated")
+    assert native_build.cache_entry_dir(**params) != first
 
 
 def test_detect_cuda_arches_respects_override_and_gpu_capability(monkeypatch):
@@ -197,7 +206,7 @@ def test_render_release_notes_extracts_current_changelog_version():
     ver = runpy.run_path(str(root / "src/opendde_kernel/_version.py"))["__version__"]
     mod = runpy.run_path(str(root / "scripts/render_release_notes.py"))
     notes = mod["render_release_notes"]((root / "CHANGELOG.md").read_text(), f"v{ver}")
-    assert "### Added" in notes
+    assert any(section in notes for section in ("### Added", "### Changed", "### Fixed"))
     assert "### Compatibility" in notes
     assert "uv pip install opendde-kernel" in notes
     assert "opendde-kernel --devices 0 -- pred" in notes

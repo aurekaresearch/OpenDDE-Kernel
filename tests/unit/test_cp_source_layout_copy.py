@@ -1,12 +1,21 @@
 """CPU guard/fallback contracts; real CUDA equality is a separate gate."""
 import ast
+import platform
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 import torch
 
-from opendde_kernel.ops import cp_layout_copy as copy
+
+@pytest.fixture
+def copy():
+    # requirements/test.txt requires Triton only on Linux x86_64.
+    if (platform.system(), platform.machine()) != ("Linux", "x86_64"):
+        pytest.importorskip("triton")
+    from opendde_kernel.ops import cp_layout_copy
+
+    return cp_layout_copy
 
 
 class Planes:
@@ -32,7 +41,7 @@ class Kernel:
 def stats():return dict(triton_calls=0,torch_fallback_calls=0,reasons={})
 
 
-def test_compiler_resource_failure_retains_source_view_and_caches_admission(monkeypatch):
+def test_compiler_resource_failure_retains_source_view_and_caches_admission(monkeypatch, copy):
     copy._DECLINED.clear()
     value=Planes(); report=stats(); kernel=Kernel(copy.OutOfResources(100,1,'shared memory'))
     monkeypatch.setattr(copy,'_channel_to_rows',kernel)
@@ -44,7 +53,7 @@ def test_compiler_resource_failure_retains_source_view_and_caches_admission(monk
     copy._DECLINED.clear()
 
 
-def test_runtime_memory_fault_is_not_converted_to_a_correctness_fallback(monkeypatch):
+def test_runtime_memory_fault_is_not_converted_to_a_correctness_fallback(monkeypatch, copy):
     copy._DECLINED.clear()
     kernel=Kernel(RuntimeError('illegal memory access')); report=stats()
     monkeypatch.setattr(copy,'_channel_to_rows',kernel)
@@ -54,7 +63,7 @@ def test_runtime_memory_fault_is_not_converted_to_a_correctness_fallback(monkeyp
     assert not copy._DECLINED and report==stats()
 
 
-def test_CPU_tensor_is_not_claimed_as_accelerated():
+def test_CPU_tensor_is_not_claimed_as_accelerated(copy):
     with pytest.raises(ValueError,match='CUDA BF16'):
         copy.source_pair_rows(torch.empty(3,16,32,dtype=torch.bfloat16),5,13)
 

@@ -3,11 +3,7 @@
 Keeps BF16 add/div rounding; selects a fixed order instead of atomic order.
 Not enabled by import, and not a claim of native atomic bitwise equivalence.
 """
-import hashlib
-import inspect
 from types import FunctionType,MethodType
-
-EXPECTED='85f7ae06ce7c88b6223224ed98b8e353519863126ee89021cafeb49ea1d4cc5d'
 
 
 def install(encoder):
@@ -16,8 +12,9 @@ def install(encoder):
     if encoder.training or '_lifernel_cp_ordered_atom_mean' in encoder.__dict__:
         raise ValueError('ordered CP atom mean requires an unbound eval encoder')
     original=encoder._run_coords;function=original.__func__
-    if hashlib.sha256(inspect.getsource(function).encode()).hexdigest()!=EXPECTED:
-        raise ValueError('unreviewed BioIR coordinate encoder')
+    if ('_aggregate_atom_to_token' not in function.__code__.co_names
+            or not callable(function.__globals__.get('_aggregate_atom_to_token'))):
+        raise ValueError('unsupported BioIR coordinate aggregation')
     aggregate=function.__globals__['_aggregate_atom_to_token']
     mean=SourceOrderedMean();cache={};stats=dict(calls=0,policy='source-order BF16 add/div;not native atomic order')
     def fixed(x,index,n_token,reduction=None):

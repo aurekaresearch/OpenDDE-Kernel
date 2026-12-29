@@ -116,7 +116,7 @@ def capacity_context():
             from ._capacity import v040_sample_sharding_candidate
             stack.callback(v040_sample_sharding_candidate.install(OpenDDE, torch, dist))
         # Order matches the independently verified capacity chain. Any failed
-        # fingerprint check unwinds all previously installed members.
+        # interface check unwinds all previously installed members.
         stack.callback(conv.install(AttentionPairBias, torch, _ignore))
         # Row-owned confidence must not reconstruct a complete FP32 feature
         # below the older 8-GiB capacity cutoff. Other CP routes retain it.

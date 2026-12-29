@@ -1,14 +1,9 @@
 """Standard-library lifecycle contracts for the real capacity modules.
 
 No Torch, OpenDDE, CUDA, network, weights, or machine-specific paths are needed.
-Fake model fingerprints are scoped to installation of the test fixture only;
-the production source guards are otherwise exercised unchanged.
 """
 
 import gc
-import hashlib
-import inspect
-import textwrap
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -65,15 +60,6 @@ class FakeModel:
         return None
 
 
-def fixture_fingerprints():
-    return {
-        name: hashlib.sha256(
-            textwrap.dedent(inspect.getsource(getattr(FakeModel, name))).encode()
-        ).hexdigest()
-        for name in features.EXPECTED
-    }
-
-
 class CapacityLifetimeTests(unittest.TestCase):
     def test_public_inference_loop_without_legacy_mode(self):
         from contextlib import nullcontext
@@ -88,8 +74,9 @@ class CapacityLifetimeTests(unittest.TestCase):
                 import time
                 step_st = time.time()
                 pred_dict = {"start": step_st}
-                pair_input_feature_dict = input_feature_dict
-                s_inputs = s = z = pair_z = object()
+                # The installed lifetime hooks consume both retained bindings.
+                pair_input_feature_dict = input_feature_dict  # noqa: F841
+                s_inputs = s = z = pair_z = object()  # noqa: F841
                 structural_chunk_size = 2
                 input_feature_dict, s_inputs, s, z = self.expand_to_structural_tokens(
                     input_feature_dict=input_feature_dict,
@@ -118,11 +105,7 @@ class CapacityLifetimeTests(unittest.TestCase):
                 pred_dict["done"] = True
 
         old = PublicLoop.main_inference_loop
-        digest = hashlib.sha256(textwrap.dedent(inspect.getsource(old)).encode()).hexdigest()
-        with self.assertRaises(ValueError):
-            trunk.install(PublicLoop, fake_framework(), self.fail)
-        with patch.object(trunk, "PUBLIC_V2_EXPECTED_MAIN", digest):
-            restore = trunk.install(PublicLoop, fake_framework(), self.fail)
+        restore = trunk.install(PublicLoop, fake_framework(), self.fail)
         try:
             with patch.object(offload, "stage", return_value=None) as stage, \
                     patch.object(dead, "release") as release, \
@@ -136,15 +119,9 @@ class CapacityLifetimeTests(unittest.TestCase):
         self.assertIs(PublicLoop.main_inference_loop, old)
 
     def install_fixture(self):
-        expected = dict(features.EXPECTED)
-        # This accepts only this fake class; real-consumer guards are restored
-        # before execution and are never rewritten on disk or in worker code.
-        with patch.dict(features.EXPECTED, fixture_fingerprints(), clear=True):
-            restore = features.install(
-                FakeModel, fake_framework(), lambda event: None, threshold_bytes=0
-            )
-        self.assertEqual(features.EXPECTED, expected)
-        return restore
+        return features.install(
+            FakeModel, fake_framework(), lambda event: None, threshold_bytes=0
+        )
 
     def test_multisample_and_consecutive_inputs_keep_residue_features(self):
         original = FakeModel.run_sample_diffusion_stage
@@ -181,13 +158,15 @@ class CapacityLifetimeTests(unittest.TestCase):
             restore()
         self.assertIs(FakeModel.run_sample_diffusion_stage, original)
 
-    def test_unknown_source_is_rejected_before_mutation(self):
-        original = FakeModel.run_sample_diffusion_stage
-        with self.assertRaises(ValueError):
-            features.install(
-                FakeModel, fake_framework(), lambda event: None, threshold_bytes=0
-            )
-        self.assertIs(FakeModel.run_sample_diffusion_stage, original)
+    def test_missing_sampling_arguments_are_rejected_before_mutation(self):
+        class Incompatible(FakeModel):
+            def run_sample_diffusion_stage(self, input_feature_dict):
+                return input_feature_dict
+
+        original = Incompatible.run_sample_diffusion_stage
+        with self.assertRaisesRegex(ValueError, "cache"):
+            features.install(Incompatible, fake_framework(), self.fail)
+        self.assertIs(Incompatible.run_sample_diffusion_stage, original)
 
     def test_external_tensor_alias_is_not_mutated(self):
         value = FakeValue()

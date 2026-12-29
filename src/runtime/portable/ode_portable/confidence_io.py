@@ -63,14 +63,17 @@ def bind(dumper):
     """Use a private writer on this instance. Stock owns staging, ranking and publication."""
     from opendde.utils import file_io
     from runner import dumper as stock
-    from .startup import pinned
+    import inspect
 
     method = stock.DataDumper._save_confidence
     save = stock.save_json
     if (not isinstance(method, FunctionType) or method.__globals__ is not vars(stock)
             or method.__closure__ or save is not file_io.save_json
-            or not pinned(stock, "75495b9cc293ae1285c1ab97fe09bbcef4a8e33e80357fa7546bc3e671685120")
-            or not pinned(file_io, "03a5f0828316e39004ca4710caa0687e93260b0c1bf5e83ddada4100ea4dc40c")):
+            or "save_json" not in method.__code__.co_names):
+        return
+    try:
+        inspect.signature(save).bind(None, None, indent=None)
+    except (ValueError, TypeError):
         return
 
     def encode(data, output_fpath, indent=4):

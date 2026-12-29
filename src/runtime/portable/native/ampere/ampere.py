@@ -8,14 +8,13 @@ import hashlib
 import json
 
 
-# Source name, SHA256, image SHA256. The external image-bank digest also covers
-# the generated header so changing a kernel requires a new launcher identity.
+# Source stem, CUDA entry point and the precompiled image checksum.
 IMAGES = {
-    "dual64": ("dual64", "04fb54c56a5086de2688dab7ae7a1c5224d1885d8fa335f32d9740b1a0a102e7",
+    "dual64": ("dual64", "dual",
                "af8bcb43ac56abfc68aaae9124ba1c7972199ed25385bedd37fd1f9f457bb3af"),
-    "log_bias": ("pack", "11bfd6a3bacacdb4100a54b903b58a1e5eee462c2180e111046bd6ecc29c037d",
+    "log_bias": ("pack", "natural_bias",
                  "8a8dc17bd059b32ea67de0f7f90d27f10dcd8fd34d9e09791bd564a78dc47bac"),
-    "mixed": ("mixed", "82ff6e0d6c5c3693b16ef5efd438e9c8699aef5fef70fd2e30102626b8c56e05",
+    "mixed": ("mixed", "natural_k",
               "7687d71bd3934df57330576f6ab2546d0bca099743baa9f184d61e7e85002166"),
 }
 
@@ -32,13 +31,13 @@ def apply(files, bank, dump):
     if identity["header_sha256"] != digest(files[header]):
         raise ValueError("unrecognized attention header")
     code = ["", "#ifndef COMPACT22"]
-    for name, (stem, source_hash, image_hash) in IMAGES.items():
+    for name, (stem, entry, image_hash) in IMAGES.items():
         source = (root / (stem + ".cu")).read_bytes()
         image = (root / (stem + ".cubin")).read_bytes()
-        if (digest(source), digest(image)) != (source_hash, image_hash):
+        if f"void {entry}(".encode() not in source or digest(image) != image_hash:
             raise ValueError("unreviewed native projection or attention image: " + name)
         files[f"kernels/attention/{name}.cu"] = source
-        identity["kernels"][name] = dict(source=source_hash, cubin=image_hash, bytes=len(image),
+        identity["kernels"][name] = dict(source=digest(source), cubin=image_hash, bytes=len(image),
                                          target="sm_80", program=stem + ".cu")
         code.append(f'inline static constexpr char {name}_sha[]="{image_hash}";')
         code.append(f"alignas(16) inline static constexpr unsigned char {name}_image[]={{")
@@ -47,7 +46,8 @@ def apply(files, bank, dump):
     files[header] += ("\n".join(code) + "\n#endif\n").encode()
     identity["header_sha256"] = digest(files[header])
     files[metadata] = dump(identity)
-    updated = digest(dump(dict(parent=bank, attention=identity)))
+    images = {name: info["cubin"] for name, info in identity["kernels"].items()}
+    updated = digest(dump(dict(parent=bank, images=images)))
 
     def replace(path, old, new, count=1):
         src = files[path].decode()

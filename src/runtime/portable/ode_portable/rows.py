@@ -14,7 +14,7 @@ import time
 from a800.native.runtime import adapter_fallback as pinned
 from a800.native.runtime import device
 from a800.native.runtime.cli import CHECKPOINT, check_files
-from a800.native.runtime.request import require, sha
+from a800.native.runtime.request import require, require_opendde, sha
 from . import parallel
 
 
@@ -95,8 +95,9 @@ def run(wheel,args,req,begin):
             sys.implementation.name=="cpython" and sys.version_info[:2]==(3,13),
             "--cp-low-memory requires Linux x86_64 CPython 3.13")
     from .native_dispatch import host_compatible
-    require(host_compatible() and md.version("opendde")=="2.0.0" and md.version("triton")=="3.7.1",
-            "row-CP requires OpenDDE 2.0.0, matching PyTorch CUDA 13 and Triton 3.7.1")
+    require_opendde()
+    require(host_compatible() and md.version("triton") == "3.7.1",
+            "row-CP requires matching PyTorch CUDA 13 and Triton 3.7.1")
     require(not any(k.startswith(("LIFERNEL_", "FOLDCP_","OPENDDE_KERNEL", "ODE_", "OPENDDE_TRUNK_CACHE")) for k in os.environ
                     if k not in ("OPENDDE_KERNEL_AUTO_BUILD","OPENDDE_KERNEL_CACHE_DIR")),
             "remove incompatible backend, CP and precision overrides for --cp-low-memory")

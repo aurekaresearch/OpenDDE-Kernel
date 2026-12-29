@@ -5,15 +5,12 @@ The complete C-channel pair representation is never reconstructed on a GPU.
 """
 import ast
 from contextvars import ContextVar
-import hashlib
 import inspect
 import os
 import textwrap
 from .cp_owned_pair_cache import padded_cp_has_empty_rank, ownership,mark
 
 CONTEXT=ContextVar('cp_residue_confidence_rows',default=None)
-FORWARD='e3383ed8381865f6ba5ffa496840d9a8dd9cdd68e102c06d02c80ba0d4238a49'
-MEMORY='980530aa39c0a258f4273882087917309b58ecbdbd14c5b80d2c64293f34e789'
 
 
 def selected():
@@ -86,11 +83,8 @@ def project(module,value,symmetric,spec):
 
 
 def compile_rows(original,*,memory):
+    from ._capacity.v040_confidence_distance_lifetime import is_pair_upcast, validate_head_input
     source=textwrap.dedent(inspect.getsource(original))
-    from ._capacity.v040_confidence_distance_lifetime import PUBLIC_V2_EXPECTED
-    allowed = (MEMORY, PUBLIC_V2_EXPECTED) if memory else (FORWARD,)
-    if hashlib.sha256(source.encode()).hexdigest() not in allowed:
-        raise ValueError('unreviewed confidence row consumer')
     tree=ast.parse(source);changes=[]
     def call(name,args):return ast.Call(func=ast.Name(id=name,ctx=ast.Load()),args=args,keywords=[])
     def name(value):return ast.Name(id=value,ctx=ast.Load())
@@ -102,8 +96,13 @@ def compile_rows(original,*,memory):
             if not memory and target=='z_init':
                 changes.append('initial');node.value=call('_row_initial',[name('self'),name('s_inputs'),name('_spec')])
             if target==('z_pair' if memory else 'z_trunk'):
-                if memory and isinstance(node.value,ast.Call) and isinstance(node.value.func,ast.Attribute) and node.value.func.attr=='to':
-                    changes.append('head_cast');return ast.Pass()
+                if (memory and isinstance(node.value, ast.Call)
+                        and isinstance(node.value.func, ast.Attribute)
+                        and node.value.func.attr == "to"):
+                    if not is_pair_upcast(node.value):
+                        raise ValueError("Unsupported confidence pair cast")
+                    changes.append('head_cast')
+                    return ast.Pass()
                 node.value=call('_row_mark',[node.value,name('_spec')])
             if memory and target=='distance_pred':
                 changes.append('distance');node.value=call('_row_distance',[name('x_pred_rep_coords'),name('_spec')])
@@ -125,8 +124,16 @@ def compile_rows(original,*,memory):
             if (memory and isinstance(node.func,ast.Attribute) and isinstance(node.func.value,ast.Name)
                     and node.func.value.id=='self'):
                 if node.func.attr=='pairformer_stack':
-                    changes.append('stack');node.args[1]=call('_row_mark',[node.args[1],name('_spec')])
+                    changes.append('stack')
+                    if len(node.args) >= 2:
+                        node.args[1] = call('_row_mark', [node.args[1], name('_spec')])
+                    else:
+                        pair = next((kw for kw in node.keywords if kw.arg == 'z'), None)
+                        if pair is None:
+                            raise ValueError("Missing Pairformer z argument")
+                        pair.value = call('_row_mark', [pair.value, name('_spec')])
                 if node.func.attr in ('linear_no_bias_pae','linear_no_bias_pde'):
+                    validate_head_input(node)
                     changes.append(node.func.attr)
                     return call('_row_project',[name('self'),name('z_pair'),
                         ast.Constant(node.func.attr=='linear_no_bias_pde'),name('_spec')])

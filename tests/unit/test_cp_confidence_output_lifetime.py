@@ -1,9 +1,6 @@
 """CPU-only rewrite/lifetime tests; not numerical or full-model acceptance."""
-import hashlib
 import importlib.util
-import inspect
 from pathlib import Path
-import textwrap
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch as mock_patch
@@ -66,9 +63,6 @@ def sample_forward(self, x_pred_coords, z_trunk):
     return plddt_preds, pae_preds, pde_preds, resolved_preds
 
 
-def digest(function):
-    return hashlib.sha256(textwrap.dedent(inspect.getsource(function)).encode()).hexdigest()
-
 
 class ConfidenceOutputLifetimeTest(unittest.TestCase):
     def tearDown(self):
@@ -112,7 +106,7 @@ class ConfidenceOutputLifetimeTest(unittest.TestCase):
                         return Torch.stack(values, dim).to(device=device, non_blocking=False)
 
                     candidate = fix.compile_output_forward(
-                        sample_forward, offload, stack, expected=digest(sample_forward))
+                        sample_forward, offload, stack)
                     shared = Tensor('unchanged', device='cuda:3', dtype=dtype)
                     coords = Tensor(None, device='cuda:3', dtype=dtype)
                     actual = candidate(owner, coords, shared)
@@ -127,8 +121,11 @@ class ConfidenceOutputLifetimeTest(unittest.TestCase):
                             self.assertIsNone(a)
 
     def test_wrong_consumer_is_rejected_before_rewrite(self):
-        with self.assertRaisesRegex(ValueError, 'fixed confidence'):
-            fix.compile_output_forward(sample_forward, lambda value: value, Torch.stack)
+        def missing_outputs(self, x):
+            return x
+
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            fix.compile_output_forward(missing_outputs, lambda value: value, Torch.stack)
 
     def test_training_and_autograd_keep_original_forward(self):
         for training, grad in ((True, False), (False, True), (True, True)):
@@ -151,10 +148,7 @@ class ConfidenceOutputLifetimeTest(unittest.TestCase):
     def test_restoration_after_sample_failure(self):
         owner = type('Owner', (), {'forward': sample_forward})
         original = owner.forward
-        compile_original = fix.compile_output_forward
-        with mock_patch.object(fix, 'compile_output_forward', side_effect=lambda fn, offload, stack:
-                               compile_original(fn, offload, stack, expected=digest(fn))):
-            restore = fix.install_output(owner, Torch)
+        restore = fix.install_output(owner, Torch)
         instance = self.owner(5, enforce_lifetime=True, fail_at=2)
         try:
             with self.assertRaisesRegex(RuntimeError, 'injected sample error'):

@@ -156,6 +156,18 @@ def validate_runtime_members(members, programs, platform_tag):
         verify_elf_for_manylinux(data, platform_tag, max_glibcxx=max_cxx)
 
 
+def refresh_python_sources(members: dict[str, bytes]) -> None:
+    """Use current public modules when reusing an archived ABI payload."""
+    root = Path(__file__).resolve().parents[1]
+    for name in list(members):
+        if name.startswith("opendde_kernel/") and name.endswith(".py"):
+            del members[name]
+    inventory = json.loads((root / "packaging/community-source-files.json").read_bytes())
+    for name in inventory["files"]:
+        if name.startswith("src/opendde_kernel/") and name.endswith(".py"):
+            members[name.removeprefix("src/")] = (root / name).read_bytes()
+
+
 def apply_arm_overlay(members: dict[str, bytes]) -> None:
     """Apply the reviewed ARM memory guards to a temporary copy of the Python package."""
     overlay = Path(__file__).resolve().parents[1] / "packaging/arm64"

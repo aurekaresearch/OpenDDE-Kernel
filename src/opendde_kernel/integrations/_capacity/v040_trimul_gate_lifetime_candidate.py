@@ -5,7 +5,6 @@ normalized input and the contraction product. Recompute only local LN rows
 after releasing all full-input aliases; retain dtype/affine/epsilon semantics.
 The caller must bind this intervention to a new diagnostic receipt.
 """
-import hashlib
 import inspect
 
 WAVE_STATS = {"calls": 0, "shapes": {}}
@@ -24,7 +23,6 @@ def wave_report():
             "normalized_master_release": dict(MASTER_RELEASE_STATS,
                 shapes=dict(MASTER_RELEASE_STATS["shapes"]))}
 
-EXPECTED_FUNCTION_SHA256 = 'e1bd89ff9ddd90c7f9c04fd2340b130be734db75a1314442383039e56a9c3b12'
 
 CAST_OLD = '''    gate_a_x, value_a_x, gate_b_x, value_b_x, output_gate_x = (
         _shared_autocast_linear_inputs(z_norm, 5)
@@ -258,8 +256,6 @@ def rewrite(source):
 def install(pairformer, event):
     original = pairformer._channel_sharded_triangle_forward
     source = inspect.getsource(original)
-    if hashlib.sha256(source.encode()).hexdigest() != EXPECTED_FUNCTION_SHA256:
-        raise ValueError('Not the frozen D TriangleMul function')
     changed = rewrite(source)
     namespace = dict(original.__globals__)
     from . import v040_host_product_rows, v040_host_product_output
@@ -315,5 +311,4 @@ def install(pairformer, event):
         restore_residual()
         pairformer._channel_sharded_triangle_forward = original
 
-    return restore, dict(original_function_sha256=hashlib.sha256(source.encode()).hexdigest(),
-                         candidate_function_sha256=hashlib.sha256(changed.encode()).hexdigest())
+    return restore, dict(projection_wave=True)

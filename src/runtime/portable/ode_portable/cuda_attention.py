@@ -10,19 +10,8 @@ from pathlib import Path
 import torch
 
 ROOT = Path(__file__).resolve().parents[2] / "a800/native/kernels/attention"
-SOURCES = {
-    "pack": "8861d04491b26f2fe0ba872479d5ed5cb3c0e80fa642bd33c247382f0831c68f",
-    "core": "468bd5f4e17660808c37c5b02e36299232f2c1990f53c3b3733ca3f62ad65434",
-}
-
-
 def source():
-    files = {}
-    for name, pin in SOURCES.items():
-        data = (ROOT / (name + ".cu")).read_bytes()
-        if hashlib.sha256(data).hexdigest() != pin:
-            raise ValueError("attention source mismatch")
-        files[name] = data.decode()
+    files = {name: (ROOT / (name + ".cu")).read_text() for name in ("pack", "core")}
     # A slab can have one outer row. Mask the first page for short keys
     # in both the fast and the stable path, exactly as in the native builder.
     body = files["core"]

@@ -209,6 +209,13 @@ def opendde_inference_context(configs):
         _report('consumer_mismatch')
         yield
         return
+    # Input validation can enter this context before a full device config exists.
+    if getattr(configs, 'device', None) is None:
+        if switch == '1' or source_trunk:
+            raise RuntimeError('OpenDDE-Kernel requires a device setting for inference')
+        _report('incomplete_config')
+        yield
+        return
     import torch
     device = str(configs.device)
     if device == 'cpu' or not torch.cuda.is_available():
@@ -263,11 +270,10 @@ def opendde_inference_context(configs):
                 stack.enter_context(single._restore_attributes(InferenceRunner, ('predict',)))
                 InferenceRunner.predict = _p1_predict_with_reference_amp(InferenceRunner.predict, torch.no_grad)
                 _report('p1_reference_amp', diffusion_autocast=True, confidence_autocast=True)
-            if backend == 'opendde_kernel' and getattr(configs, 'load_strict', False) and not single._has_native_startup(
-                    Path(inspect.getfile(InferenceRunner)).resolve().parent.parent):
+            if (backend == 'opendde_kernel' and getattr(configs, 'load_strict', False)
+                    and not single._has_native_startup(InferenceRunner)):
                 stack.enter_context(single._restore_attributes(InferenceRunner, single._STARTUP_ATTRS))
-                installed = single._install_startup(InferenceRunner,
-                    Path(inspect.getfile(InferenceRunner)).resolve().parent.parent)
+                installed = single._install_startup(InferenceRunner)
                 _report('p1_checkpoint_initialization', strict_shortcut=installed)
             plan_token = single._PLAN.set(plan)
             stack.callback(single._PLAN.reset, plan_token)
